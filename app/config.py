@@ -46,6 +46,18 @@ def normalize_development_database_uri(uri):
     )
 
 
+def get_public_base_url():
+    configured_url = os.environ.get("PUBLIC_BASE_URL")
+    if configured_url:
+        return configured_url
+
+    koyeb_public_domain = os.environ.get("KOYEB_PUBLIC_DOMAIN")
+    if koyeb_public_domain:
+        return f"https://{koyeb_public_domain.rstrip('/')}"
+
+    return "http://localhost:5000"
+
+
 class BaseConfig:
     SECRET_KEY = os.environ.get("SECRET_KEY", "development-only-secret-change-me")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -84,7 +96,7 @@ class BaseConfig:
         "ADMIN_BOOTSTRAP_FULL_NAME", "Admin"
     )
     ADMIN_BOOTSTRAP_PASSWORD = os.environ.get("ADMIN_BOOTSTRAP_PASSWORD")
-    PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:5000")
+    PUBLIC_BASE_URL = get_public_base_url()
     EMAIL_VERIFICATION_TOKEN_TTL_SECONDS = int(
         os.environ.get("EMAIL_VERIFICATION_TOKEN_TTL_SECONDS", "86400")
     )
@@ -186,7 +198,9 @@ class ProductionConfig(BaseConfig):
             secret_key = settings.SECRET_KEY
             public_base_url = settings.PUBLIC_BASE_URL
         if not isinstance(database_uri, str) or not database_uri:
-            raise RuntimeError("DATABASE_URL is required in production")
+            raise RuntimeError(
+                "DATABASE_URL is required in production; set it to your PostgreSQL service URL."
+            )
         if not database_uri.startswith(("postgresql://", "postgresql+")):
             raise RuntimeError("DATABASE_URL must point to PostgreSQL in production")
         if (
