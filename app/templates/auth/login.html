@@ -2,39 +2,150 @@
 
 {% block title %}Sign in - Nkabom{% endblock %}
 
+{% block body_class %}nkabom-surface-white nk-login-body{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/auth_login.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
-<section class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-5">
-      <h1 class="h2 mb-4">Sign in to Nkabom</h1>
-      <form method="post" novalidate>
-        {{ form.hidden_tag() }}
-        <div class="mb-3">
-          {{ form.email.label(class="form-label") }}
-          {{ form.email(class="form-control", autocomplete="email", type="email", required=true) }}
-          {% for error in form.email.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-        <div class="mb-3">
-          {{ form.password.label(class="form-label") }}
-          {{ form.password(class="form-control", autocomplete="current-password", required=true) }}
-          {% for error in form.password.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-        <div class="form-check mb-3">
-          {{ form.remember(class="form-check-input") }}
-          {{ form.remember.label(class="form-check-label") }}
-        </div>
-        {{ form.submit(class="btn btn-primary w-100") }}
-      </form>
-      <p class="mt-3"><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a></p>
-      <form method="post" action="{{ url_for('auth.resend_verification') }}" class="mt-4">
-        {{ form.csrf_token }}
-        <label class="form-label" for="resend-email">Need another verification email?</label>
-        <div class="input-group">
-          <input class="form-control" id="resend-email" type="email" name="email" autocomplete="email" required>
-          <button class="btn btn-outline-secondary" type="submit">Resend</button>
-        </div>
-      </form>
+<section class="nk-login" aria-labelledby="login-heading">
+  <div class="nk-login-shell">
+    <aside class="nk-login-story" aria-labelledby="login-story-heading">
+      <a class="nk-login-brand" href="{{ url_for('public.index') }}">
+        {% include "components/brand_mark.html" %}
+        <span>Nkabom</span>
+      </a>
+
+      <div class="nk-login-story-content">
+        <p class="nk-login-story-kicker">
+          <span class="nk-login-ghana-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          Connect. Discover. Grow.
+        </p>
+        <h2 id="login-story-heading">Your next opportunity can start with one connection.</h2>
+        <p class="nk-login-story-copy">
+          Sign in to continue building your professional presence and connecting
+          with people and opportunities across Ghana.
+        </p>
+
+        <ul class="nk-login-highlights">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+            </svg>
+            <span>Share your skills and experience</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="14" rx="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            <span>Explore work and organizations</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Grow your professional network</span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="nk-login-story-foot">A professional community for Ghana and beyond.</p>
+    </aside>
+
+    <div class="nk-login-panel">
+      <div class="nk-login-panel-inner">
+        <p class="nk-login-eyebrow">Welcome back</p>
+        <h1 id="login-heading">Sign in to Nkabom</h1>
+        <p class="nk-login-intro">Pick up where you left off in your professional community.</p>
+
+        <form class="nk-login-form" method="post" novalidate data-login-form>
+          {{ form.hidden_tag() }}
+
+          <div class="nk-login-field">
+            {{ form.email.label(class="nk-login-label") }}
+            {{ form.email(class="nk-login-input", autocomplete="email", type="email", required=true) }}
+            {% if form.email.errors %}
+              <div class="nk-login-errors" aria-live="polite">
+                {% for error in form.email.errors %}<p>{{ error }}</p>{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="nk-login-field">
+            <div class="nk-login-label-row">
+              {{ form.password.label(class="nk-login-label") }}
+              <a class="nk-login-text-link" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+            </div>
+            <div class="nk-login-password-wrap">
+              {{ form.password(class="nk-login-input", autocomplete="current-password", required=true, data_login_password=true) }}
+              <button
+                class="nk-login-password-toggle"
+                type="button"
+                aria-controls="{{ form.password.id }}"
+                aria-label="Show password"
+                aria-pressed="false"
+                data-login-password-toggle
+              >Show</button>
+            </div>
+            {% if form.password.errors %}
+              <div class="nk-login-errors" aria-live="polite">
+                {% for error in form.password.errors %}<p>{{ error }}</p>{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="nk-login-options">
+            <div class="nk-login-remember">
+              {{ form.remember(class="nk-login-checkbox") }}
+              {{ form.remember.label(class="nk-login-remember-label") }}
+            </div>
+          </div>
+
+          {{ form.submit(class="btn nk-btn-primary nk-login-submit", id="login-submit") }}
+        </form>
+
+        <p class="nk-login-register">
+          New to Nkabom?
+          <a class="nk-login-text-link" href="{{ url_for('auth.register') }}">Create an account</a>
+        </p>
+
+        <div class="nk-login-divider"><span>Account help</span></div>
+
+        <form class="nk-login-resend" method="post" action="{{ url_for('auth.resend_verification') }}">
+          {{ form.csrf_token }}
+          <label class="nk-login-label" for="resend-email">Need another verification email?</label>
+          <div class="nk-login-resend-row">
+            <input
+              class="nk-login-input"
+              id="resend-email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            >
+            <button class="btn nk-btn-outline nk-login-resend-button" type="submit">Resend</button>
+          </div>
+        </form>
+
+        <a class="nk-login-home-link" href="{{ url_for('public.index') }}">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m8 4-6 6 6 6"></path>
+            <path d="M2 10h16"></path>
+          </svg>
+          Return to Nkabom
+        </a>
+      </div>
     </div>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth_login.js') }}" defer></script>
 {% endblock %}
