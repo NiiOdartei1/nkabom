@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | Nkabom{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="nk-notifications-page">
+    <header class="nk-notifications-header">
+      <div>
+        <p class="nk-notifications-eyebrow">YOUR UPDATES</p>
+        <h1>Notifications</h1>
+        <p class="nk-notifications-intro">Keep up with activity and updates from your professional network.</p>
+      </div>
+      <div class="nk-notifications-header-actions">
+        <span class="nk-unread-summary" aria-label="{{ unread_count }} unread notifications">
+          <span class="nk-unread-summary-count">{{ unread_count }}</span>
+          <span>unread</span>
+        </span>
+        <a class="nk-notification-link nk-notification-link-secondary" href="{{ url_for('notifications.preferences') }}">
+          Preferences
+        </a>
+        {% if unread_count %}
+          <form method="post" action="{{ url_for('notifications.mark_all_read') }}" data-notification-action data-pending-label="Marking...">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nk-notification-button nk-notification-button-primary" type="submit">Mark all as read</button>
+          </form>
+        {% endif %}
+      </div>
+    </header>
+
+    <p class="nk-notification-live-status" data-notification-status aria-live="polite"></p>
+
+    <section class="nk-notifications-panel" aria-labelledby="notification-list-heading">
+      <div class="nk-notifications-panel-heading">
+        <div>
+          <h2 id="notification-list-heading">Recent activity</h2>
+          <p>
+            {% if notifications.total %}
+              {{ notifications.total }} {{ "notification" if notifications.total == 1 else "notifications" }}
+            {% else %}
+              Your notifications will appear here.
+            {% endif %}
+          </p>
+        </div>
+        <span class="nk-notifications-count" aria-label="{{ unread_count }} unread">
+          {{ unread_count }} unread
+        </span>
+      </div>
+
+      {% if notification_items %}
+        <ol class="nk-notification-list" aria-label="Notifications">
+          {% for item in notification_items %}
+            {% set category = {
+              "networking": ("Network", "N"),
+              "feed": ("Feed", "F"),
+              "recruitment": ("Recruitment", "R"),
+              "messages": ("Messages", "M"),
+              "organizations": ("Organizations", "O"),
+              "security": ("Security", "S"),
+              "system": ("Nkabom", "i")
+            }.get(item.category, ("Nkabom", "i")) %}
+            <li class="nk-notification-row{% if not item.read %} is-unread{% else %} is-read{% endif %}">
+              <span class="nk-notification-category-icon category-{{ item.category|replace('_', '-') }}" aria-hidden="true">{{ category[1] }}</span>
+              <div class="nk-notification-content">
+                <div class="nk-notification-meta">
+                  <span class="nk-notification-category">{{ category[0] }}</span>
+                  {% if not item.read %}
+                    <span class="nk-notification-unread-label">
+                      <span class="nk-notification-unread-dot" aria-hidden="true"></span>
+                      Unread
+                    </span>
+                  {% else %}
+                    <span class="nk-notification-read-label">Read</span>
+                  {% endif %}
+                </div>
+                {% if item.href %}
+                  <a class="nk-notification-message nk-notification-destination" href="{{ item.href }}">{{ item.message }}</a>
+                {% else %}
+                  <p class="nk-notification-message">{{ item.message }}</p>
+                {% endif %}
+                <time class="nk-notification-time" datetime="{{ item.created_at }}">{{ item.display_time }}</time>
+              </div>
+              {% if not item.read %}
+                <form class="nk-notification-row-action" method="post" action="{{ url_for('notifications.mark_read', notification_id=item.id) }}" data-notification-action data-pending-label="Marking...">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button class="nk-notification-button nk-notification-button-secondary" type="submit" aria-label="Mark notification as read">Mark read</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <div class="nk-notifications-empty">
+          <span class="nk-notifications-empty-mark" aria-hidden="true">N</span>
+          <h3>You're all caught up</h3>
+          <p>There are no notifications to show right now. New activity will appear here.</p>
+          <a class="nk-notification-link nk-notification-link-secondary" href="{{ url_for('notifications.preferences') }}">Review notification preferences</a>
+        </div>
+      {% endif %}
+
+      {% if notifications.pages > 1 %}
+        <nav class="nk-notifications-pagination" aria-label="Notification pages">
+          <span class="nk-pagination-position">Page {{ notifications.page }} of {{ notifications.pages }}</span>
+          <div class="nk-pagination-actions">
+            {% if notifications.has_prev %}
+              <a class="nk-notification-link nk-notification-link-secondary" href="{{ url_for('notifications.index', page=notifications.prev_num, per_page=request.args.get('per_page', 20)) }}">Previous</a>
+            {% endif %}
+            {% if notifications.has_next %}
+              <a class="nk-notification-link nk-notification-link-primary" href="{{ url_for('notifications.index', page=notifications.next_num, per_page=request.args.get('per_page', 20)) }}">Next</a>
+            {% endif %}
+          </div>
+        </nav>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
+{% endblock %}

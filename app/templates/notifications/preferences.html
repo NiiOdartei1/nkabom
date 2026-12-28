@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Notification Preferences | Nkabom{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/notification_preferences.css') }}">
+{% endblock %}
+
+{% block content %}
+  {% set category_details = {
+    "networking": ("Networking activity", "Connection requests, new followers, and other network activity."),
+    "feed": ("Feed activity", "Reactions, comments, reposts, and updates related to your posts."),
+    "recruitment": ("Jobs and applications", "Job and application activity relevant to your account."),
+    "organizations": ("Organizations", "Membership and other organization activity."),
+    "messages": ("Messages", "New messages and related messaging activity."),
+    "security": ("Account security", "Password, sign-in, and account verification activity."),
+    "system": ("Nkabom service updates", "Important platform and service notifications.")
+  } %}
+  {% set preference_groups = [
+    ("Professional activity", ("networking", "feed", "recruitment", "organizations")),
+    ("Communication", ("messages",)),
+    ("Account and service", ("security", "system"))
+  ] %}
+
+  <div class="nk-preferences-page">
+    <header class="nk-preferences-header">
+      <a class="nk-preferences-back" href="{{ url_for('notifications.index') }}">
+        <span aria-hidden="true">&larr;</span>
+        Back to Notifications
+      </a>
+      <p class="nk-preferences-eyebrow">YOUR SETTINGS</p>
+      <h1>Notification Preferences</h1>
+      <p class="nk-preferences-intro">Choose how you receive the notification categories supported by Nkabom. Your settings apply only to your account.</p>
+    </header>
+
+    {% if preferences.email_available %}
+      <aside class="nk-email-availability is-available" role="status">
+        <span class="nk-email-status-mark" aria-hidden="true">E</span>
+        <div>
+          <h2>Email delivery is configured</h2>
+          <p>Email delivery remains subject to your account status and platform email policies.</p>
+        </div>
+      </aside>
+    {% else %}
+      <aside class="nk-email-availability is-unavailable" role="status">
+        <span class="nk-email-status-mark" aria-hidden="true">!</span>
+        <div>
+          <h2>Email delivery is currently unavailable</h2>
+          <p>Email preferences are disabled while delivery is unavailable. Existing email choices are preserved; in-app notifications remain available.</p>
+        </div>
+      </aside>
+    {% endif %}
+
+    <section class="nk-preferences-panel" aria-labelledby="preference-settings-heading">
+      <div class="nk-preferences-panel-heading">
+        <div>
+          <h2 id="preference-settings-heading">Choose your notification channels</h2>
+          <p>Enable the channels you want for each activity category.</p>
+        </div>
+      </div>
+
+      <form method="post" class="nk-preferences-form" data-preference-form data-saving-label="Saving...">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p class="nk-preferences-live-status" data-preference-status aria-live="polite"></p>
+
+        <div class="nk-preferences-grid-header" aria-hidden="true">
+          <span>Notification category</span>
+          <span>In-app</span>
+          <span>Email</span>
+        </div>
+
+        {% for group_name, group_categories in preference_groups %}
+          <section class="nk-preferences-group" aria-labelledby="preference-group-{{ loop.index }}">
+            <h3 id="preference-group-{{ loop.index }}">{{ group_name }}</h3>
+            {% for category in group_categories %}
+              {% if category in categories %}
+                {% set details = category_details[category] %}
+                <article class="nk-preference-row">
+                  <div class="nk-preference-description">
+                    <h4>{{ details[0] }}</h4>
+                    <p>{{ details[1] }}</p>
+                  </div>
+                  <label class="nk-preference-channel">
+                    <span class="nk-preference-channel-label">In-app</span>
+                    <span class="nk-preference-switch">
+                      <input
+                        type="checkbox"
+                        name="{{ category }}_in_app"
+                        value="on"
+                        role="switch"
+                        aria-label="{{ details[0] }} in-app notifications"
+                        {% if preferences.categories[category].in_app %}checked{% endif %}
+                      >
+                      <span class="nk-preference-switch-track" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <label class="nk-preference-channel{% if not preferences.email_available %} is-disabled{% endif %}">
+                    <span class="nk-preference-channel-label">Email</span>
+                    <span class="nk-preference-switch">
+                      <input
+                        type="checkbox"
+                        name="{{ category }}_email"
+                        value="on"
+                        role="switch"
+                        aria-label="{{ details[0] }} email notifications"
+                        {% if preferences.categories[category].email %}checked{% endif %}
+                        {% if not preferences.email_available %}disabled{% endif %}
+                      >
+                      <span class="nk-preference-switch-track" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                </article>
+              {% endif %}
+            {% endfor %}
+          </section>
+        {% endfor %}
+
+        <div class="nk-preferences-actions">
+          <p>Changes take effect after you save.</p>
+          <button class="nk-preferences-save" type="submit">Save Preferences</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/notification_preferences.js') }}" defer></script>
+{% endblock %}

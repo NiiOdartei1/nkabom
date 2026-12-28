@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Project - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/profile_projects.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro field_errors(field) %}
+  {% for error in field.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ error }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+<section class="container nk-projects-container py-4">
+  <header class="nk-projects-header">
+    <div>
+      <a class="nk-projects-back" href="{{ url_for('profiles.manage_projects') }}">← Back to Projects</a>
+      <h1 class="nk-projects-heading">Edit Project</h1>
+      <p class="nk-projects-intro">Update the details of this project and the work you contributed.</p>
+    </div>
+  </header>
+
+  <div class="nk-projects-layout">
+    <div class="nk-projects-main">
+      <section class="nk-projects-surface" aria-labelledby="edit-project-heading">
+        <div class="nk-projects-section-heading">
+          <div>
+            <h2 id="edit-project-heading">Project details</h2>
+            <p>Keep your project information accurate and useful to people viewing your profile.</p>
+          </div>
+        </div>
+        <div class="nk-projects-form-body">
+          <form
+            id="project-form"
+            method="post"
+            action="{{ url_for('profiles.edit_projects', record_id=record_id) }}"
+          >
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-8">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-control", maxlength="160", placeholder="Project or portfolio item", required=true, autocomplete="off") }}
+                {{ field_errors(form.title) }}
+              </div>
+              <div class="col-md-4">
+                {{ form.role.label(class="form-label") }}
+                {{ form.role(class="form-control", maxlength="120", placeholder="Your role on the project") }}
+                {{ field_errors(form.role) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.start_date.label(class="form-label") }}
+                {{ form.start_date(class="form-control", type="date", aria_describedby="project-edit-date-help") }}
+                {{ field_errors(form.start_date) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.end_date.label(class="form-label") }}
+                {{ form.end_date(class="form-control", type="date", aria_describedby="project-edit-date-help") }}
+                {{ field_errors(form.end_date) }}
+              </div>
+              <div class="col-12">
+                {{ form.project_url.label(class="form-label") }}
+                {{ form.project_url(class="form-control", type="url", maxlength="500", placeholder="https://example.com/project") }}
+                {{ field_errors(form.project_url) }}
+              </div>
+              <div class="col-12">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="4", maxlength="5000", placeholder="Summarize the project's purpose, your contribution, and the skills you used.") }}
+                {{ field_errors(form.description) }}
+              </div>
+            </div>
+            <p id="project-edit-date-help" class="nk-projects-help mt-3 mb-0">End date must be the same as or later than the start date.</p>
+            <div class="nk-projects-featured">
+              {{ form.featured(class="form-check-input", id="project-featured") }}
+              {{ form.featured.label(class="form-check-label", for="project-featured") }}
+              <p class="nk-projects-help mb-0">Featured projects are highlighted on your profile.</p>
+            </div>
+            <div class="nk-projects-form-actions nk-projects-edit-actions">
+              <a class="btn nk-btn-outline" href="{{ url_for('profiles.manage_projects') }}">Cancel</a>
+              <button id="project-submit" type="submit" class="btn nk-btn-primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="nk-projects-delete" aria-labelledby="delete-project-heading">
+        <div>
+          <h2 id="delete-project-heading">Delete project</h2>
+          <p>This removes the project from your profile. This action cannot be undone.</p>
+        </div>
+        <form
+          method="post"
+          action="{{ url_for('profiles.delete_record', section='projects', record_id=record_id) }}"
+          data-confirm="Delete this project from your profile? This action cannot be undone."
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger" type="submit">Delete Project</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="nk-projects-sidebar" aria-label="Profile completion and section navigation">
+      <div class="nk-projects-rail">
+        <section class="nk-projects-sidebar-surface" aria-labelledby="project-completion-heading">
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <h2 id="project-completion-heading" class="nk-projects-sidebar-title mb-0">Profile completion</h2>
+            <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+          </div>
+          <div
+            class="nk-projects-progress"
+            role="progressbar"
+            aria-valuenow="{{ completion.percentage }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Profile completion"
+          >
+            <span style="width: {{ completion.percentage }}%"></span>
+          </div>
+          {% if completion.missing %}
+            <p class="small text-secondary mb-2">Suggestions to strengthen your profile:</p>
+            <ul class="nk-projects-suggestions">
+              {% for suggestion in completion.missing %}
+                <li>{{ suggestion }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+          {% endif %}
+        </section>
+
+        <nav class="nk-projects-sidebar-surface" aria-labelledby="project-sections-heading">
+          <h2 id="project-sections-heading" class="nk-projects-sidebar-title">Manage your profile</h2>
+          <ul class="nk-projects-links">
+            <li><a href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a></li>
+            <li><a href="{{ url_for('profiles.manage_skills') }}">Skills</a></li>
+            <li><a href="{{ url_for('profiles.manage_employment') }}">Employment</a></li>
+            <li><a href="{{ url_for('profiles.manage_education') }}">Education</a></li>
+            <li><a href="{{ url_for('profiles.manage_certifications') }}">Certifications</a></li>
+            <li><a href="{{ url_for('profiles.manage_languages') }}">Languages</a></li>
+          </ul>
+          <a class="nk-projects-back-link" href="{{ url_for('profiles.manage_projects') }}">Back to Projects</a>
+        </nav>
+
+        <section class="nk-projects-sidebar-surface">
+          <h2 class="nk-projects-sidebar-title">Make your contribution clear</h2>
+          <p class="small text-secondary mb-3">Describe what you worked on and your role. Keep dates and project links accurate.</p>
+          <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+        </section>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile_education.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/profile_projects.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,634 @@
+.nk-message-page {
+  max-width: 1200px;
+  padding-top: 1.65rem;
+  padding-bottom: 3rem;
+}
+
+.nk-message-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.nk-message-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--nk-brand);
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.nk-message-page-header h1 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-weight: 770;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.nk-message-page-description {
+  margin: 0.45rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.9rem;
+}
+
+.nk-message-view-toggle {
+  display: inline-flex;
+  min-height: 2.45rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--nk-border-strong);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-white);
+  color: var(--nk-navy);
+  font-size: 0.8rem;
+  font-weight: 680;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nk-message-view-toggle:hover {
+  border-color: var(--nk-brand);
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand-hover);
+}
+
+.nk-message-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(17rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.nk-message-list-panel,
+.nk-message-welcome {
+  min-width: 0;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-message-list-panel {
+  overflow: hidden;
+}
+
+.nk-message-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.2rem 0.85rem;
+}
+
+.nk-message-list-header h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1rem;
+  font-weight: 740;
+}
+
+.nk-message-list-header p {
+  margin: 0.2rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.76rem;
+}
+
+.nk-message-search {
+  display: flex;
+  min-height: 2.55rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 1.2rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.75rem;
+  border: 1px solid var(--nk-border-strong);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-surface);
+}
+
+.nk-message-search:focus-within {
+  border-color: var(--nk-brand);
+  background: var(--nk-white);
+  box-shadow: 0 0 0 3px var(--nk-brand-soft);
+}
+
+.nk-message-search-icon {
+  color: var(--nk-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nk-message-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--nk-text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.nk-message-search input::placeholder {
+  color: var(--nk-text-muted);
+}
+
+.nk-message-search button {
+  min-height: 2.05rem;
+  flex: 0 0 auto;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--nk-brand);
+  border-radius: var(--nk-radius-sm);
+  background: var(--nk-brand);
+  color: var(--nk-white);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 680;
+  cursor: pointer;
+}
+
+.nk-message-search button:hover {
+  border-color: var(--nk-brand-hover);
+  background: var(--nk-brand-hover);
+}
+
+.nk-message-search-hint {
+  margin: 0.4rem 1.25rem 0.55rem;
+  color: var(--nk-text-muted);
+  font-size: 0.68rem;
+}
+
+.nk-message-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-message-entry {
+  position: relative;
+  padding: 0.8rem 1.2rem 0.7rem;
+  border-top: 1px solid var(--nk-border);
+  background: var(--nk-white);
+}
+
+.nk-message-entry-unread {
+  background: #f8fbff;
+  box-shadow: inset 3px 0 var(--nk-brand);
+}
+
+.nk-message-entry:hover {
+  background: #f5f9fd;
+}
+
+.nk-message-entry-main {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.78rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nk-message-avatar {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 3rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.nk-message-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-message-entry-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.13rem;
+}
+
+.nk-message-entry-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+}
+
+.nk-message-name {
+  min-width: 0;
+  color: var(--nk-navy);
+  font-size: 0.86rem;
+  font-weight: 740;
+  overflow-wrap: anywhere;
+}
+
+.nk-message-entry-unread .nk-message-name {
+  color: var(--nk-navy-deep);
+}
+
+.nk-message-unread {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--nk-brand-hover);
+  font-size: 0.65rem;
+  font-weight: 720;
+}
+
+.nk-message-unread-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: 0 0 0.42rem;
+  border-radius: 50%;
+  background: var(--nk-brand);
+}
+
+.nk-message-archived-label {
+  display: inline-flex;
+  padding: 0.13rem 0.4rem;
+  border: 1px solid var(--nk-border);
+  border-radius: 99px;
+  background: var(--nk-surface);
+  color: var(--nk-text-secondary);
+  font-size: 0.62rem;
+  font-weight: 650;
+}
+
+.nk-message-headline {
+  color: var(--nk-text-muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.nk-message-preview {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--nk-text-secondary);
+  font-size: 0.77rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nk-message-entry-unread .nk-message-preview {
+  color: var(--nk-text);
+  font-weight: 590;
+}
+
+.nk-message-time {
+  margin-top: 0.12rem;
+  color: var(--nk-text-muted);
+  font-size: 0.66rem;
+}
+
+.nk-message-entry-chevron {
+  flex: 0 0 auto;
+  margin: 0.15rem 0 0 auto;
+  color: var(--nk-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nk-message-entry-actions {
+  display: flex;
+  min-height: 1.65rem;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0.45rem 0 0 3.78rem;
+}
+
+.nk-message-profile-link,
+.nk-message-archive-button {
+  padding: 0.1rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--nk-brand);
+  font: inherit;
+  font-size: 0.69rem;
+  font-weight: 680;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nk-message-profile-link:hover,
+.nk-message-archive-button:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.nk-message-archive-button:disabled {
+  color: var(--nk-text-muted);
+  cursor: wait;
+}
+
+.nk-message-empty {
+  display: flex;
+  min-height: 21rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  border-top: 1px solid var(--nk-border);
+  text-align: center;
+}
+
+.nk-message-empty-icon,
+.nk-message-welcome-icon {
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  place-items: center;
+  margin-bottom: 0.85rem;
+  border-radius: 50%;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+}
+
+.nk-message-empty-icon {
+  font-size: 1.5rem;
+}
+
+.nk-message-empty h3 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.04rem;
+  font-weight: 740;
+}
+
+.nk-message-empty p {
+  max-width: 24rem;
+  margin: 0.45rem 0 0.85rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.8rem;
+}
+
+.nk-message-empty-primary {
+  display: inline-flex;
+  min-height: 2.3rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-brand);
+  color: var(--nk-white);
+  font-size: 0.76rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-message-empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.nk-message-empty-links a {
+  color: var(--nk-brand);
+  font-size: 0.75rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-message-empty-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.nk-message-no-results {
+  margin: 0;
+  padding: 1.4rem 1.2rem;
+  border-top: 1px solid var(--nk-border);
+  color: var(--nk-text-secondary);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.nk-message-search-results {
+  margin: 0;
+  padding: 0 1.2rem 0.75rem;
+  color: var(--nk-text-muted);
+  font-size: 0.68rem;
+}
+
+.nk-message-no-results[hidden],
+.nk-message-search-results:empty {
+  display: none;
+}
+
+.nk-message-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1.2rem;
+  border-top: 1px solid var(--nk-border);
+  color: var(--nk-text-muted);
+  font-size: 0.72rem;
+}
+
+.nk-message-pagination a {
+  color: var(--nk-brand);
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-message-pagination a:hover {
+  text-decoration: underline;
+}
+
+.nk-message-pagination [aria-disabled="true"] {
+  color: #98a3b1;
+}
+
+.nk-message-welcome {
+  position: sticky;
+  top: 1rem;
+  padding: 1.45rem;
+}
+
+.nk-message-welcome-icon {
+  width: 3.8rem;
+  height: 3.8rem;
+  margin-bottom: 1.1rem;
+}
+
+.nk-message-welcome-icon svg {
+  width: 2.05rem;
+  height: 2.05rem;
+}
+
+.nk-message-welcome h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.27;
+}
+
+.nk-message-welcome > p:not(.nk-message-eyebrow) {
+  margin: 0.65rem 0 1rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.nk-message-steps {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.2rem 0 0;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--nk-border);
+  list-style: none;
+}
+
+.nk-message-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.nk-message-steps li > span:first-child {
+  display: grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 1.35rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+  font-size: 0.65rem;
+  font-weight: 750;
+}
+
+.nk-message-welcome .nk-message-http-note {
+  margin: 1.15rem 0 0;
+  padding: 0.75rem;
+  border-left: 3px solid var(--nk-brand-border);
+  border-radius: 0 var(--nk-radius-sm) var(--nk-radius-sm) 0;
+  background: var(--nk-surface);
+  color: var(--nk-text-muted);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.nk-message-welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+  margin-top: 1rem;
+}
+
+.nk-message-welcome-links a {
+  color: var(--nk-brand);
+  font-size: 0.72rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-message-welcome-links a:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-message-page a:focus-visible,
+.nk-message-page button:focus-visible,
+.nk-message-page input:focus-visible {
+  outline: 3px solid var(--nk-brand);
+  outline-offset: 3px;
+}
+
+@media (max-width: 991.98px) {
+  .nk-message-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-message-welcome {
+    position: static;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-message-page {
+    padding-top: 1.15rem;
+    padding-bottom: 2rem;
+  }
+
+  .nk-message-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 1rem;
+  }
+
+  .nk-message-view-toggle {
+    min-height: 2.35rem;
+  }
+
+  .nk-message-list-header {
+    padding: 0.95rem 0.9rem 0.75rem;
+  }
+
+  .nk-message-search {
+    margin-right: 0.9rem;
+    margin-left: 0.9rem;
+  }
+
+  .nk-message-search-hint {
+    margin-right: 0.95rem;
+    margin-left: 0.95rem;
+  }
+
+  .nk-message-entry {
+    padding: 0.8rem 0.9rem 0.65rem;
+  }
+
+  .nk-message-entry-main {
+    gap: 0.65rem;
+  }
+
+  .nk-message-avatar {
+    width: 2.7rem;
+    height: 2.7rem;
+    flex-basis: 2.7rem;
+  }
+
+  .nk-message-entry-actions {
+    margin-left: 3.35rem;
+  }
+
+  .nk-message-welcome {
+    padding: 1.1rem;
+  }
+
+  .nk-message-pagination {
+    padding-right: 0.9rem;
+    padding-left: 0.9rem;
+  }
+}

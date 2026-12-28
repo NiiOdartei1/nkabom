@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/feed.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-subpage-wrap py-4">
+  <a class="small text-decoration-none d-inline-block mb-3" href="{{ url_for('feed.timeline') }}">← Back to feed</a>
+  <div class="nk-feed-card p-3 p-md-4">
+    <h1 class="h4 fw-bold text-dark mb-1">{{ title }}</h1>
+    <p class="small text-secondary mb-3">
+      Share updates, insights, milestones, or opportunities with the Nkabom community.
+    </p>
+    {% if post and post.media %}
+      <p class="small text-muted border rounded p-2 bg-light">
+        This post currently includes {{ post.media.media_type }} media. Upload a new file to replace it.
+      </p>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.content.label(class="form-label fw-semibold small") }}
+        {{ form.content(class="form-control nk-composer-textarea", rows="6", maxlength="5000", placeholder="Share a professional update...") }}
+        {% for error in form.content.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.audience.label(class="form-label fw-semibold small") }}
+        {{ form.audience(class="form-select") }}
+        <div class="form-text">Public posts can be viewed by anyone. Connections posts are limited to accepted connections.</div>
+        {% for error in form.audience.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-4">
+        {{ form.media.label(class="form-label fw-semibold small") }}
+        {{ form.media(class="form-control", accept="image/jpeg,image/png,image/webp,video/mp4,video/webm") }}
+        <div class="form-text">JPEG, PNG, WebP, MP4 or WebM. File type is verified from its contents.</div>
+        {% for error in form.media.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {{ form.submit(class="btn nk-btn-primary") }}
+        <a class="btn nk-btn-outline" href="{{ url_for('feed.timeline') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+.nk-outgoing-recipient-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+}
+
+.nk-outgoing-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.nk-outgoing-withdraw {
+  color: #9f2d2d;
+  background: var(--nk-white);
+  border: 1px solid #e4bcbc;
+  border-radius: var(--nk-radius-sm);
+  font-weight: 600;
+}
+
+.nk-outgoing-withdraw:hover,
+.nk-outgoing-withdraw:focus-visible {
+  color: #7e2020;
+  background: #fff5f5;
+  border-color: #c96b6b;
+}
+
+@media (max-width: 575.98px) {
+  .nk-outgoing-recipient-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .nk-outgoing-page .nk-invitation-actions form,
+  .nk-outgoing-page .nk-invitation-actions a {
+    flex: 1;
+  }
+
+  .nk-outgoing-page .nk-invitation-actions .btn {
+    width: 100%;
+    white-space: normal;
+  }
+}

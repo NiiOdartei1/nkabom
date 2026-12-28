@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications · Nkabom{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/applications_workspace.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-applications-page">
+  <header class="nk-applications-header">
+    <div>
+      <p class="nk-applications-eyebrow">Your career workspace</p>
+      <h1>My Applications</h1>
+      <p class="nk-applications-intro">
+        Keep track of the opportunities you have applied for and follow each update from the employer.
+      </p>
+    </div>
+    <div class="nk-applications-header-actions">
+      <a class="nk-applications-profile-link" href="{{ url_for('profiles.my_profile') }}">View profile</a>
+      <a class="nk-applications-browse" href="{{ url_for('jobs.index') }}">Browse jobs <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <div class="nk-applications-layout">
+    <main class="nk-applications-main" aria-labelledby="applications-list-heading">
+      <div class="nk-applications-list-heading">
+        <div>
+          <h2 id="applications-list-heading">Your applications</h2>
+          <p>
+            {{ applications.total }} application{{ '' if applications.total == 1 else 's' }}
+            {% if applications.pages > 1 %}<span aria-hidden="true">·</span> Page {{ applications.page }} of {{ applications.pages }}{% endif %}
+          </p>
+        </div>
+        <span class="nk-applications-total" aria-label="{{ applications.total }} total applications">{{ applications.total }}</span>
+      </div>
+
+      {% if applications.items %}
+        <div class="nk-applications-list">
+          {% for application in applications.items %}
+            {% set is_visible = application.job_id in visible_job_ids %}
+            {% set status_info = status_presentation.get(application.status) %}
+            <article class="nk-application-entry{% if not is_visible %} nk-application-entry-unavailable{% endif %}">
+              {% if is_visible %}
+                <div class="nk-application-org-mark" aria-hidden="true">
+                  {% if application.job.organization.logo_key %}
+                    <img
+                      src="{{ url_for('companies.public_organization_media', slug=application.job.organization.slug, slot='logo') }}"
+                      alt=""
+                      width="52"
+                      height="52"
+                    >
+                  {% else %}
+                    <span>{{ application.job.organization.name[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+              {% else %}
+                <div class="nk-application-org-mark nk-application-org-mark-unavailable" aria-hidden="true">—</div>
+              {% endif %}
+
+              <div class="nk-application-entry-content">
+                <div class="nk-application-entry-heading">
+                  <div class="nk-application-role">
+                    {% if is_visible %}
+                      <h3><a href="{{ url_for('jobs.detail', job_id=application.job_id) }}">{{ application.job.title }}</a></h3>
+                      <a class="nk-application-organization" href="{{ url_for('companies.organization_profile', slug=application.job.organization.slug) }}">
+                        {{ application.job.organization.name }}
+                      </a>
+                    {% else %}
+                      <h3>This opportunity is no longer available</h3>
+                      <span class="nk-application-organization">Job details are no longer public.</span>
+                    {% endif %}
+                  </div>
+                  <span class="nk-application-status{% if status_info %} nk-application-status-{{ status_info.class }}{% else %} nk-application-status-unknown{% endif %}">
+                    <span class="nk-application-status-dot" aria-hidden="true"></span>
+                    {% if status_info %}{{ status_info.label }}{% else %}{{ application.status|replace('_', ' ')|title }}{% endif %}
+                  </span>
+                </div>
+
+                {% if is_visible and (application.job.location or application.job.employment_type or application.job.work_arrangement) %}
+                  <ul class="nk-application-facts" aria-label="Job details">
+                    {% if application.job.location %}<li>{{ application.job.location }}</li>{% endif %}
+                    {% if application.job.employment_type %}<li>{{ application.job.employment_type|replace('_', ' ')|title }}</li>{% endif %}
+                    {% if application.job.work_arrangement %}<li>{{ application.job.work_arrangement|replace('_', ' ')|title }}</li>{% endif %}
+                  </ul>
+                {% endif %}
+
+                <p class="nk-application-status-description">
+                  {% if status_info %}{{ status_info.description }}{% else %}Your application status is {{ application.status|replace('_', ' ')|lower }}.{% endif %}
+                </p>
+
+                <div class="nk-application-dates">
+                  {% if application.submitted_at %}
+                    <span>Submitted {{ application.submitted_at.strftime('%d %b %Y') }}</span>
+                  {% endif %}
+                  {% if application.status_history %}
+                    {% set latest_status = application.status_history[-1] %}
+                    {% if latest_status.created_at %}
+                      <span>Last updated {{ latest_status.created_at.strftime('%d %b %Y') }}</span>
+                    {% endif %}
+                  {% endif %}
+                </div>
+
+                <div class="nk-application-entry-actions">
+                  <a href="{{ url_for('applications.detail', application_id=application.id) }}">View application <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if applications.pages > 1 %}
+          <nav class="nk-applications-pagination" aria-label="Application pages">
+            {% if applications.has_prev %}
+              <a href="{{ url_for('applications.index', page=applications.prev_num, per_page=applications.per_page) }}" aria-label="Previous page">← Previous</a>
+            {% else %}
+              <span class="nk-applications-page-disabled" aria-disabled="true">← Previous</span>
+            {% endif %}
+            <div class="nk-applications-page-numbers">
+              {% for page_number in applications.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+                {% if page_number %}
+                  {% if page_number == applications.page %}
+                    <span class="nk-applications-page-current" aria-current="page">{{ page_number }}</span>
+                  {% else %}
+                    <a href="{{ url_for('applications.index', page=page_number, per_page=applications.per_page) }}" aria-label="Page {{ page_number }}">{{ page_number }}</a>
+                  {% endif %}
+                {% else %}
+                  <span aria-hidden="true">…</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {% if applications.has_next %}
+              <a href="{{ url_for('applications.index', page=applications.next_num, per_page=applications.per_page) }}" aria-label="Next page">Next →</a>
+            {% else %}
+              <span class="nk-applications-page-disabled" aria-disabled="true">Next →</span>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% elif applications.total %}
+        <section class="nk-applications-empty" aria-labelledby="applications-page-empty-heading">
+          <div class="nk-applications-empty-mark" aria-hidden="true">↻</div>
+          <h2 id="applications-page-empty-heading">No applications on this page</h2>
+          <p>Return to the first page to continue tracking your applications.</p>
+          <a class="nk-applications-primary-action" href="{{ url_for('applications.index', page=1, per_page=applications.per_page) }}">Go to first page</a>
+        </section>
+      {% else %}
+        <section class="nk-applications-empty" aria-labelledby="applications-empty-heading">
+          <div class="nk-applications-empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="12" width="34" height="27" rx="3"></rect>
+              <path d="M17 12V8h14v4M7 22h34M19 22v4h10v-4"></path>
+            </svg>
+          </div>
+          <h2 id="applications-empty-heading">Your next opportunity starts here</h2>
+          <p>You have not submitted any applications yet. Browse current openings and apply when you find a role that fits.</p>
+          <a class="nk-applications-primary-action" href="{{ url_for('jobs.index') }}">Browse open jobs</a>
+          <a class="nk-applications-secondary-action" href="{{ url_for('jobs.index') }}">Explore the jobs directory</a>
+        </section>
+      {% endif %}
+    </main>
+
+    <aside class="nk-applications-sidebar" aria-label="Application guidance">
+      <section class="nk-applications-side-panel" aria-labelledby="applications-profile-heading">
+        <span class="nk-applications-side-icon" aria-hidden="true">◎</span>
+        <p class="nk-applications-eyebrow">Make a strong impression</p>
+        <h2 id="applications-profile-heading">Keep your profile up to date</h2>
+        <p>A current profile helps employers understand your experience when they review your applications.</p>
+        <a href="{{ url_for('profiles.my_profile') }}">Review your profile <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="nk-applications-side-panel nk-applications-status-guide" aria-labelledby="applications-guide-heading">
+        <p class="nk-applications-eyebrow">Stay informed</p>
+        <h2 id="applications-guide-heading">Application updates</h2>
+        <p>Employers may update your application as it moves through their hiring process. Check the application details for the latest information and available actions.</p>
+        <a href="{{ url_for('jobs.index') }}">Find more opportunities <span aria-hidden="true">→</span></a>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}

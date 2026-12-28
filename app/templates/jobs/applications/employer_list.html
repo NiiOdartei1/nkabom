@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% macro status_update_form(application, compact=false) %}
+  {% set options = transition_options.get(application.id, []) %}
+  {% if options %}
+    <form
+      class="nk-org-app-status-form{% if compact %} nk-org-app-status-form-compact{% endif %}"
+      method="post"
+      action="{{ url_for('applications.html_update_employer_status', organization_id=job.organization_id, job_id=job.id, application_id=application.id) }}"
+      data-org-application-status-form
+      data-applicant-name="{{ application.applicant.full_name }}"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="page" value="{{ applications.page }}">
+      <input type="hidden" name="per_page" value="{{ applications.per_page }}">
+      <label class="visually-hidden" for="status-{{ application.id }}{% if compact %}-mobile{% endif %}">
+        Change status for {{ application.applicant.full_name }}
+      </label>
+      <select
+        id="status-{{ application.id }}{% if compact %}-mobile{% endif %}"
+        name="status"
+        required
+        aria-label="Next status for {{ application.applicant.full_name }}"
+      >
+        <option value="" selected disabled>Choose status</option>
+        {% for status in options %}
+          <option value="{{ status }}">{{ status_presentation.get(status, {}).get('label', status|replace('_', ' ')|title) }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Update</button>
+    </form>
+  {% else %}
+    <span class="nk-org-app-no-transition">No further status changes</span>
+  {% endif %}
+{% endmacro %}
+
+{% block title %}Applicants · {{ job.title }} · Nkabom{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/organization_applications.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-org-applications-page">
+  <a class="nk-org-applications-back" href="{{ url_for('jobs.organization_jobs', organization_id=job.organization_id) }}">
+    <span aria-hidden="true">←</span> Back to jobs
+  </a>
+
+  <header class="nk-org-applications-header">
+    <div class="nk-org-applications-identity">
+      <div class="nk-org-applications-logo" aria-hidden="true">
+        {% if job.organization.logo_key and job.organization.visibility == 'public' %}
+          <img
+            src="{{ url_for('companies.public_organization_media', slug=job.organization.slug, slot='logo') }}"
+            alt=""
+            width="58"
+            height="58"
+          >
+        {% else %}
+          <span>{{ job.organization.name[:1]|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="nk-org-applications-heading">
+        <p class="nk-org-applications-eyebrow">Recruitment workspace · {{ job.organization.name }}</p>
+        <h1>{{ job.title }}</h1>
+        <ul class="nk-org-applications-job-facts" aria-label="Job details">
+          {% if job.location %}<li>{{ job.location }}</li>{% endif %}
+          {% if job.employment_type %}<li>{{ job.employment_type|replace('_', ' ')|title }}</li>{% endif %}
+          {% if job.work_arrangement %}<li>{{ job.work_arrangement|replace('_', ' ')|title }}</li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="nk-org-applications-header-actions">
+      <span class="nk-org-job-status nk-org-job-status-{{ job.status }}">
+        <span aria-hidden="true"></span>{{ job.status|replace('_', ' ')|title }}
+      </span>
+      {% if job_public %}
+        <a class="nk-org-applications-public-job" href="{{ url_for('jobs.detail', job_id=job.id) }}">View public listing <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if not job_public %}
+    <div class="nk-org-applications-job-state" role="status">
+      This job is not currently accepting public applications. You can still review applications already received.
+    </div>
+  {% endif %}
+
+  <section class="nk-org-applications-main" aria-labelledby="applicants-heading">
+    <div class="nk-org-applications-list-heading">
+      <div>
+        <p class="nk-org-applications-eyebrow">Applicants</p>
+        <h2 id="applicants-heading">Applications received</h2>
+        <p>
+          {{ applications.total }} application{{ '' if applications.total == 1 else 's' }}
+          {% if applications.pages > 1 %}<span aria-hidden="true">·</span> Page {{ applications.page }} of {{ applications.pages }}{% endif %}
+          {% if applications.total %}<span aria-hidden="true">·</span> Newest submissions first{% endif %}
+        </p>
+      </div>
+      <span class="nk-org-applications-count" aria-label="{{ applications.total }} total applications">{{ applications.total }}</span>
+    </div>
+
+    {% if applications.items %}
+      <div class="nk-org-applications-table-wrap">
+        <table class="nk-org-applications-table">
+          <caption class="visually-hidden">Applicants and status actions for {{ job.title }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Applicant</th>
+              <th scope="col">Application status</th>
+              <th scope="col">Submitted</th>
+              <th scope="col">Last status update</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for application in applications.items %}
+              {% set profile = public_profiles.get(application.id) %}
+              {% set status_info = status_presentation.get(application.status) %}
+              <tr>
+                <td>
+                  <div class="nk-org-applicant">
+                    <div class="nk-org-applicant-avatar" aria-hidden="true">
+                      {% if profile and profile.profile_photo_key %}
+                        <img
+                          src="{{ url_for('profiles.profile_media', user_id=application.applicant_id, slot='profile', filename=profile.profile_photo_key.rsplit('/', 1)[-1]) }}"
+                          alt=""
+                          width="44"
+                          height="44"
+                        >
+                      {% else %}
+                        <span>{{ application.applicant.full_name[:1]|upper }}</span>
+                      {% endif %}
+                    </div>
+                    <div class="nk-org-applicant-info">
+                      {% if profile %}
+                        <a class="nk-org-applicant-name" href="{{ url_for('profiles.public_profile', user_id=application.applicant_id) }}">{{ application.applicant.full_name }}</a>
+                        {% if profile.headline %}<span class="nk-org-applicant-headline">{{ profile.headline }}</span>{% endif %}
+                      {% else %}
+                        <span class="nk-org-applicant-name">{{ application.applicant.full_name }}</span>
+                      {% endif %}
+                      {% if profile and profile.show_skills and profile.skills %}
+                        <div class="nk-org-applicant-skills" aria-label="Public profile skills">
+                          {% for profile_skill in profile.skills[:3] %}
+                            <span>{{ profile_skill.skill.name }}</span>
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="nk-org-app-status{% if status_info %} nk-org-app-status-{{ status_info.class }}{% else %} nk-org-app-status-unknown{% endif %}">
+                    <span class="nk-org-app-status-dot" aria-hidden="true"></span>
+                    {% if status_info %}{{ status_info.label }}{% else %}{{ application.status|replace('_', ' ')|title }}{% endif %}
+                  </span>
+                </td>
+                <td>
+                  {% if application.submitted_at %}
+                    <time datetime="{{ application.submitted_at.isoformat() }}">{{ application.submitted_at.strftime('%d %b %Y') }}</time>
+                    <span class="nk-org-app-time">{{ application.submitted_at.strftime('%H:%M') }}</span>
+                  {% else %}<span class="nk-org-app-muted">Not recorded</span>{% endif %}
+                </td>
+                <td>
+                  {% set last_status = latest_status_at.get(application.id) %}
+                  {% if last_status %}
+                    <time datetime="{{ last_status.isoformat() }}">{{ last_status.strftime('%d %b %Y') }}</time>
+                    <span class="nk-org-app-time">{{ last_status.strftime('%H:%M') }}</span>
+                  {% else %}<span class="nk-org-app-muted">Not recorded</span>{% endif %}
+                </td>
+                <td>
+                  <div class="nk-org-app-row-actions">
+                    <a class="nk-org-app-view" href="{{ url_for('applications.detail', application_id=application.id) }}">View application</a>
+                    {{ status_update_form(application) }}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="nk-org-applications-cards">
+        {% for application in applications.items %}
+          {% set profile = public_profiles.get(application.id) %}
+          {% set status_info = status_presentation.get(application.status) %}
+          {% set last_status = latest_status_at.get(application.id) %}
+          <article class="nk-org-applicant-card">
+            <div class="nk-org-applicant-card-heading">
+              <div class="nk-org-applicant">
+                <div class="nk-org-applicant-avatar" aria-hidden="true">
+                  {% if profile and profile.profile_photo_key %}
+                    <img
+                      src="{{ url_for('profiles.profile_media', user_id=application.applicant_id, slot='profile', filename=profile.profile_photo_key.rsplit('/', 1)[-1]) }}"
+                      alt=""
+                      width="44"
+                      height="44"
+                    >
+                  {% else %}
+                    <span>{{ application.applicant.full_name[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+                <div class="nk-org-applicant-info">
+                  {% if profile %}
+                    <a class="nk-org-applicant-name" href="{{ url_for('profiles.public_profile', user_id=application.applicant_id) }}">{{ application.applicant.full_name }}</a>
+                    {% if profile.headline %}<span class="nk-org-applicant-headline">{{ profile.headline }}</span>{% endif %}
+                  {% else %}
+                    <span class="nk-org-applicant-name">{{ application.applicant.full_name }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              <span class="nk-org-app-status{% if status_info %} nk-org-app-status-{{ status_info.class }}{% else %} nk-org-app-status-unknown{% endif %}">
+                <span class="nk-org-app-status-dot" aria-hidden="true"></span>
+                {% if status_info %}{{ status_info.label }}{% else %}{{ application.status|replace('_', ' ')|title }}{% endif %}
+              </span>
+            </div>
+            {% if profile and profile.show_skills and profile.skills %}
+              <div class="nk-org-applicant-skills" aria-label="Public profile skills">
+                {% for profile_skill in profile.skills[:3] %}<span>{{ profile_skill.skill.name }}</span>{% endfor %}
+              </div>
+            {% endif %}
+            <dl class="nk-org-applicant-dates">
+              <div>
+                <dt>Submitted</dt>
+                <dd>{% if application.submitted_at %}<time datetime="{{ application.submitted_at.isoformat() }}">{{ application.submitted_at.strftime('%d %b %Y at %H:%M') }}</time>{% else %}Not recorded{% endif %}</dd>
+              </div>
+              <div>
+                <dt>Last status update</dt>
+                <dd>{% if last_status %}<time datetime="{{ last_status.isoformat() }}">{{ last_status.strftime('%d %b %Y at %H:%M') }}</time>{% else %}Not recorded{% endif %}</dd>
+              </div>
+            </dl>
+            <div class="nk-org-app-card-actions">
+              <a class="nk-org-app-view" href="{{ url_for('applications.detail', application_id=application.id) }}">View application</a>
+              {{ status_update_form(application, true) }}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if applications.pages > 1 %}
+        <nav class="nk-org-applications-pagination" aria-label="Application pages">
+          {% if applications.has_prev %}
+            <a href="{{ url_for('applications.employer_applications', organization_id=job.organization_id, job_id=job.id, page=applications.prev_num, per_page=applications.per_page) }}" aria-label="Previous page">← Previous</a>
+          {% else %}
+            <span aria-disabled="true">← Previous</span>
+          {% endif %}
+          <div class="nk-org-applications-page-numbers">
+            {% for page_number in applications.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+              {% if page_number %}
+                {% if page_number == applications.page %}
+                  <span aria-current="page">{{ page_number }}</span>
+                {% else %}
+                  <a href="{{ url_for('applications.employer_applications', organization_id=job.organization_id, job_id=job.id, page=page_number, per_page=applications.per_page) }}" aria-label="Page {{ page_number }}">{{ page_number }}</a>
+                {% endif %}
+              {% else %}<span aria-hidden="true">…</span>{% endif %}
+            {% endfor %}
+          </div>
+          {% if applications.has_next %}
+            <a href="{{ url_for('applications.employer_applications', organization_id=job.organization_id, job_id=job.id, page=applications.next_num, per_page=applications.per_page) }}" aria-label="Next page">Next →</a>
+          {% else %}
+            <span aria-disabled="true">Next →</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% elif applications.total %}
+      <section class="nk-org-applications-empty" aria-labelledby="applicants-page-empty-heading">
+        <span class="nk-org-applications-empty-icon" aria-hidden="true">↻</span>
+        <h3 id="applicants-page-empty-heading">No applicants on this page</h3>
+        <p>Return to the first page to continue reviewing applications.</p>
+        <a href="{{ url_for('applications.employer_applications', organization_id=job.organization_id, job_id=job.id, page=1, per_page=applications.per_page) }}">Go to first page</a>
+      </section>
+    {% else %}
+      <section class="nk-org-applications-empty" aria-labelledby="applicants-empty-heading">
+        <span class="nk-org-applications-empty-icon" aria-hidden="true">◎</span>
+        <h3 id="applicants-empty-heading">No applications received yet</h3>
+        <p>New applications for this job will appear here. You can return to your jobs workspace at any time.</p>
+        <a href="{{ url_for('jobs.organization_jobs', organization_id=job.organization_id) }}">Back to jobs workspace</a>
+      </section>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/organization_applications.js') }}" defer></script>
+{% endblock %}

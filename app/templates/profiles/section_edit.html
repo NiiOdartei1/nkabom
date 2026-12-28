@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}{% if section == "employment" %}Edit Experience{% else %}Edit profile information{% endif %} - Nkabom{% endblock %}
+
+{% block styles %}
+  {% if section == "employment" %}
+    <link href="{{ url_for('static', filename='css/profile_employment.css') }}" rel="stylesheet">
+  {% endif %}
+{% endblock %}
+
+{% macro field_errors(field) %}
+  {% for error in field.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ error }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+  {% if section == "employment" %}
+    <section class="container nk-employment-container py-4">
+      <header class="nk-employment-header">
+        <div>
+          <a class="nk-employment-back" href="{{ url_for('profiles.manage_employment') }}">← Back to Experience</a>
+          <h1 class="nk-employment-heading">Edit Experience</h1>
+          <p class="nk-employment-intro">Update the details of your professional experience.</p>
+        </div>
+      </header>
+
+      <div class="nk-employment-layout">
+        <div class="nk-employment-main">
+          <section class="nk-ecard nk-employment-form-card" aria-labelledby="edit-experience-heading">
+            <div class="nk-ecard-header">
+              <div>
+                <h2 id="edit-experience-heading" class="nk-ecard-title">Experience details</h2>
+                <p class="nk-ecard-subtitle">Keep your role and employment dates accurate.</p>
+              </div>
+            </div>
+            <div class="nk-ecard-body">
+              <form id="employment-form" method="post" action="{{ url_for('profiles.edit_employment', record_id=record_id) }}">
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    {{ form.title.label(class="form-label") }}
+                    {{ form.title(class="form-control", maxlength="160", required=true, autocomplete="organization-title") }}
+                    {{ field_errors(form.title) }}
+                  </div>
+                  <div class="col-md-6">
+                    {{ form.organization.label(class="form-label") }}
+                    {{ form.organization(class="form-control", maxlength="160", required=true, autocomplete="organization") }}
+                    {{ field_errors(form.organization) }}
+                  </div>
+                  <div class="col-md-6">
+                    {{ form.employment_type.label(class="form-label") }}
+                    {{ form.employment_type(class="form-select") }}
+                    {{ field_errors(form.employment_type) }}
+                  </div>
+                  <div class="col-md-6">
+                    {{ form.location.label(class="form-label") }}
+                    {{ form.location(class="form-control", maxlength="160", autocomplete="address-level2") }}
+                    {{ field_errors(form.location) }}
+                  </div>
+                  <div class="col-sm-6">
+                    {{ form.start_date.label(class="form-label") }}
+                    {{ form.start_date(class="form-control", type="date", aria_describedby="employment-date-help") }}
+                    {{ field_errors(form.start_date) }}
+                  </div>
+                  <div class="col-sm-6" id="employment-end-date-wrap"{% if form.currently_working.data %} hidden{% endif %}>
+                    {{ form.end_date.label(class="form-label") }}
+                    {{ form.end_date(class="form-control", type="date", aria_describedby="employment-date-help") }}
+                    {{ field_errors(form.end_date) }}
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check form-switch nk-current-role">
+                      {{ form.currently_working(class="form-check-input", role="switch", aria_controls="employment-end-date-wrap") }}
+                      {{ form.currently_working.label(class="form-check-label") }}
+                      <div class="nk-employment-help">If selected, your end date is not saved. You can change this selection before saving.</div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    {{ form.description.label(class="form-label") }}
+                    {{ form.description(class="form-control", rows="5", maxlength="5000") }}
+                    {{ field_errors(form.description) }}
+                  </div>
+                </div>
+                <p id="employment-date-help" class="nk-employment-help mt-3 mb-0">End date must be the same as or later than the start date.</p>
+                <div class="nk-employment-form-actions nk-employment-edit-actions">
+                  <a class="btn nk-btn-outline" href="{{ url_for('profiles.manage_employment') }}">Cancel</a>
+                  <button id="employment-submit" type="submit" class="btn nk-btn-primary">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="nk-employment-delete" aria-labelledby="delete-experience-heading">
+            <div>
+              <h2 id="delete-experience-heading">Delete experience</h2>
+              <p>This removes this role from your profile. This action cannot be undone.</p>
+            </div>
+            <form
+              method="post"
+              action="{{ url_for('profiles.delete_record', section='employment', record_id=record_id) }}"
+              data-confirm="Delete this experience? This action cannot be undone."
+            >
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-outline-danger" type="submit">Delete Experience</button>
+            </form>
+          </section>
+        </div>
+
+        <aside class="nk-employment-sidebar" aria-label="Profile completion and guidance">
+          <div class="nk-employment-rail">
+            <section class="nk-ecard nk-employment-sidebar-card" aria-labelledby="employment-completion-heading">
+              <div class="d-flex justify-content-between align-items-baseline gap-2">
+                <h2 id="employment-completion-heading" class="nk-employment-sidebar-title mb-0">Profile completion</h2>
+                <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+              </div>
+              <div
+                class="nk-employment-progress"
+                role="progressbar"
+                aria-valuenow="{{ completion.percentage }}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="Profile completion"
+              >
+                <span style="width: {{ completion.percentage }}%"></span>
+              </div>
+              {% if completion.missing %}
+                <p class="small text-secondary mb-2">Suggestions to strengthen your profile:</p>
+                <ul class="nk-employment-suggestions">
+                  {% for suggestion in completion.missing %}
+                    <li>{{ suggestion }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+              {% endif %}
+            </section>
+
+            <nav class="nk-ecard nk-employment-sidebar-card" aria-labelledby="employment-sections-heading">
+              <h2 id="employment-sections-heading" class="nk-employment-sidebar-title">Manage your profile</h2>
+              <ul class="nk-employment-links">
+                <li><a href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a></li>
+                <li><a href="{{ url_for('profiles.manage_skills') }}">Skills</a></li>
+                <li><a href="{{ url_for('profiles.manage_employment') }}">Experience</a></li>
+                <li><a href="{{ url_for('profiles.manage_education') }}">Education</a></li>
+                <li><a href="{{ url_for('profiles.manage_certifications') }}">Certifications</a></li>
+                <li><a href="{{ url_for('profiles.manage_projects') }}">Projects</a></li>
+                <li><a href="{{ url_for('profiles.manage_languages') }}">Languages</a></li>
+              </ul>
+            </nav>
+
+            <section class="nk-ecard nk-employment-sidebar-card">
+              <h2 class="nk-employment-sidebar-title">Keep your history accurate</h2>
+              <p class="small text-secondary mb-3">Use clear role titles, accurate dates, and a concise description of your responsibilities and achievements.</p>
+              <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+            </section>
+          </div>
+        </aside>
+      </div>
+    </section>
+  {% else %}
+    <section class="container py-5">
+      <div class="row justify-content-center"><div class="col-lg-7">
+        <h1 class="h2 mb-4">Edit {{ section|replace("_", " ")|title }}</h1>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          {% if section == "education" %}
+            {% for field in [form.institution, form.qualification, form.field_of_study, form.description, form.start_date, form.end_date] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+          {% elif section == "certifications" %}
+            {% for field in [form.name, form.issuer, form.issue_date, form.expiry_date, form.credential_url, form.credential_id] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+          {% elif section == "projects" %}
+            {% for field in [form.title, form.role, form.description, form.project_url, form.start_date, form.end_date] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+            <div class="form-check mb-3">{{ form.featured(class="form-check-input") }}{{ form.featured.label(class="form-check-label") }}</div>
+          {% else %}
+            <div class="mb-3">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
+            <div class="mb-3">{{ form.proficiency.label(class="form-label") }}{{ form.proficiency(class="form-select") }}</div>
+          {% endif %}
+          {{ form.submit(class="btn btn-primary") }}
+          <a class="btn btn-outline-secondary" href="{{ url_for('profiles.manage_' ~ section) }}">Cancel</a>
+        </form>
+      </div></div>
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if section == "employment" %}
+    <script src="{{ url_for('static', filename='js/profile_employment.js') }}" defer></script>
+  {% endif %}
+{% endblock %}

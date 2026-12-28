@@ -1,0 +1,411 @@
+.nk-preferences-page {
+  width: min(100% - 2rem, 980px);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.25rem) 0 4rem;
+}
+
+.nk-preferences-header {
+  margin-bottom: 1.5rem;
+}
+
+.nk-preferences-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.6rem;
+  color: var(--nk-brand);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.nk-preferences-back:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.nk-preferences-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--nk-brand);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.nk-preferences-header h1 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: clamp(1.85rem, 4vw, 2.4rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.nk-preferences-intro {
+  max-width: 46rem;
+  margin: 0.5rem 0 0;
+  color: var(--nk-text-secondary);
+}
+
+.nk-email-availability {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.2rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid;
+  border-radius: var(--nk-radius-md);
+}
+
+.nk-email-availability.is-available {
+  border-color: var(--nk-brand-border);
+  background: var(--nk-brand-soft);
+}
+
+.nk-email-availability.is-unavailable {
+  border-color: #e8d7a8;
+  background: var(--nk-gold-soft);
+}
+
+.nk-email-status-mark {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 1.75rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--nk-brand-hover);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.is-unavailable .nk-email-status-mark {
+  color: #765b19;
+}
+
+.nk-email-availability h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-email-availability p {
+  margin: 0.2rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.88rem;
+}
+
+.nk-preferences-panel {
+  overflow: hidden;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-preferences-panel-heading {
+  padding: 1.3rem 1.5rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-preferences-panel-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.nk-preferences-panel-heading p {
+  margin: 0.25rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.88rem;
+}
+
+.nk-preferences-grid-header,
+.nk-preference-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem 8rem;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+.nk-preferences-grid-header {
+  padding: 0.8rem 1.5rem;
+  border-bottom: 1px solid var(--nk-border);
+  background: var(--nk-surface);
+  color: var(--nk-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.nk-preferences-grid-header span:first-child {
+  text-align: left;
+}
+
+.nk-preferences-group h3 {
+  margin: 0;
+  padding: 1.05rem 1.5rem 0.55rem;
+  color: var(--nk-navy-soft);
+  font-size: 0.82rem;
+  font-weight: 750;
+  letter-spacing: 0.025em;
+}
+
+.nk-preference-row {
+  min-height: 5.25rem;
+  padding: 0.85rem 1.5rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-preferences-group:last-of-type .nk-preference-row:last-child {
+  border-bottom: 0;
+}
+
+.nk-preference-description {
+  min-width: 0;
+}
+
+.nk-preference-description h4 {
+  margin: 0;
+  color: var(--nk-text);
+  font-size: 0.94rem;
+  font-weight: 680;
+}
+
+.nk-preference-description p {
+  margin: 0.2rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.nk-preference-channel {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.nk-preference-channel-label {
+  display: none;
+  color: var(--nk-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.nk-preference-switch {
+  position: relative;
+  display: inline-flex;
+  width: 3rem;
+  height: 1.75rem;
+  flex: 0 0 3rem;
+}
+
+.nk-preference-switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.nk-preference-switch input:disabled {
+  cursor: not-allowed;
+}
+
+.nk-preference-switch-track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--nk-border-strong);
+  border-radius: 999px;
+  background: #e8edf2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nk-preference-switch-track::after {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--nk-white);
+  box-shadow: 0 1px 3px rgba(10, 37, 64, 0.22);
+  content: "";
+  transition: transform 0.15s ease;
+}
+
+.nk-preference-switch input:checked + .nk-preference-switch-track {
+  border-color: var(--nk-brand);
+  background: var(--nk-brand);
+}
+
+.nk-preference-switch input:checked + .nk-preference-switch-track::after {
+  transform: translateX(1.25rem);
+}
+
+.nk-preference-switch input:focus-visible + .nk-preference-switch-track {
+  outline: 2px solid var(--nk-brand);
+  outline-offset: 3px;
+}
+
+.nk-preference-switch input:disabled + .nk-preference-switch-track {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.nk-preference-channel.is-disabled {
+  cursor: not-allowed;
+}
+
+.nk-preferences-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  border-top: 1px solid var(--nk-border);
+  background: var(--nk-surface);
+}
+
+.nk-preferences-actions p {
+  margin: 0;
+  color: var(--nk-text-muted);
+  font-size: 0.84rem;
+}
+
+.nk-preferences-save {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.05rem;
+  border: 1px solid var(--nk-brand);
+  border-radius: var(--nk-radius-sm);
+  background: var(--nk-brand);
+  color: var(--nk-white);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nk-preferences-save:hover {
+  border-color: var(--nk-brand-hover);
+  background: var(--nk-brand-hover);
+}
+
+.nk-preferences-save:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.nk-preferences-live-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 640px) {
+  .nk-preferences-page {
+    width: min(100% - 1.25rem, 980px);
+    padding-top: 1.75rem;
+  }
+
+  .nk-preferences-panel-heading,
+  .nk-preferences-grid-header,
+  .nk-preferences-group h3,
+  .nk-preference-row,
+  .nk-preferences-actions {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-preferences-grid-header {
+    display: none;
+  }
+
+  .nk-preference-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.7rem;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .nk-preference-description {
+    grid-column: 1 / -1;
+    padding-bottom: 0.25rem;
+  }
+
+  .nk-preference-channel {
+    min-height: 3rem;
+    justify-content: space-between;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--nk-border);
+    border-radius: var(--nk-radius-sm);
+  }
+
+  .nk-preference-channel-label {
+    display: inline;
+  }
+
+  .nk-preference-switch {
+    width: 2.65rem;
+    height: 1.55rem;
+    flex-basis: 2.65rem;
+  }
+
+  .nk-preference-switch-track::after {
+    top: 0.14rem;
+    left: 0.15rem;
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .nk-preference-switch input:checked + .nk-preference-switch-track::after {
+    transform: translateX(1.1rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .nk-preferences-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-preferences-save {
+    width: 100%;
+  }
+
+  .nk-preference-channel {
+    gap: 0.3rem;
+    padding-right: 0.35rem;
+    padding-left: 0.35rem;
+  }
+
+  .nk-preference-channel-label {
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-preference-switch-track,
+  .nk-preference-switch-track::after,
+  .nk-preferences-save {
+    transition: none;
+  }
+}

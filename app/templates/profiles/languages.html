@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Languages - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/profile_languages.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro field_errors(field) %}
+  {% for error in field.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ error }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+<section class="container nk-languages-container py-4">
+  <header class="nk-languages-header">
+    <div>
+      <a class="nk-languages-back" href="{{ url_for('profiles.my_profile') }}">← Back to My Profile</a>
+      <h1 class="nk-languages-heading">Languages</h1>
+      <p class="nk-languages-intro">Share the languages you use and your proficiency to help others understand how you communicate professionally.</p>
+    </div>
+    <a class="btn nk-btn-primary nk-languages-add" href="#add-language">Add Language</a>
+  </header>
+
+  <div class="nk-languages-layout">
+    <div class="nk-languages-main">
+      <section id="add-language" class="nk-languages-surface" aria-labelledby="add-language-heading">
+        <div class="nk-languages-section-heading">
+          <div>
+            <h2 id="add-language-heading">Add a language</h2>
+            <p>Choose the level that best reflects your ability.</p>
+          </div>
+        </div>
+        <div class="nk-languages-form-body">
+          <form id="language-form" method="post" action="{{ url_for('profiles.manage_languages') }}">
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-7">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-control", maxlength="80", placeholder="e.g. Twi, English, French", required=true, autocomplete="off") }}
+                {{ field_errors(form.name) }}
+              </div>
+              <div class="col-md-5">
+                {{ form.proficiency.label(class="form-label") }}
+                {{ form.proficiency(class="form-select", required=true, aria_describedby="language-proficiency-help") }}
+                {{ field_errors(form.proficiency) }}
+                <p id="language-proficiency-help" class="nk-languages-help mt-2 mb-0">Select from the available proficiency levels.</p>
+              </div>
+            </div>
+            <div class="nk-languages-form-actions">
+              <button id="language-submit" type="submit" class="btn nk-btn-primary">Add Language</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="nk-languages-surface nk-languages-history" aria-labelledby="languages-history-heading">
+        <div class="nk-languages-section-heading">
+          <div>
+            <h2 id="languages-history-heading">Your languages</h2>
+            <p>Keep your language profile accurate and up to date.</p>
+          </div>
+          {% if records %}
+            <span class="nk-languages-count">{{ records|length }} language{{ '' if records|length == 1 else 's' }}</span>
+          {% endif %}
+        </div>
+        <div class="nk-languages-history-body">
+          {% if records %}
+            <div class="nk-language-list">
+              {% for item in records %}
+                <article class="nk-language-record" aria-labelledby="language-title-{{ item.id }}">
+                  <div class="nk-language-mark" aria-hidden="true">L</div>
+                  <div class="nk-language-content">
+                    <div class="nk-language-record-heading">
+                      <div class="min-w-0">
+                        <h3 id="language-title-{{ item.id }}">{{ item.language.name }}</h3>
+                        <span class="nk-language-proficiency">{{ item.proficiency|replace("_", " ")|title }}</span>
+                      </div>
+                      <div class="nk-language-actions" aria-label="Actions for {{ item.language.name }}">
+                        <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.edit_languages', record_id=item.id) }}">Edit</a>
+                        <form
+                          method="post"
+                          action="{{ url_for('profiles.delete_record', section='languages', record_id=item.id) }}"
+                          data-confirm="Remove this language from your profile?"
+                        >
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="nk-languages-empty">
+              <span class="nk-languages-empty-mark" aria-hidden="true">+</span>
+              <h3>No languages added yet</h3>
+              <p>Add a language and choose a proficiency level to help people understand your communication abilities.</p>
+              <a class="btn nk-btn-outline btn-sm" href="#add-language">Add your first language</a>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="nk-languages-sidebar" aria-label="Profile completion and language guidance">
+      <div class="nk-languages-rail">
+        <section class="nk-languages-sidebar-surface" aria-labelledby="languages-completion-heading">
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <h2 id="languages-completion-heading" class="nk-languages-sidebar-title mb-0">Profile completion</h2>
+            <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+          </div>
+          <div
+            class="nk-languages-progress"
+            role="progressbar"
+            aria-valuenow="{{ completion.percentage }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Profile completion"
+          >
+            <span style="width: {{ completion.percentage }}%"></span>
+          </div>
+          {% if completion.missing %}
+            <p class="small text-secondary mb-2">Suggestions to strengthen your profile:</p>
+            <ul class="nk-languages-suggestions">
+              {% for suggestion in completion.missing %}
+                <li>{{ suggestion }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+          {% endif %}
+        </section>
+
+        <nav class="nk-languages-sidebar-surface" aria-labelledby="languages-navigation-heading">
+          <h2 id="languages-navigation-heading" class="nk-languages-sidebar-title">Manage your profile</h2>
+          <ul class="nk-languages-links">
+            <li><a href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a></li>
+            <li><a href="{{ url_for('profiles.manage_skills') }}">Skills</a></li>
+            <li><a href="{{ url_for('profiles.manage_employment') }}">Employment</a></li>
+            <li><a href="{{ url_for('profiles.manage_education') }}">Education</a></li>
+            <li><a href="{{ url_for('profiles.manage_certifications') }}">Certifications</a></li>
+            <li><a href="{{ url_for('profiles.manage_projects') }}">Projects</a></li>
+          </ul>
+        </nav>
+
+        <section class="nk-languages-sidebar-surface">
+          <h2 class="nk-languages-sidebar-title">Describe your proficiency accurately</h2>
+          <p class="small text-secondary mb-3">Choose the level that best matches how comfortably you can communicate in each language.</p>
+          <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('profiles.my_profile') }}">Back to My Profile</a>
+        </section>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile_education.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/profile_languages.js') }}" defer></script>
+{% endblock %}

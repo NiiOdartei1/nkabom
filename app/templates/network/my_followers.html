@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Followers - {{ owner.full_name }} - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/network_followers.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-followers-page py-4">
+  <header class="nk-followers-header">
+    <div>
+      <p class="nk-followers-eyebrow">{{ owner.full_name }}'s network</p>
+      <h1 class="nk-followers-title">Followers</h1>
+      <p class="nk-followers-intro">Professionals who follow {{ owner.full_name }} and keep up with their work.</p>
+    </div>
+    {% if owner_profile_url %}
+      <a class="btn nk-btn-outline nk-followers-profile-link" href="{{ owner_profile_url }}">Back to Profile</a>
+    {% endif %}
+  </header>
+
+  <div class="nk-followers-layout">
+    <main class="nk-followers-main">
+      <section class="nk-followers-surface" aria-labelledby="followers-list-heading">
+        <div class="nk-followers-section-heading">
+          <div>
+            <h2 id="followers-list-heading">People following {{ owner.full_name }}</h2>
+            <p>{{ pagination.total }} follower{{ '' if pagination.total == 1 else 's' }}</p>
+          </div>
+          {% if followers %}
+            <span class="nk-followers-count">{{ pagination.total }} total</span>
+          {% endif %}
+        </div>
+
+        {% if followers %}
+          <div class="nk-followers-search" hidden>
+            <label class="visually-hidden" for="follower-search">Search followers on this page</label>
+            <input
+              id="follower-search"
+              class="form-control"
+              type="search"
+              placeholder="Search followers on this page"
+              autocomplete="off"
+              aria-describedby="follower-search-help follower-search-status"
+              hidden
+            >
+            <p id="follower-search-help" class="nk-followers-search-help">Search by name, headline, or public location.</p>
+            <p id="follower-search-status" class="visually-hidden" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="nk-follower-list">
+            {% for person in followers %}
+              <article
+                class="nk-follower-record"
+                data-follower-card
+                data-search="{{ [person.full_name, person.headline or '', person.location or '']|join(' ')|lower }}"
+              >
+                <div class="nk-follower-avatar" aria-hidden="true">
+                  {% if person.profile_photo_url %}
+                    <img src="{{ person.profile_photo_url }}" alt="">
+                  {% else %}
+                    <span>{{ (person.full_name or 'P')[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+
+                <div class="nk-follower-content">
+                  <div class="nk-follower-heading">
+                    <div class="nk-follower-identity">
+                      {% if person.profile_is_public %}
+                        <a class="nk-follower-name" href="{{ person.profile_url }}">{{ person.full_name }}</a>
+                      {% else %}
+                        <span class="nk-follower-name">{{ person.full_name }}</span>
+                        <span class="nk-follower-private">Profile is private</span>
+                      {% endif %}
+                      {% if person.headline %}
+                        <p class="nk-follower-headline">{{ person.headline }}</p>
+                      {% endif %}
+                      <div class="nk-follower-meta">
+                        {% if person.location %}<span>{{ person.location }}</span>{% endif %}
+                        {% if person.is_connected %}<span>Connected</span>{% endif %}
+                        {% if person.request_pending %}<span>Connection request pending</span>{% endif %}
+                      </div>
+                    </div>
+
+                    <div class="nk-follower-actions" aria-label="Actions for {{ person.full_name }}">
+                      {% if person.profile_is_public %}
+                        <a class="btn nk-btn-outline btn-sm" href="{{ person.profile_url }}">View Profile</a>
+                      {% endif %}
+
+                      {% if person.can_follow %}
+                        {% if person.is_following %}
+                          <form
+                            method="post"
+                            action="{{ url_for('network.html_unfollow', user_id=person.id) }}"
+                            data-follower-action
+                            data-confirm="Unfollow {{ person.full_name }}?"
+                          >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="next" value="{{ url_for('network.followers', user_id=owner.id, page=page) }}">
+                            <button class="btn nk-btn-outline btn-sm" type="submit">Unfollow</button>
+                          </form>
+                        {% else %}
+                          <form method="post" action="{{ url_for('network.html_follow', user_id=person.id) }}" data-follower-action>
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="next" value="{{ url_for('network.followers', user_id=owner.id, page=page) }}">
+                            <button class="btn nk-btn-primary btn-sm" type="submit">Follow</button>
+                          </form>
+                        {% endif %}
+                      {% endif %}
+
+                      {% if person.can_connect %}
+                        <form method="post" action="{{ url_for('network.html_send_request', user_id=person.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="next" value="{{ url_for('network.followers', user_id=owner.id, page=page) }}">
+                          <button class="btn nk-btn-outline btn-sm" type="submit">Connect</button>
+                        </form>
+                      {% endif %}
+
+                      {% if person.is_connected %}
+                        <form method="post" action="{{ url_for('messaging.start', user_id=person.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="btn nk-btn-primary btn-sm" type="submit">Message</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+          <p id="follower-search-empty" class="nk-followers-filter-empty" role="status" hidden>No followers match your search on this page.</p>
+        {% else %}
+          <div class="nk-followers-empty">
+            <span class="nk-followers-empty-mark" aria-hidden="true">N</span>
+            <h3>No followers yet</h3>
+            <p>When professionals follow {{ owner.full_name }}, they will appear here.</p>
+            <div class="nk-followers-empty-actions">
+              {% if current_user.is_authenticated %}
+                <a class="btn nk-btn-primary" href="{{ url_for('search.people') }}">Discover Professionals</a>
+              {% endif %}
+              {% if owner_profile_url %}
+                <a class="btn nk-btn-outline" href="{{ owner_profile_url }}">View Profile</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if pagination.pages > 1 %}
+          <nav class="nk-followers-pagination" aria-label="Followers pages">
+            <ul class="pagination mb-0">
+              {% if pagination.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('network.followers', user_id=owner.id, page=pagination.prev_num) }}">Previous</a></li>
+              {% endif %}
+              <li class="page-item disabled"><span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span></li>
+              {% if pagination.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('network.followers', user_id=owner.id, page=pagination.next_num) }}">Next</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+      </section>
+    </main>
+
+    <aside class="nk-followers-sidebar" aria-label="Network navigation">
+      <section class="nk-followers-sidebar-surface">
+        <h2 class="nk-followers-sidebar-title">Network navigation</h2>
+        <nav aria-label="Network sections">
+          <ul class="nk-followers-nav">
+            {% if current_user.is_authenticated %}
+              <li><a href="{{ url_for('network.connections') }}">Connections</a></li>
+              <li><a href="{{ url_for('network.incoming_requests') }}">Incoming requests</a></li>
+              <li><a href="{{ url_for('network.outgoing_requests') }}">Sent requests</a></li>
+            {% endif %}
+            <li><a class="is-active" href="{{ url_for('network.followers', user_id=owner.id) }}" aria-current="page">Followers</a></li>
+            <li><a href="{{ url_for('network.following', user_id=owner.id) }}">Following</a></li>
+            {% if current_user.is_authenticated %}
+              <li><a href="{{ url_for('search.people') }}">Discover Professionals</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </section>
+
+      <section class="nk-followers-sidebar-surface">
+        <h2 class="nk-followers-sidebar-title">Grow your network</h2>
+        <p class="nk-followers-sidebar-copy">Connect with professionals and follow people whose work inspires you.</p>
+        {% if current_user.is_authenticated %}
+          <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('search.people') }}">Discover Professionals</a>
+        {% endif %}
+        {% if owner_profile_url %}
+          <a class="nk-followers-profile-shortcut" href="{{ owner_profile_url }}">Back to {{ owner.full_name }}'s profile</a>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/network_followers.js') }}" defer></script>
+{% endblock %}

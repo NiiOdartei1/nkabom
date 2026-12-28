@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Job unavailable · Nkabom Jobs{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/job_detail.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="nk-job-unavailable" role="status">
+    <div class="nk-job-unavailable-mark" aria-hidden="true">N</div>
+    <p class="nk-job-kicker">Job opportunity</p>
+    <h1>This job isn’t available</h1>
+    <p>We couldn’t find this job or it’s no longer available to view. Browse current openings to find another opportunity.</p>
+    <a class="nk-job-apply-button" href="{{ url_for('jobs.index') }}">Browse open jobs</a>
+  </div>
+</section>
+{% endblock %}

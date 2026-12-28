@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% macro conversation_entry(item, profile, archived) %}
+  {% set display_name = item.other_user.full_name if profile else "Nkabom member" %}
+  <li
+    class="nk-message-entry{% if item.unread_count %} nk-message-entry-unread{% endif %}"
+    data-conversation-entry
+    data-search-name="{{ display_name|lower }}"
+  >
+    <a
+      class="nk-message-entry-main"
+      href="{{ url_for('messaging.conversation', conversation_id=item.conversation.id) }}"
+      aria-label="Open conversation with {{ display_name }}{% if item.unread_count %}, {{ item.unread_count }} unread messages{% endif %}"
+    >
+      <span class="nk-message-avatar" aria-hidden="true">
+        {% if profile and profile.profile_photo_key %}
+          <img
+            src="{{ url_for('profiles.profile_media', user_id=item.other_user.id, slot='profile', filename=profile.profile_photo_key.rsplit('/', 1)[-1]) }}"
+            alt=""
+            width="48"
+            height="48"
+          >
+        {% else %}
+          <span>{{ display_name[:1]|upper }}</span>
+        {% endif %}
+      </span>
+      <span class="nk-message-entry-copy">
+        <span class="nk-message-entry-heading">
+          <span class="nk-message-name">{{ display_name }}</span>
+          {% if item.unread_count %}
+            <span class="nk-message-unread" aria-label="{{ item.unread_count }} unread messages">
+              <span class="nk-message-unread-dot" aria-hidden="true"></span>
+              {{ item.unread_count }} unread
+            </span>
+          {% endif %}
+          {% if archived %}<span class="nk-message-archived-label">Archived</span>{% endif %}
+        </span>
+        {% if profile and profile.headline %}
+          <span class="nk-message-headline">{{ profile.headline }}</span>
+        {% endif %}
+        <span class="nk-message-preview">{{ item.last_message if item.last_message else "No messages yet. Open the conversation to say hello." }}</span>
+        {% if item.last_message_at %}
+          <time class="nk-message-time" datetime="{{ item.last_message_at.isoformat() }}">
+            {{ item.last_message_at.strftime("%d %b %Y · %H:%M") }}
+          </time>
+        {% else %}
+          <span class="nk-message-time">Conversation started</span>
+        {% endif %}
+      </span>
+      <span class="nk-message-entry-chevron" aria-hidden="true">›</span>
+    </a>
+    <div class="nk-message-entry-actions">
+      {% if profile %}
+        <a
+          class="nk-message-profile-link"
+          href="{{ url_for('profiles.public_profile', user_id=item.other_user.id) }}"
+          aria-label="View {{ display_name }}'s public profile"
+        >View profile</a>
+      {% endif %}
+      {% if not archived %}
+        <form
+          method="post"
+          action="{{ url_for('messaging.archive', conversation_id=item.conversation.id) }}"
+          data-message-archive-form
+          data-participant-name="{{ display_name }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="nk-message-archive-button">Archive</button>
+        </form>
+      {% endif %}
+    </div>
+  </li>
+{% endmacro %}
+
+{% block title %}{{ "Archived conversations" if archived else "Messages" }} · Nkabom{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/messaging_inbox.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-message-page">
+  <header class="nk-message-page-header">
+    <div>
+      <p class="nk-message-eyebrow">Your conversations</p>
+      <h1>{{ "Archived conversations" if archived else "Messages" }}</h1>
+      <p class="nk-message-page-description">
+        {{ "Find conversations you have archived." if archived else "Private, one-to-one conversations with other Nkabom members." }}
+      </p>
+    </div>
+    <a
+      class="nk-message-view-toggle"
+      href="{{ url_for('messaging.index', archived=0 if archived else 1) }}"
+      {% if archived %}aria-label="Return to inbox"{% else %}aria-label="View archived conversations"{% endif %}
+    >
+      {% if archived %}<span aria-hidden="true">←</span> Inbox{% else %}Archived <span aria-hidden="true">→</span>{% endif %}
+    </a>
+  </header>
+
+  <div class="nk-message-workspace">
+    <section class="nk-message-list-panel" aria-labelledby="conversation-list-heading">
+      <div class="nk-message-list-header">
+        <div>
+          <h2 id="conversation-list-heading">{{ "Archived" if archived else "Inbox" }}</h2>
+          <p>{{ conversations.total }} conversation{{ "" if conversations.total == 1 else "s" }}</p>
+        </div>
+      </div>
+
+      {% if conversations.total %}
+        <form
+          class="nk-message-search"
+          role="search"
+          method="get"
+          action="{{ url_for('messaging.index') }}"
+        >
+          <label for="conversation-search" class="visually-hidden">Search conversation participants on this page</label>
+          <span class="nk-message-search-icon" aria-hidden="true">⌕</span>
+          <input
+            id="conversation-search"
+            type="search"
+            name="q"
+            value="{{ request.args.get('q', '') }}"
+            placeholder="Search by participant name"
+            autocomplete="off"
+            data-inbox-search
+          >
+          {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
+          <button type="submit">Search</button>
+        </form>
+        <p class="nk-message-search-hint">Search covers conversations on this page only.</p>
+      {% endif %}
+
+      {% if conversations.items %}
+        <ul class="nk-message-list" data-conversation-list aria-label="Conversations">
+          {% for item in conversations.items %}
+            {{ conversation_entry(item, public_profiles.get(item.conversation.id), archived) }}
+          {% endfor %}
+        </ul>
+        <p class="nk-message-no-results" role="status" data-search-empty hidden>
+          No conversations on this page match that name.
+        </p>
+        <p class="nk-message-search-results" aria-live="polite" data-search-results-count></p>
+      {% else %}
+        <div class="nk-message-empty" role="status">
+          <span class="nk-message-empty-icon" aria-hidden="true">✉</span>
+          <h3>{{ "No archived conversations" if archived else "No conversations yet" }}</h3>
+          {% if archived %}
+            <p>Conversations you archive will be kept here. You can reopen one at any time.</p>
+            <a class="nk-message-empty-primary" href="{{ url_for('messaging.index') }}">Return to inbox</a>
+          {% else %}
+            <p>Start a conversation from a professional’s public profile, or find people you know on Nkabom.</p>
+          {% endif %}
+          <div class="nk-message-empty-links">
+            <a href="{{ url_for('search.people') }}">Browse professionals</a>
+            <a href="{{ url_for('network.connections') }}">View connections</a>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if conversations.pages > 1 %}
+        <nav class="nk-message-pagination" aria-label="Conversation pages">
+          {% if conversations.has_prev %}
+            <a href="{{ url_for('messaging.index', page=conversations.prev_num, per_page=request.args.get('per_page', 20), archived=1 if archived else 0, q=request.args.get('q', '')) }}">Previous</a>
+          {% else %}
+            <span aria-disabled="true">Previous</span>
+          {% endif %}
+          <span>Page {{ conversations.page }} of {{ conversations.pages }}</span>
+          {% if conversations.has_next %}
+            <a href="{{ url_for('messaging.index', page=conversations.next_num, per_page=request.args.get('per_page', 20), archived=1 if archived else 0, q=request.args.get('q', '')) }}">Next</a>
+          {% else %}
+            <span aria-disabled="true">Next</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </section>
+
+    <aside class="nk-message-welcome" aria-labelledby="message-welcome-heading">
+      <span class="nk-message-welcome-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <path d="M8 11.5A3.5 3.5 0 0 1 11.5 8h25a3.5 3.5 0 0 1 3.5 3.5v18a3.5 3.5 0 0 1-3.5 3.5H20l-9.5 7v-7A3.5 3.5 0 0 1 8 29.5z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="m14 16 10 8 10-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <p class="nk-message-eyebrow">A space to connect</p>
+      <h2 id="message-welcome-heading">Your professional conversations, together</h2>
+      <p>Choose a conversation to read the full message history or send a reply. Your conversations are private to their participants.</p>
+      <ol class="nk-message-steps">
+        <li><span>1</span><span>Open a conversation from your inbox.</span></li>
+        <li><span>2</span><span>Read the full thread and reply when you are ready.</span></li>
+        <li><span>3</span><span>Archive conversations to keep your inbox focused.</span></li>
+      </ol>
+      <p class="nk-message-http-note">Messages load when you open or refresh a conversation; this inbox does not update in real time.</p>
+      <div class="nk-message-welcome-links">
+        <a href="{{ url_for('search.people') }}">Find professionals</a>
+        <a href="{{ url_for('network.connections') }}">My connections</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/messaging.js') }}" defer></script>
+{% endblock %}

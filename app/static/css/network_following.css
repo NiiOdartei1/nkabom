@@ -1,0 +1,17 @@
+.nk-following-page .nk-following-title {
+  color: var(--nk-navy);
+}
+
+.nk-following-page .nk-following-record {
+  align-items: flex-start;
+}
+
+.nk-following-page .nk-followers-nav a[aria-current="page"] {
+  box-shadow: inset 3px 0 var(--nk-brand);
+}
+
+@media (max-width: 767.98px) {
+  .nk-following-page .nk-following-record {
+    gap: 0.75rem;
+  }
+}

@@ -1,0 +1,466 @@
+.nk-employment-container {
+  max-width: 1140px;
+}
+
+.nk-employment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.nk-employment-back {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  color: var(--nk-brand);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nk-employment-back:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-employment-heading {
+  margin: 0 0 0.3rem;
+  color: var(--nk-navy);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.nk-employment-intro {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.94rem;
+}
+
+.nk-employment-add {
+  flex-shrink: 0;
+}
+
+.nk-employment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-employment-rail {
+  position: sticky;
+  top: 76px;
+}
+
+.nk-ecard {
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-ecard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.1rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-ecard-title {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nk-ecard-subtitle {
+  margin: 0.15rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.85rem;
+}
+
+.nk-ecard-body {
+  padding: 1.25rem 1.4rem;
+}
+
+.nk-employment-container .form-label {
+  margin-bottom: 0.35rem;
+  color: var(--nk-navy);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.nk-employment-container .form-control,
+.nk-employment-container .form-select {
+  min-height: 42px;
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.93rem;
+}
+
+.nk-employment-container textarea.form-control {
+  min-height: 120px;
+}
+
+.nk-employment-container .form-control:focus,
+.nk-employment-container .form-select:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-current-role {
+  padding: 0.8rem 0.9rem 0.8rem 2.5rem;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-sm);
+}
+
+.nk-current-role .form-check-input {
+  margin-left: -1.65rem;
+}
+
+.nk-current-role .form-check-label {
+  color: var(--nk-navy);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.nk-employment-help {
+  color: var(--nk-text-muted);
+  font-size: 0.8rem;
+}
+
+.nk-employment-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-employment-edit-actions {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.nk-employment-delete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.25rem 0 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-left: 3px solid var(--bs-danger);
+  border-radius: var(--nk-radius-md);
+}
+
+.nk-employment-delete h2 {
+  margin: 0 0 0.25rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-employment-delete p {
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.83rem;
+}
+
+.nk-employment-delete form {
+  flex: 0 0 auto;
+}
+
+.nk-employment-count {
+  color: var(--nk-text-muted);
+  font-size: 0.83rem;
+}
+
+.nk-employment-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-employment-entry {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 0 0 1.35rem;
+}
+
+.nk-employment-entry:not(:last-child)::before {
+  position: absolute;
+  top: 1.3rem;
+  bottom: 0;
+  left: 0.42rem;
+  width: 1px;
+  background: var(--nk-border);
+  content: "";
+}
+
+.nk-employment-entry:last-child {
+  padding-bottom: 0;
+}
+
+.nk-employment-marker {
+  z-index: 1;
+  flex: 0 0 0.9rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: 0.35rem;
+  background: var(--nk-brand-soft);
+  border: 2px solid var(--nk-brand);
+  border-radius: 50%;
+}
+
+.nk-employment-record {
+  min-width: 0;
+  flex: 1;
+}
+
+.nk-employment-record-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.nk-employment-title {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nk-employment-organization {
+  margin: 0.16rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nk-employment-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.45rem;
+}
+
+.nk-employment-actions form {
+  margin: 0;
+}
+
+.nk-employment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.7rem;
+  margin-top: 0.45rem;
+  color: var(--nk-text-muted);
+  font-size: 0.82rem;
+}
+
+.nk-employment-meta span + span::before {
+  margin-right: 0.7rem;
+  color: var(--nk-border-strong);
+  content: "·";
+}
+
+.nk-employment-description {
+  margin: 0.75rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.nk-employment-empty {
+  max-width: 27rem;
+  margin: 0 auto;
+  padding: 1.6rem 0.5rem;
+  text-align: center;
+}
+
+.nk-employment-empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-bottom: 0.8rem;
+  color: var(--nk-brand);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.nk-employment-sidebar-card {
+  padding: 1.15rem 1.2rem;
+}
+
+.nk-employment-sidebar-title {
+  margin: 0 0 0.75rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-employment-progress {
+  height: 7px;
+  overflow: hidden;
+  margin: 0.55rem 0 0.8rem;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 999px;
+}
+
+.nk-employment-progress span {
+  display: block;
+  height: 100%;
+  background: var(--nk-brand);
+  border-radius: inherit;
+}
+
+.nk-employment-suggestions,
+.nk-employment-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-employment-suggestions {
+  color: var(--nk-text-secondary);
+  font-size: 0.83rem;
+}
+
+.nk-employment-suggestions li {
+  position: relative;
+  padding-left: 0.85rem;
+}
+
+.nk-employment-suggestions li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0.1rem;
+  width: 0.35rem;
+  height: 0.35rem;
+  background: var(--nk-gold);
+  border-radius: 50%;
+  content: "";
+}
+
+.nk-employment-links a {
+  display: block;
+  padding: 0.45rem 0.55rem;
+  color: var(--nk-text-secondary);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nk-employment-links a:hover,
+.nk-employment-links a:focus-visible {
+  color: var(--nk-navy);
+  background: var(--nk-surface);
+}
+
+@media (max-width: 991.98px) {
+  .nk-employment-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-employment-rail {
+    position: static;
+  }
+
+  .nk-employment-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .nk-employment-sidebar .nk-ecard {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-employment-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-employment-edit-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .nk-employment-edit-actions .btn {
+    width: 100%;
+  }
+
+  .nk-employment-delete {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-employment-delete .btn {
+    width: 100%;
+  }
+
+  .nk-employment-add {
+    width: 100%;
+  }
+
+  .nk-ecard-header,
+  .nk-ecard-body {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-employment-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-employment-record-heading {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .nk-employment-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .nk-employment-actions form {
+    width: 100%;
+  }
+
+  .nk-employment-actions .btn {
+    width: 100%;
+  }
+
+  .nk-employment-form-actions .btn {
+    width: 100%;
+  }
+}

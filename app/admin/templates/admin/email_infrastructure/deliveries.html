@@ -1,0 +1,241 @@
+{% extends "admin/base.html" %}
+{% block title %}Email Deliveries | Nkabom Administration{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('admin.static', filename='admin/css/admin_email_deliveries.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="email-delivery-page">
+  <header class="email-delivery-header">
+    <div>
+      <p class="email-delivery-eyebrow">Platform communications</p>
+      <h1>Email Deliveries</h1>
+      <p>Monitor queued and completed email, review safe failure information, and retry messages when the provider is available.</p>
+    </div>
+    <nav class="email-delivery-header-actions" aria-label="Email delivery navigation">
+      <a class="email-delivery-button email-delivery-button-secondary" href="{{ url_for('admin.system_settings') }}">System Settings</a>
+      <a class="email-delivery-button email-delivery-button-primary" href="{{ url_for('admin.email_infrastructure_settings') }}">Email Configuration</a>
+    </nav>
+  </header>
+
+  <section class="email-delivery-metrics" aria-label="Delivery summary, all records">
+    <article class="email-delivery-metric">
+      <span class="email-delivery-metric-label">Total deliveries</span>
+      <strong class="email-delivery-metric-value">{{ total_deliveries }}</strong>
+      <span class="email-delivery-metric-note">All recorded messages</span>
+    </article>
+    <article class="email-delivery-metric is-success">
+      <span class="email-delivery-metric-label">Successfully delivered</span>
+      <strong class="email-delivery-metric-value">{{ sent_deliveries }}</strong>
+      <span class="email-delivery-metric-note">Provider confirmed</span>
+    </article>
+    <article class="email-delivery-metric is-pending">
+      <span class="email-delivery-metric-label">Queued</span>
+      <strong class="email-delivery-metric-value">{{ queued_deliveries }}</strong>
+      <span class="email-delivery-metric-note">Awaiting delivery</span>
+    </article>
+    <article class="email-delivery-metric is-error">
+      <span class="email-delivery-metric-label">Delivery failures</span>
+      <strong class="email-delivery-metric-value">{{ failed_deliveries }}</strong>
+      <span class="email-delivery-metric-note">Queued after an unsuccessful attempt</span>
+    </article>
+  </section>
+
+  <section class="email-delivery-infrastructure" aria-labelledby="delivery-infrastructure-title">
+    <div class="email-delivery-infrastructure-copy">
+      <p class="email-delivery-eyebrow">Current configuration</p>
+      <h2 id="delivery-infrastructure-title">Email infrastructure</h2>
+      <p>Configuration state and confirmed delivery availability are shown separately.</p>
+    </div>
+    <dl class="email-delivery-infrastructure-grid">
+      <div>
+        <dt>Infrastructure</dt>
+        <dd><span class="email-delivery-state {{ 'is-enabled' if delivery_enabled else 'is-disabled' }}">{{ "Enabled" if delivery_enabled else "Disabled" }}</span></dd>
+      </div>
+      <div>
+        <dt>Provider</dt>
+        <dd>{{ provider_name }}</dd>
+      </div>
+      <div>
+        <dt>Configuration</dt>
+        <dd>
+          {% if configuration_complete is none %}
+            Managed by application
+          {% else %}
+            <span class="email-delivery-state {{ 'is-enabled' if configuration_complete else 'is-disabled' }}">{{ "Complete" if configuration_complete else "Incomplete" }}</span>
+          {% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt>Delivery availability</dt>
+        <dd><span class="email-delivery-state {{ 'is-enabled' if delivery_available else 'is-disabled' }}">{{ "Available" if delivery_available else "Unavailable" }}</span></dd>
+      </div>
+    </dl>
+    <a class="email-delivery-inline-link" href="{{ url_for('admin.email_infrastructure_settings') }}">Review email configuration <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="email-delivery-workspace" aria-labelledby="delivery-records-title">
+    <div class="email-delivery-workspace-heading">
+      <div>
+        <p class="email-delivery-eyebrow">Outbox activity</p>
+        <h2 id="delivery-records-title">Delivery records</h2>
+      </div>
+      {% if pagination %}
+        <span class="email-delivery-result-count">
+          {{ pagination.total }} matching {{ "delivery" if pagination.total == 1 else "deliveries" }}
+        </span>
+      {% endif %}
+    </div>
+
+    <form class="email-delivery-filters" method="get" action="{{ url_for('admin.email_delivery_logs') }}" aria-label="Filter email deliveries">
+      <div class="email-delivery-filter-field email-delivery-recipient-filter">
+        <label for="delivery-recipient">Recipient starts with</label>
+        <input id="delivery-recipient" name="recipient" type="search" maxlength="254" value="{{ filter_values.recipient }}" placeholder="name@example.com" autocomplete="off">
+      </div>
+      <div class="email-delivery-filter-field">
+        <label for="delivery-status">Delivery status</label>
+        <select id="delivery-status" name="status">
+          <option value="" {% if not filter_values.status %}selected{% endif %}>All statuses</option>
+          <option value="sent" {% if filter_values.status == "sent" %}selected{% endif %}>Sent</option>
+          <option value="queued" {% if filter_values.status == "queued" %}selected{% endif %}>Queued</option>
+          <option value="failed" {% if filter_values.status == "failed" %}selected{% endif %}>Failed</option>
+        </select>
+      </div>
+      <div class="email-delivery-filter-field">
+        <label for="delivery-start-date">Created from</label>
+        <input id="delivery-start-date" name="start_date" type="date" value="{{ filter_values.start_date }}">
+      </div>
+      <div class="email-delivery-filter-field">
+        <label for="delivery-end-date">Created through</label>
+        <input id="delivery-end-date" name="end_date" type="date" value="{{ filter_values.end_date }}">
+      </div>
+      <div class="email-delivery-filter-actions">
+        <button class="email-delivery-button email-delivery-button-primary" type="submit">Apply filters</button>
+        <a class="email-delivery-button email-delivery-button-secondary" href="{{ url_for('admin.email_delivery_logs') }}">Clear filters</a>
+      </div>
+    </form>
+
+    {% if active_filters %}
+      <div class="email-delivery-active-filters" aria-label="Active filters">
+        <span>Active filters</span>
+        {% for filter in active_filters %}
+          <a class="email-delivery-filter-chip" href="{{ filter.remove_url }}">
+            {{ filter.label }} <span aria-hidden="true">×</span>
+          </a>
+        {% endfor %}
+        <a class="email-delivery-clear-link" href="{{ url_for('admin.email_delivery_logs') }}">Clear all</a>
+      </div>
+    {% endif %}
+
+    {% if filter_errors %}
+      <div class="email-delivery-filter-error" role="alert">
+        <strong>Review the delivery filters.</strong>
+        <ul>
+          {% for error in filter_errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% elif deliveries %}
+      <p class="email-delivery-data-note">Per-message purpose, provider, and last-attempt timestamps are not recorded. Message subjects and bodies are intentionally withheld.</p>
+      <div class="email-delivery-table-wrap">
+        <table class="email-delivery-table">
+          <thead>
+            <tr>
+              <th scope="col">Recipient</th>
+              <th scope="col">Status</th>
+              <th scope="col">Attempts</th>
+              <th scope="col">Created</th>
+              <th scope="col">Completed</th>
+              <th scope="col"><span class="visually-hidden">Troubleshooting action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in deliveries %}
+              <tr>
+                <td class="email-delivery-recipient">{{ item.recipient }}</td>
+                <td>
+                  <span class="email-delivery-status {{ item.status_class }}">{{ item.status_label }}</span>
+                  {% if item.error_summary %}<p class="email-delivery-error-summary">{{ item.error_summary }}</p>{% endif %}
+                </td>
+                <td>{{ item.attempt_count }}</td>
+                <td>{{ item.created_at.strftime("%d %b %Y, %H:%M UTC") if item.created_at else "—" }}</td>
+                <td>{{ item.completed_at.strftime("%d %b %Y, %H:%M UTC") if item.completed_at else "—" }}</td>
+                <td class="email-delivery-actions">
+                  {% if item.retryable and retry_available %}
+                    <form method="post" action="{{ url_for('admin.retry_email_delivery', outbox_id=item.id) }}" data-delivery-retry-form data-confirm-message="Retry delivery to {{ item.recipient }}? This will make a new attempt through the configured provider.">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      {% for key, value in filter_params.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+                      {% if pagination.page > 1 %}<input type="hidden" name="page" value="{{ pagination.page }}">{% endif %}
+                      <button class="email-delivery-retry-button" type="submit">Retry delivery</button>
+                    </form>
+                  {% elif item.retryable %}
+                    <a class="email-delivery-configure-link" href="{{ url_for('admin.email_infrastructure_settings') }}">Check configuration</a>
+                  {% else %}
+                    <span class="email-delivery-no-action">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="email-delivery-cards">
+        {% for item in deliveries %}
+          <article class="email-delivery-card">
+            <div class="email-delivery-card-heading">
+              <div>
+                <span class="email-delivery-card-label">Recipient</span>
+                <strong class="email-delivery-recipient">{{ item.recipient }}</strong>
+              </div>
+              <span class="email-delivery-status {{ item.status_class }}">{{ item.status_label }}</span>
+            </div>
+            {% if item.error_summary %}<p class="email-delivery-error-summary">{{ item.error_summary }}</p>{% endif %}
+            <dl class="email-delivery-card-meta">
+              <div><dt>Attempts</dt><dd>{{ item.attempt_count }}</dd></div>
+              <div><dt>Created</dt><dd>{{ item.created_at.strftime("%d %b %Y, %H:%M UTC") if item.created_at else "—" }}</dd></div>
+              <div><dt>Completed</dt><dd>{{ item.completed_at.strftime("%d %b %Y, %H:%M UTC") if item.completed_at else "—" }}</dd></div>
+            </dl>
+            <div class="email-delivery-card-action">
+              {% if item.retryable and retry_available %}
+                <form method="post" action="{{ url_for('admin.retry_email_delivery', outbox_id=item.id) }}" data-delivery-retry-form data-confirm-message="Retry delivery to {{ item.recipient }}? This will make a new attempt through the configured provider.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  {% for key, value in filter_params.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+                  {% if pagination.page > 1 %}<input type="hidden" name="page" value="{{ pagination.page }}">{% endif %}
+                  <button class="email-delivery-retry-button" type="submit">Retry delivery</button>
+                </form>
+              {% elif item.retryable %}
+                <a class="email-delivery-configure-link" href="{{ url_for('admin.email_infrastructure_settings') }}">Check configuration</a>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <nav class="email-delivery-pagination" aria-label="Email delivery pages">
+        <span class="email-delivery-pagination-position">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+        {% if pagination.has_prev %}
+          <a class="email-delivery-button email-delivery-button-secondary" href="{{ url_for('admin.email_delivery_logs', page=pagination.prev_num, **filter_params) }}">Previous</a>
+        {% endif %}
+        {% if pagination.has_next %}
+          <a class="email-delivery-button email-delivery-button-secondary" href="{{ url_for('admin.email_delivery_logs', page=pagination.next_num, **filter_params) }}">Next</a>
+        {% endif %}
+      </nav>
+    {% elif pagination %}
+      <div class="email-delivery-empty" role="status">
+        <span class="email-delivery-empty-icon" aria-hidden="true">✉</span>
+        {% if filter_params %}
+          <h3>No deliveries match these filters.</h3>
+          <p>Adjust the recipient, status, or creation dates and try again.</p>
+          <a class="email-delivery-button email-delivery-button-secondary" href="{{ url_for('admin.email_delivery_logs') }}">Clear filters</a>
+        {% else %}
+          <h3>No delivery records yet.</h3>
+          <p>New queued and completed messages will appear here when the platform creates them.</p>
+          <a class="email-delivery-inline-link" href="{{ url_for('admin.email_infrastructure_settings') }}">Review email configuration <span aria-hidden="true">→</span></a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('admin.static', filename='admin/js/admin_email_deliveries.js') }}" defer></script>
+{% endblock %}

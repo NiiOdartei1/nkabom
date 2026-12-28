@@ -1,0 +1,320 @@
+/* ==========================================================================
+   Nkabom Skills Management (/profiles/me/skills)
+   Clean two-column workspace matching the profile design system.
+   ========================================================================== */
+
+.nk-skills-container {
+  max-width: 1140px;
+}
+
+.nk-skills-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 68%) minmax(250px, 32%);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-skills-rail-sticky {
+  position: sticky;
+  top: 76px;
+}
+
+.nk-scard {
+  background-color: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+  margin-bottom: 1rem;
+}
+
+.nk-scard-header {
+  padding: 1.1rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--nk-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nk-scard-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.nk-scard-subtitle {
+  font-size: 0.85rem;
+  color: var(--nk-text-secondary);
+  margin: 0.15rem 0 0;
+}
+
+.nk-scard-body {
+  padding: 1.25rem 1.4rem;
+}
+
+.nk-skills-container .form-label {
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--nk-navy);
+  margin-bottom: 0.35rem;
+}
+
+.nk-skills-container .form-control,
+.nk-skills-container .form-select {
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.93rem;
+  min-height: 40px;
+}
+
+.nk-skills-container .form-control:focus,
+.nk-skills-container .form-select:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+/* Example skill suggestion chips */
+.nk-example-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.nk-example-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--nk-text-muted);
+  margin-right: 0.15rem;
+}
+
+.nk-example-chip {
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--nk-border-strong);
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+  font-size: 0.79rem;
+  font-weight: 500;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.nk-example-chip:hover,
+.nk-example-chip:focus-visible {
+  background-color: var(--nk-brand-soft);
+  border-color: var(--nk-brand);
+  color: var(--nk-brand-hover);
+}
+
+/* Current skills list */
+.nk-skill-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nk-skill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-skill-row:first-child {
+  padding-top: 0;
+}
+
+.nk-skill-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.nk-skill-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  line-height: 1.3;
+}
+
+.nk-skill-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--nk-text-muted);
+}
+
+.nk-featured-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  background-color: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  color: var(--nk-brand-hover);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.nk-category-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  color: var(--nk-text-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+/* Empty state */
+.nk-skills-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.nk-skills-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  color: var(--nk-brand);
+  margin-bottom: 0.9rem;
+}
+
+/* Right sidebar */
+.nk-sidebar-card {
+  padding: 1.15rem 1.2rem;
+}
+
+.nk-sidebar-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  margin: 0 0 0.75rem;
+}
+
+.nk-completion-track {
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  overflow: hidden;
+  margin: 0.45rem 0 0.65rem;
+}
+
+.nk-completion-bar {
+  height: 100%;
+  background-color: var(--nk-brand);
+  border-radius: 999px;
+}
+
+.nk-missing-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.83rem;
+  color: var(--nk-text-secondary);
+}
+
+.nk-missing-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.nk-missing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--nk-gold);
+  margin-top: 0.45rem;
+  flex-shrink: 0;
+}
+
+.nk-manage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.nk-manage-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.46rem 0.55rem;
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--nk-text-secondary);
+  text-decoration: none;
+}
+
+.nk-manage-link:hover {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-manage-link span:last-child {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--nk-brand);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 991.98px) {
+  .nk-skills-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-skills-rail-sticky {
+    position: static;
+  }
+
+  .nk-skills-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .nk-skills-sidebar .nk-scard {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-scard-header,
+  .nk-scard-body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .nk-skills-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-skill-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+}

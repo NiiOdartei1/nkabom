@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}Content reports - Nkabom{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <h1 class="h2 mb-4">Content reports</h1>
+  <div class="list-group">
+    {% for report in reports.items %}
+      <article class="list-group-item">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <strong>Report #{{ report.id }} · {{ report.status|replace("_", " ")|title }}</strong>
+          <span class="text-muted">{{ report.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+        </div>
+        <p class="mb-1">Target: {{ "post #" ~ report.post_id if report.post_id else "user #" ~ report.reported_user_id }}</p>
+        <p class="mb-1">Reason: {{ report.reason|replace("_", " ")|title }}</p>
+        {% if report.details %}<p class="text-break">{{ report.details }}</p>{% endif %}
+        {% if report.status not in ["dismissed", "removed"] %}
+          <form method="post" action="{{ url_for('admin.resolve_moderation_report', report_id=report.id) }}" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-sm-4">
+              <label class="visually-hidden" for="status-{{ report.id }}">Decision</label>
+              <select class="form-select form-select-sm" name="status" id="status-{{ report.id }}">
+                {% if report.status == "submitted" %}<option value="under_review">Under review</option>{% endif %}
+                <option value="restricted">Restrict</option>
+                <option value="dismissed">Dismiss</option>
+                <option value="removed">Remove</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="visually-hidden" for="note-{{ report.id }}">Moderation note</label>
+              <input class="form-control form-control-sm" id="note-{{ report.id }}" name="note" maxlength="2000" placeholder="Audit note (optional)">
+            </div>
+            <div class="col-sm-2"><button class="btn btn-sm btn-primary" type="submit">Record decision</button></div>
+          </form>
+        {% endif %}
+      </article>
+    {% else %}
+      <p class="text-muted">No reports are awaiting review.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

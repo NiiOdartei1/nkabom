@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{{ url_for('public.favicon') }}"
+    >
+    <title>{% block title %}Admin - Nkabom{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('admin.static', filename='admin/css/admin.css') }}" rel="stylesheet">
+    {% block styles %}{% endblock %}
+  </head>
+  <body class="nkabom-admin{% block body_class %}{% endblock %}">
+    <header class="admin-header">
+      <div class="admin-header-branding">
+        {% if current_user.is_authenticated %}
+          <button
+            class="admin-sidebar-toggle"
+            type="button"
+            aria-controls="admin-sidebar"
+            aria-expanded="false"
+            aria-label="Toggle administration sidebar"
+            data-admin-sidebar-toggle
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+        {% endif %}
+        <a class="admin-brand" href="{{ url_for('admin.dashboard') }}">
+          <span class="admin-brand-mark" aria-hidden="true">N</span>
+          <span>Nkabom <span class="admin-brand-suffix">Administration</span></span>
+        </a>
+      </div>
+      <div class="admin-header-actions">
+        {% if current_user.is_authenticated %}
+          <span class="admin-user-name">{{ current_user.full_name }}</span>
+          <form method="post" action="{{ url_for('admin.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-light" type="submit">Sign out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.login') }}">User sign in</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="admin-shell">
+      {% if current_user.is_authenticated %}
+        <div class="admin-sidebar-backdrop" data-admin-sidebar-backdrop></div>
+        <aside class="admin-sidebar" id="admin-sidebar" aria-label="Administration navigation">
+          <div class="admin-sidebar-heading">Workspace</div>
+          <nav class="nav flex-column admin-nav">
+            <a class="admin-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+              Dashboard
+            </a>
+            <a
+              class="admin-nav-link {% if request.endpoint in ['admin.user_management', 'admin.user_detail', 'admin.update_user_account'] %}active{% endif %}"
+              href="{{ url_for('admin.user_management') }}"
+              {% if request.endpoint in ['admin.user_management', 'admin.user_detail', 'admin.update_user_account'] %}aria-current="page"{% endif %}
+            >
+              User management
+            </a>
+            <a class="admin-nav-link {% if request.endpoint == 'admin.moderation_reports' %}active{% endif %}" href="{{ url_for('admin.moderation_reports') }}">
+              Moderation
+            </a>
+            {% if current_user.is_super_admin %}
+              <div class="admin-sidebar-heading mt-4">System</div>
+              <a class="admin-nav-link {% if request.endpoint == 'admin.system_settings' %}active{% endif %}" href="{{ url_for('admin.system_settings') }}">
+                System settings
+              </a>
+              {% if admin_email_feature_enabled() %}
+                <a class="admin-nav-link {% if request.endpoint in ['admin.email_infrastructure_settings', 'admin.email_delivery_logs'] %}active{% endif %}" href="{{ url_for('admin.email_infrastructure_settings') }}">
+                  Email infrastructure
+                </a>
+              {% endif %}
+            {% endif %}
+          </nav>
+          <div class="admin-sidebar-footer">Nkabom Operations</div>
+        </aside>
+      {% endif %}
+
+      <div class="admin-main">
+        <div class="admin-notifications" aria-live="polite" aria-atomic="false">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show admin-alert" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss notification"></button>
+              </div>
+            {% endfor %}
+          {% endwith %}
+        </div>
+
+        <main class="admin-content">
+          {% block content %}{% endblock %}
+        </main>
+        <footer class="admin-footer">Nkabom administrative workspace</footer>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('admin.static', filename='admin/js/admin.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

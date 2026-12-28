@@ -1,0 +1,5 @@
+{% if current_user.is_authenticated %}
+  {% include "components/navbar_authenticated.html" %}
+{% else %}
+  {% include "components/navbar_public.html" %}
+{% endif %}

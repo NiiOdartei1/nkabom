@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Find jobs · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/jobs_directory.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="nk-jobs-page">
+  <section class="nk-jobs-hero" aria-labelledby="jobs-heading">
+    <div class="nk-jobs-shell">
+      <div class="nk-jobs-hero-copy">
+        <p class="nk-jobs-eyebrow"><span aria-hidden="true"></span> Nkabom opportunities</p>
+        <h1 id="jobs-heading">Find work that moves you forward.</h1>
+        <p>Explore current opportunities with organizations across Ghana.</p>
+      </div>
+
+      <form method="get" action="{{ url_for('jobs.index') }}" class="nk-jobs-search" role="search">
+        <div class="nk-jobs-primary-fields">
+          <div class="nk-jobs-field nk-jobs-keyword-field">
+            <label for="q">Job title, skill or keyword</label>
+            <input id="q" name="q" type="search" value="{{ filters.q }}" placeholder="e.g. project manager">
+          </div>
+          <div class="nk-jobs-field">
+            <label for="employer">Company or organization</label>
+            <input id="employer" name="employer" type="search" value="{{ filters.employer }}" placeholder="e.g. Green Energy">
+          </div>
+          <button class="nk-jobs-search-button" type="submit">Search jobs</button>
+        </div>
+
+        <div class="nk-jobs-filter-toolbar">
+          <div class="nk-jobs-compact-filters">
+            <div class="nk-jobs-field nk-jobs-select-field">
+              <label for="employment_type">Employment type</label>
+              <select id="employment_type" name="employment_type">
+                <option value="">Any type</option>
+                {% for item in employment_types|sort %}
+                  <option value="{{ item }}" {% if filters.employment_type == item %}selected{% endif %}>{{ item|replace('_', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="nk-jobs-field nk-jobs-select-field">
+              <label for="work_arrangement">Work arrangement</label>
+              <select id="work_arrangement" name="work_arrangement">
+                <option value="">Any arrangement</option>
+                {% for item in work_arrangements|sort %}
+                  <option value="{{ item }}" {% if filters.work_arrangement == item %}selected{% endif %}>{{ item|replace('_', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <details class="nk-jobs-advanced" {% if advanced_filter_count %}open{% endif %}>
+              <summary>
+                <span>Advanced filters</span>
+                {% if advanced_filter_count %}<span class="nk-jobs-filter-count">{{ advanced_filter_count }}</span>{% endif %}
+              </summary>
+              <div class="nk-jobs-advanced-panel">
+                <div class="nk-jobs-advanced-grid">
+                  <div class="nk-jobs-field">
+                    <label for="industry">Industry</label>
+                    <input id="industry" name="industry" value="{{ filters.industry }}" placeholder="Any industry">
+                  </div>
+                  <div class="nk-jobs-field">
+                    <label for="skill">Skill</label>
+                    <input id="skill" name="skill" value="{{ filters.skill }}" placeholder="e.g. data analysis">
+                  </div>
+                  <div class="nk-jobs-field">
+                    <label for="region">Ghana region</label>
+                    <input id="region" name="region" value="{{ filters.region }}" placeholder="Region name or code">
+                  </div>
+                  <div class="nk-jobs-field">
+                    <label for="district">District</label>
+                    <input id="district" name="district" value="{{ filters.district }}" placeholder="District name">
+                  </div>
+                  <div class="nk-jobs-field">
+                    <label for="min_salary">Minimum salary (GH₵)</label>
+                    <input id="min_salary" name="min_salary" type="number" min="0" step="0.01" value="{{ filters.min_salary }}" inputmode="decimal">
+                  </div>
+                  <div class="nk-jobs-field">
+                    <label for="max_salary">Maximum salary (GH₵)</label>
+                    <input id="max_salary" name="max_salary" type="number" min="0" step="0.01" value="{{ filters.max_salary }}" inputmode="decimal">
+                  </div>
+                  <div class="nk-jobs-field">
+                    <label for="deadline_before">Application deadline by</label>
+                    <input id="deadline_before" name="deadline_before" type="date" value="{{ filters.deadline_before }}">
+                  </div>
+                  <div class="nk-jobs-field">
+                    <label for="deadline_after">Application deadline from</label>
+                    <input id="deadline_after" name="deadline_after" type="date" value="{{ filters.deadline_after }}">
+                  </div>
+                </div>
+                <button class="nk-jobs-apply-filters" type="submit">Apply filters</button>
+              </div>
+            </details>
+          </div>
+          {% if request.args.get('per_page') %}
+            <input type="hidden" name="per_page" value="{{ per_page }}">
+          {% endif %}
+          <a class="nk-jobs-clear-link" href="{{ url_for('jobs.index') }}">Clear all</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="nk-jobs-shell nk-jobs-results" aria-labelledby="results-heading">
+    {% if error %}
+      <div class="nk-jobs-error" role="alert">
+        <strong>We couldn't search jobs.</strong>
+        <span>{{ error }}</span>
+      </div>
+    {% endif %}
+
+    {% if jobs is not none %}
+      <header class="nk-jobs-results-header">
+        <div>
+          <p class="nk-jobs-section-label">Opportunities</p>
+          <h2 id="results-heading">Job listings</h2>
+          <p class="nk-jobs-results-count">
+            <strong>{{ jobs.total }}</strong> open job{{ '' if jobs.total == 1 else 's' }}
+            {% if filters.q or filters.employer %}
+              <span class="nk-jobs-search-context">
+                {% if filters.q %} matching “{{ filters.q }}”{% endif %}
+                {% if filters.employer %} at “{{ filters.employer }}”{% endif %}
+              </span>
+            {% endif %}
+          </p>
+        </div>
+        {% if current_user.is_authenticated %}
+          <a class="nk-jobs-saved-link" href="{{ url_for('jobs.saved') }}">View saved jobs <span aria-hidden="true">→</span></a>
+        {% endif %}
+      </header>
+
+      {% if active_filters %}
+        <section class="nk-jobs-active-filters" aria-label="Active search filters">
+          <p>Filters</p>
+          <ul>
+            {% for item in active_filters %}
+              <li>
+                <a href="{{ item.url }}" aria-label="Remove {{ item.label }} filter: {{ item.value }}">
+                  <span>{{ item.label }}: {{ item.value }}</span>
+                  <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false"><path d="m4 4 8 8m0-8-8 8" /></svg>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+          <a class="nk-jobs-clear-all" href="{{ url_for('jobs.index') }}">Clear all filters</a>
+        </section>
+      {% endif %}
+
+      {% if jobs.items %}
+        <div class="nk-jobs-list" aria-label="Job search results">
+          {% for job in jobs.items %}
+            <article class="nk-job-card" data-job-id="{{ job.id }}">
+              <header class="nk-job-card-header">
+                <a class="nk-job-company-mark" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}" aria-label="View {{ job.organization.name }} organization">
+                  {% if job.organization.logo_key %}
+                    <img src="{{ url_for('companies.public_organization_media', slug=job.organization.slug, slot='logo') }}" alt="" loading="lazy" width="56" height="56">
+                  {% else %}
+                    <span aria-hidden="true">{{ job.organization.name[0]|upper }}</span>
+                  {% endif %}
+                </a>
+                <div class="nk-job-card-heading">
+                  <h3><a href="{{ url_for('jobs.detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                  <a class="nk-job-company-name" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}">{{ job.organization.name }}</a>
+                </div>
+                {% if current_user.is_authenticated %}
+                  <form class="nk-job-save-form" method="post" action="{{ url_for('jobs.html_unsave_job' if job.id in saved_job_ids else 'jobs.html_save_job', job_id=job.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ search_return_url }}">
+                    <button class="nk-job-save-button{% if job.id in saved_job_ids %} is-saved{% endif %}" type="submit" aria-pressed="{{ 'true' if job.id in saved_job_ids else 'false' }}" aria-label="{{ 'Remove saved job' if job.id in saved_job_ids else 'Save job' }}">
+                      <svg aria-hidden="true" viewBox="0 0 20 20" focusable="false"><path d="M5.5 3.5h9a1 1 0 0 1 1 1v12l-5.5-3.7-5.5 3.7v-12a1 1 0 0 1 1-1Z" /></svg>
+                      {{ 'Saved' if job.id in saved_job_ids else 'Save' }}
+                    </button>
+                  </form>
+                {% else %}
+                  <a class="nk-job-save-button nk-job-save-signin" href="{{ url_for('auth.login', next=url_for('jobs.detail', job_id=job.id)) }}">Sign in to save</a>
+                {% endif %}
+              </header>
+
+              <div class="nk-job-card-details">
+                <ul class="nk-job-facts" aria-label="Role details">
+                  {% if job.location or job.district or job.region %}
+                    <li>
+                      <svg aria-hidden="true" viewBox="0 0 20 20" focusable="false"><path d="M16 8.3c0 4.1-6 9-6 9s-6-4.9-6-9a6 6 0 1 1 12 0Z" /><circle cx="10" cy="8" r="2" /></svg>
+                      <span>{% if job.location %}{{ job.location }}{% endif %}{% if job.district %}{% if job.location %}, {% endif %}{{ job.district.name }}{% endif %}{% if job.region %}{% if job.location or job.district %}, {% endif %}{{ job.region.name }}{% endif %}</span>
+                    </li>
+                  {% endif %}
+                  <li>{{ job.employment_type|replace('_', ' ')|title }}</li>
+                  <li>{{ job.work_arrangement|replace('_', ' ')|title }}</li>
+                  {% if job.industry %}<li>{{ job.industry.name }}</li>{% endif %}
+                </ul>
+                <p class="nk-job-description">{{ job.description|truncate(240, true, '…') }}</p>
+              </div>
+
+              <footer class="nk-job-card-footer">
+                <div class="nk-job-meta">
+                  {% if job.salary_visible and (job.salary_min is not none or job.salary_max is not none) %}
+                    <p class="nk-job-salary">
+                      {% if job.salary_min is not none and job.salary_max is not none %}
+                        GH₵ {{ '{:,.2f}'.format(job.salary_min) }} – {{ '{:,.2f}'.format(job.salary_max) }}
+                      {% elif job.salary_min is not none %}
+                        From GH₵ {{ '{:,.2f}'.format(job.salary_min) }}
+                      {% else %}
+                        Up to GH₵ {{ '{:,.2f}'.format(job.salary_max) }}
+                      {% endif %}
+                    </p>
+                  {% endif %}
+                  {% if job.published_at %}<span>Posted {{ job.published_at.strftime('%d %b %Y') }}</span>{% endif %}
+                  {% if job.application_deadline %}<span>Apply by {{ job.application_deadline.strftime('%d %b %Y') }}</span>{% endif %}
+                </div>
+                <div class="nk-job-card-actions">
+                  <a class="nk-job-view-link" href="{{ url_for('jobs.detail', job_id=job.id) }}">View job</a>
+                  <a class="nk-job-apply-link" href="{{ url_for('jobs.apply', job_id=job.id) }}">Apply</a>
+                </div>
+              </footer>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if jobs.pages > 1 %}
+          <nav class="nk-jobs-pagination" aria-label="Job result pages">
+            {% if jobs.has_prev %}
+              <a class="nk-jobs-page-control" href="{{ pagination_urls.previous }}">Previous</a>
+            {% else %}
+              <span class="nk-jobs-page-control is-disabled" aria-disabled="true">Previous</span>
+            {% endif %}
+            <span class="nk-jobs-page-status">Page {{ jobs.page }} of {{ jobs.pages }}</span>
+            {% if jobs.has_next %}
+              <a class="nk-jobs-page-control" href="{{ pagination_urls.next }}">Next</a>
+            {% else %}
+              <span class="nk-jobs-page-control is-disabled" aria-disabled="true">Next</span>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <section class="nk-jobs-empty" aria-labelledby="jobs-empty-heading">
+          <div class="nk-jobs-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><circle cx="21" cy="21" r="12" /><path d="m30 30 10 10M16 21h10m-5-5v10" /></svg>
+          </div>
+          <p class="nk-jobs-section-label">Keep exploring</p>
+          <h3 id="jobs-empty-heading">{% if active_filters %}No roles match these filters.{% else %}There are no open opportunities right now.{% endif %}</h3>
+          <p>Try a different search or adjust your filters to see available roles.</p>
+          {% if active_filters %}<a class="nk-jobs-empty-action" href="{{ url_for('jobs.index') }}">Clear filters</a>{% endif %}
+        </section>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

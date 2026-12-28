@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}My Organizations · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/my_organizations.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="nk-my-organizations container py-4 py-lg-5">
+  <header class="nk-my-organizations-header">
+    <div>
+      <p class="nk-my-organizations-eyebrow">Your organization workspace</p>
+      <h1>My Organizations</h1>
+      <p class="nk-my-organizations-intro">
+        Organizations you own or belong to, with the tools available for your role.
+      </p>
+    </div>
+    {% if can_create_organization %}
+      <a class="btn nk-btn-primary nk-my-organizations-create" href="{{ url_for('companies.new_organization') }}">
+        <span aria-hidden="true">＋</span> Create organization
+      </a>
+    {% endif %}
+  </header>
+
+  {% if memberships %}
+    <div class="nk-my-organizations-toolbar">
+      <div>
+        <h2>Your organizations</h2>
+        <p>{{ memberships|length }} organization{{ '' if memberships|length == 1 else 's' }} linked to your account</p>
+      </div>
+      <form class="nk-my-organizations-search" role="search" data-organization-search-form hidden>
+        <label class="visually-hidden" for="my-organization-search">Search your organizations</label>
+        <span class="nk-my-organizations-search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="my-organization-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Search your organizations"
+          aria-describedby="my-organization-search-status"
+          data-organization-search
+        >
+        <button type="button" data-organization-search-clear hidden>Clear</button>
+      </form>
+    </div>
+
+    <p class="visually-hidden" id="my-organization-search-status" role="status" aria-live="polite">
+      {{ memberships|length }} organization{{ '' if memberships|length == 1 else 's' }} shown
+    </p>
+    <div class="nk-my-organizations-grid" data-organization-grid>
+      {% for membership in memberships %}
+        {% set organization = membership.organization %}
+        {% set has_location = organization.locality or organization.district or organization.region %}
+        <article
+          class="nk-my-organization-card"
+          data-organization-card
+          data-search="{{ organization.name }} {{ organization.industry.name if organization.industry else '' }} {{ organization.locality.name if organization.locality else '' }} {{ organization.district.name if organization.district else '' }} {{ organization.region.name if organization.region else '' }} {{ membership.role }}"
+        >
+          <div class="nk-my-organization-card-top">
+            {% if organization.visibility == 'public' %}
+              <a class="nk-my-organization-logo" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}" aria-label="View {{ organization.name }} organization profile">
+            {% else %}
+              <div class="nk-my-organization-logo" role="img" aria-label="{{ organization.name }} logo">
+            {% endif %}
+              {% if organization.logo_key %}
+                {% if organization.visibility == 'public' %}
+                  <img
+                    src="{{ url_for('companies.public_organization_media', slug=organization.slug, slot='logo') }}"
+                    alt=""
+                    loading="lazy"
+                  >
+                {% else %}
+                  <img
+                    src="{{ url_for('companies.api_organization_media', organization_id=organization.id, slot='logo') }}"
+                    alt=""
+                    loading="lazy"
+                  >
+                {% endif %}
+              {% else %}
+                <span aria-hidden="true">{{ organization.name[:1]|upper }}</span>
+              {% endif %}
+            {% if organization.visibility == 'public' %}</a>{% else %}</div>{% endif %}
+            <div class="nk-my-organization-card-heading">
+              <h3>
+                {% if organization.visibility == 'public' %}
+                  <a href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">{{ organization.name }}</a>
+                {% else %}
+                  {{ organization.name }}
+                {% endif %}
+              </h3>
+              <p>
+                {{ organization.organization_type|replace('_', ' ')|title }}
+                {% if organization.industry %}
+                  <span aria-hidden="true">·</span> {{ organization.industry.name }}
+                {% endif %}
+              </p>
+            </div>
+            <span class="nk-my-organization-role">{{ membership.role|replace('_', ' ')|title }}</span>
+          </div>
+
+          {% if has_location %}
+            <p class="nk-my-organization-location">
+              <span aria-hidden="true">⌖</span>
+              {% if organization.locality %}{{ organization.locality.name }}{% if organization.district or organization.region %}, {% endif %}{% endif %}
+              {% if organization.district %}{{ organization.district.name }}{% if organization.region %}, {% endif %}{% endif %}
+              {% if organization.region %}{{ organization.region.name }}{% endif %}
+            </p>
+          {% endif %}
+
+          {% if organization.description %}
+            <p class="nk-my-organization-description">{{ organization.description }}</p>
+          {% else %}
+            <p class="nk-my-organization-description nk-my-organization-description-empty">No organization description has been added.</p>
+          {% endif %}
+
+          <div class="nk-my-organization-card-footer">
+            <div class="nk-my-organization-actions">
+              {% if membership.role in ['owner', 'admin'] %}
+                <a class="btn nk-btn-primary" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">Open dashboard</a>
+                <a class="nk-my-organization-secondary" href="{{ url_for('companies.edit_organization', organization_id=organization.id) }}">Edit organization</a>
+                <a class="nk-my-organization-secondary" href="{{ url_for('companies.members_page', organization_id=organization.id) }}">Manage members</a>
+              {% elif membership.role == 'recruiter' %}
+                <a class="btn nk-btn-primary" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">Recruitment dashboard</a>
+                {% if organization.visibility == 'public' %}
+                  <a class="nk-my-organization-secondary" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">View organization</a>
+                {% endif %}
+              {% elif organization.visibility == 'public' %}
+                <a class="btn nk-btn-outline" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">View organization</a>
+              {% else %}
+                <span class="nk-my-organization-private-note">Private organization</span>
+              {% endif %}
+            </div>
+            <span class="nk-my-organization-visibility nk-my-organization-visibility-{{ organization.visibility }}">
+              <span class="nk-my-organization-visibility-dot" aria-hidden="true"></span>
+              {{ organization.visibility|title }}
+            </span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="nk-my-organizations-no-results" data-organization-no-results role="status" hidden>
+      <span class="nk-my-organizations-empty-mark" aria-hidden="true">⌕</span>
+      <h2>No matching organizations</h2>
+      <p>Try another name, industry, location or role.</p>
+      <button class="btn nk-btn-outline" type="button" data-organization-search-reset>Clear search</button>
+    </div>
+  {% else %}
+    <section class="nk-my-organizations-empty" role="status">
+      <span class="nk-my-organizations-empty-mark" aria-hidden="true">N</span>
+      <p class="nk-my-organizations-eyebrow">Start your workspace</p>
+      <h2>No organizations yet</h2>
+      <p>
+        Organizations you create or join will appear here. Create an organization to set up a workspace for your team.
+      </p>
+      {% if can_create_organization %}
+        <a class="btn nk-btn-primary" href="{{ url_for('companies.new_organization') }}">Create your organization</a>
+      {% endif %}
+    </section>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/my_organizations.js') }}" defer></script>
+{% endblock %}

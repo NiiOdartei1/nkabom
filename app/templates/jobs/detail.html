@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · Nkabom Jobs{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/job_detail.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="container nk-job-detail">
+  <a class="nk-job-back" href="{{ url_for('jobs.index') }}">
+    <span aria-hidden="true">←</span> Browse jobs
+  </a>
+
+  <div class="nk-job-layout">
+    <div class="nk-job-main">
+      <header class="nk-job-header">
+        <div class="nk-job-identity">
+          <a class="nk-job-logo" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}" aria-label="View {{ job.organization.name }} organization profile">
+            {% if job.organization.logo_key %}
+              <img
+                src="{{ url_for('companies.public_organization_media', slug=job.organization.slug, slot='logo') }}"
+                alt="{{ job.organization.name }} logo"
+                width="72"
+                height="72"
+              >
+            {% else %}
+              <span aria-hidden="true">{{ job.organization.name[0]|upper }}</span>
+            {% endif %}
+          </a>
+          <div class="nk-job-heading">
+            <p class="nk-job-eyebrow">Job opportunity</p>
+            <h1>{{ job.title }}</h1>
+            <p class="nk-job-company">
+              <a href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}">{{ job.organization.name }}</a>
+            </p>
+            <div class="nk-job-meta" aria-label="Job details">
+              {% if job.location or job.district or job.region %}
+                <span>
+                  {% if job.location %}{{ job.location }}{% endif %}
+                  {% if job.district %}{% if job.location %}, {% endif %}{{ job.district.name }}{% endif %}
+                  {% if job.region %}{% if job.location or job.district %}, {% endif %}{{ job.region.name }}{% endif %}
+                </span>
+              {% endif %}
+              <span>{{ job.employment_type|replace('_', ' ')|title }}</span>
+              <span>{{ job.work_arrangement|replace('_', ' ')|title }}</span>
+              {% if job.published_at %}
+                <span>Posted {{ job.published_at.strftime('%d %b %Y') }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <span class="nk-job-status">Published</span>
+      </header>
+
+      <article class="nk-job-content">
+        <section class="nk-job-section" aria-labelledby="job-overview-heading">
+          <p class="nk-job-kicker">The opportunity</p>
+          <h2 id="job-overview-heading">Job overview</h2>
+          <div class="nk-job-prose">{{ job.description }}</div>
+        </section>
+
+        {% if job.organization.description %}
+          <section class="nk-job-section" aria-labelledby="job-organization-heading">
+            <p class="nk-job-kicker">The organization</p>
+            <h2 id="job-organization-heading">About {{ job.organization.name }}</h2>
+            <div class="nk-job-prose">{{ job.organization.description }}</div>
+            <a class="nk-job-text-link" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}">
+              Learn more about {{ job.organization.name }} <span aria-hidden="true">→</span>
+            </a>
+          </section>
+        {% endif %}
+
+        {% if job.responsibilities %}
+          <section class="nk-job-section" aria-labelledby="job-responsibilities-heading">
+            <p class="nk-job-kicker">What you’ll do</p>
+            <h2 id="job-responsibilities-heading">Responsibilities</h2>
+            <div class="nk-job-prose">{{ job.responsibilities }}</div>
+          </section>
+        {% endif %}
+
+        {% if job.qualifications %}
+          <section class="nk-job-section" aria-labelledby="job-qualifications-heading">
+            <p class="nk-job-kicker">What you’ll bring</p>
+            <h2 id="job-qualifications-heading">Requirements and qualifications</h2>
+            <div class="nk-job-prose">{{ job.qualifications }}</div>
+          </section>
+        {% endif %}
+
+        {% if job.skills or job.experience_description or job.min_experience_years is not none or job.max_experience_years is not none or job.required_documents or job.application_instructions %}
+          <section class="nk-job-section" aria-labelledby="job-additional-heading">
+            <p class="nk-job-kicker">More about this role</p>
+            <h2 id="job-additional-heading">Additional details</h2>
+            {% if job.experience_description or job.min_experience_years is not none or job.max_experience_years is not none %}
+              <div class="nk-job-detail-item">
+                <h3>Experience</h3>
+                {% if job.experience_description %}<p>{{ job.experience_description }}</p>{% endif %}
+                {% if job.min_experience_years is not none or job.max_experience_years is not none %}
+                  <p>
+                    {% if job.min_experience_years is not none and job.max_experience_years is not none %}
+                      {{ job.min_experience_years }}–{{ job.max_experience_years }} years
+                    {% elif job.min_experience_years is not none %}
+                      At least {{ job.min_experience_years }} years
+                    {% else %}
+                      Up to {{ job.max_experience_years }} years
+                    {% endif %}
+                  </p>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if job.skills %}
+              <div class="nk-job-detail-item">
+                <h3>Skills</h3>
+                <ul class="nk-job-tags" aria-label="Required skills">
+                  {% for association in job.skills %}
+                    <li>{{ association.skill.name }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if job.required_documents %}
+              <div class="nk-job-detail-item">
+                <h3>Application documents</h3>
+                <ul class="nk-job-document-list">
+                  {% for document in job.required_documents %}
+                    <li>{{ document.name }}{% if document.required %} <span>(required)</span>{% else %} <span>(optional)</span>{% endif %}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if job.application_instructions %}
+              <div class="nk-job-detail-item">
+                <h3>Application instructions</h3>
+                <div class="nk-job-prose">{{ job.application_instructions }}</div>
+              </div>
+            {% endif %}
+          </section>
+        {% endif %}
+
+      </article>
+    </div>
+
+    <aside class="nk-job-sidebar" aria-label="Application and organization information">
+      <section class="nk-job-panel nk-job-apply-panel" aria-labelledby="job-apply-heading">
+        <p class="nk-job-kicker">Interested?</p>
+        <h2 id="job-apply-heading">Take the next step</h2>
+        {% if current_user.is_authenticated %}
+          {% if has_applied %}
+            <p class="nk-job-applied" role="status">You have already applied for this position.</p>
+          {% else %}
+            <a class="nk-job-apply-button" href="{{ url_for('jobs.apply', job_id=job.id) }}">Apply for this job</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('jobs.html_unsave_job' if saved else 'jobs.html_save_job', job_id=job.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="nk-job-save-button" type="submit">
+              {{ 'Remove saved job' if saved else 'Save job' }}
+            </button>
+          </form>
+        {% else %}
+          <a class="nk-job-apply-button" href="{{ url_for('auth.login', next=url_for('jobs.apply', job_id=job.id)) }}">Sign in to apply</a>
+          <a class="nk-job-save-button nk-job-sign-in-save" href="{{ url_for('auth.login', next=url_for('jobs.detail', job_id=job.id)) }}">Sign in to save</a>
+        {% endif %}
+      </section>
+
+      <section class="nk-job-panel" aria-labelledby="job-key-info-heading">
+        <p class="nk-job-kicker">At a glance</p>
+        <h2 id="job-key-info-heading">Job details</h2>
+        <dl class="nk-job-facts">
+          <div><dt>Employment type</dt><dd>{{ job.employment_type|replace('_', ' ')|title }}</dd></div>
+          <div><dt>Work arrangement</dt><dd>{{ job.work_arrangement|replace('_', ' ')|title }}</dd></div>
+          {% if job.location or job.district or job.region %}
+            <div>
+              <dt>Location</dt>
+              <dd>
+                {% if job.location %}{{ job.location }}{% endif %}
+                {% if job.district %}{% if job.location %}, {% endif %}{{ job.district.name }}{% endif %}
+                {% if job.region %}{% if job.location or job.district %}, {% endif %}{{ job.region.name }}{% endif %}
+              </dd>
+            </div>
+          {% endif %}
+          {% if job.industry %}<div><dt>Industry</dt><dd>{{ job.industry.name }}</dd></div>{% endif %}
+          {% if job.application_deadline %}<div><dt>Application deadline</dt><dd>{{ job.application_deadline.strftime('%d %b %Y') }}</dd></div>{% endif %}
+          {% if job.salary_visible and (job.salary_min is not none or job.salary_max is not none) %}
+            <div>
+              <dt>Compensation</dt>
+              <dd>
+                {% if job.salary_min is not none and job.salary_max is not none %}
+                  GH₵ {{ '{:,.2f}'.format(job.salary_min) }} – {{ '{:,.2f}'.format(job.salary_max) }}
+                {% elif job.salary_min is not none %}
+                  From GH₵ {{ '{:,.2f}'.format(job.salary_min) }}
+                {% else %}
+                  Up to GH₵ {{ '{:,.2f}'.format(job.salary_max) }}
+                {% endif %}
+              </dd>
+            </div>
+          {% endif %}
+        </dl>
+      </section>
+
+      <section class="nk-job-panel nk-job-organization-panel" aria-labelledby="job-organization-card-heading">
+        <p class="nk-job-kicker">Organization</p>
+        <h2 id="job-organization-card-heading">{{ job.organization.name }}</h2>
+        {% if job.organization.industry %}<p class="nk-job-organization-type">{{ job.organization.industry.name }}</p>{% endif %}
+        {% if job.organization.description %}
+          <p class="nk-job-organization-description">{{ job.organization.description|truncate(180, true) }}</p>
+        {% endif %}
+        <a class="nk-job-text-link" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}">View organization <span aria-hidden="true">→</span></a>
+      </section>
+
+      {% if related_jobs %}
+        <section class="nk-job-panel" aria-labelledby="related-jobs-heading">
+          <p class="nk-job-kicker">More opportunities</p>
+          <h2 id="related-jobs-heading">Other roles here</h2>
+          <ul class="nk-related-jobs">
+            {% for related in related_jobs %}
+              <li>
+                <a href="{{ url_for('jobs.detail', job_id=related.id) }}">{{ related.title }}</a>
+                <span>{{ related.employment_type|replace('_', ' ')|title }}{% if related.location %} · {{ related.location }}{% endif %}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

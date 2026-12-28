@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}{{ organization.name }} · Organization workspace · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/organization_dashboard.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="nk-org-dashboard container py-4 py-lg-5">
+  <header class="nk-org-dashboard-header">
+    <div class="nk-org-dashboard-identity">
+      <div class="nk-org-dashboard-logo" aria-hidden="true">
+        {% if organization.logo_key %}
+          <img
+            src="{{ url_for('companies.api_organization_media', organization_id=organization.id, slot='logo') }}"
+            alt=""
+          >
+        {% else %}
+          <span>{{ organization.name[:1]|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="nk-org-dashboard-heading">
+        <p class="nk-org-dashboard-eyebrow">Organization workspace</p>
+        <h1>{{ organization.name }}</h1>
+        <div class="nk-org-dashboard-meta">
+          <span class="nk-org-role">{{ membership.role|replace('_', ' ')|title }}</span>
+          {% if organization.visibility == 'public' %}
+            <a href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">View public profile</a>
+          {% else %}
+            <span class="nk-org-visibility">Private organization</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="nk-org-dashboard-header-actions">
+      {% if membership.role in ['owner', 'admin'] %}
+        <a class="btn nk-btn-outline" href="{{ url_for('companies.edit_organization', organization_id=organization.id) }}">Edit organization</a>
+      {% endif %}
+      {% if organization.visibility == 'public' %}
+        <a class="btn nk-btn-primary" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">Open profile</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <nav class="nk-org-dashboard-nav" aria-label="Organization dashboard">
+    <button
+      class="nk-org-dashboard-nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="organization-dashboard-links"
+      data-dashboard-nav-toggle
+      hidden
+    >
+      Workspace navigation
+      <span aria-hidden="true">⌄</span>
+    </button>
+    <div class="nk-org-dashboard-nav-links" id="organization-dashboard-links">
+      <a href="#dashboard-overview" aria-current="page">Overview</a>
+      {% if organization.visibility == 'public' %}
+        <a href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">Organization profile</a>
+      {% endif %}
+      {% if membership.role in ['owner', 'admin', 'recruiter'] %}
+        <a href="{{ url_for('jobs.organization_jobs', organization_id=organization.id) }}">Jobs</a>
+      {% endif %}
+      {% if membership.role in ['owner', 'admin'] %}
+        <a href="{{ url_for('companies.members_page', organization_id=organization.id) }}">Members</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <div class="nk-org-dashboard-layout" id="dashboard-overview">
+    <div class="nk-org-dashboard-main">
+      <section class="nk-org-dashboard-section" aria-labelledby="dashboard-overview-heading">
+        <div class="nk-org-section-heading">
+          <div>
+            <p class="nk-org-section-kicker">Overview</p>
+            <h2 id="dashboard-overview-heading">Your organization at a glance</h2>
+            <p>Current recruitment activity and workspace information.</p>
+          </div>
+          {% if membership.role in ['owner', 'admin', 'recruiter'] %}
+            <a class="nk-org-text-link" href="{{ url_for('jobs.organization_jobs', organization_id=organization.id) }}">Manage jobs <span aria-hidden="true">→</span></a>
+          {% endif %}
+        </div>
+
+        <div class="nk-org-metrics-grid" aria-label="Organization statistics">
+          <article class="nk-org-metric nk-org-metric-published">
+            <span class="nk-org-metric-label">Published jobs</span>
+            <strong>{{ metrics.jobs.published }}</strong>
+            <span class="nk-org-metric-note">Currently published</span>
+          </article>
+          <article class="nk-org-metric">
+            <span class="nk-org-metric-label">Draft jobs</span>
+            <strong>{{ metrics.jobs.draft }}</strong>
+            <span class="nk-org-metric-note">Not yet published</span>
+          </article>
+          <article class="nk-org-metric">
+            <span class="nk-org-metric-label">Paused jobs</span>
+            <strong>{{ metrics.jobs.paused }}</strong>
+            <span class="nk-org-metric-note">Temporarily paused</span>
+          </article>
+          <article class="nk-org-metric">
+            <span class="nk-org-metric-label">Closed jobs</span>
+            <strong>{{ metrics.jobs.closed }}</strong>
+            <span class="nk-org-metric-note">No longer accepting applications</span>
+          </article>
+          <article class="nk-org-metric">
+            <span class="nk-org-metric-label">Archived jobs</span>
+            <strong>{{ metrics.jobs.archived }}</strong>
+            <span class="nk-org-metric-note">Kept in your records</span>
+          </article>
+          <article class="nk-org-metric nk-org-metric-applications">
+            <span class="nk-org-metric-label">Total applications</span>
+            <strong>{{ metrics.applications_total }}</strong>
+            <span class="nk-org-metric-note">Across this organization’s jobs</span>
+          </article>
+          <article class="nk-org-metric">
+            <span class="nk-org-metric-label">Pending applications</span>
+            <strong>{{ metrics.applications_pending }}</strong>
+            <span class="nk-org-metric-note">Awaiting initial review</span>
+          </article>
+          {% if member_count is not none %}
+            <article class="nk-org-metric nk-org-metric-members">
+              <span class="nk-org-metric-label">Active members</span>
+              <strong>{{ member_count }}</strong>
+              {% if member_count <= 1 %}
+                <span class="nk-org-metric-note">No additional members yet</span>
+              {% else %}
+                <span class="nk-org-metric-note">With access to this workspace</span>
+              {% endif %}
+            </article>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="nk-org-dashboard-section nk-org-recent-jobs" id="dashboard-jobs" aria-labelledby="dashboard-jobs-heading">
+        <div class="nk-org-section-heading">
+          <div>
+            <p class="nk-org-section-kicker">Recruitment</p>
+            <h2 id="dashboard-jobs-heading">Recent jobs</h2>
+            <p>Manage roles and review candidate applications.</p>
+          </div>
+          <a class="nk-org-text-link" href="{{ url_for('jobs.organization_jobs', organization_id=organization.id) }}">All jobs <span aria-hidden="true">→</span></a>
+        </div>
+
+        {% if jobs.items %}
+          <div class="nk-org-job-list">
+            {% for job in jobs.items %}
+              <article class="nk-org-job-row">
+                <div class="nk-org-job-copy">
+                  <div class="nk-org-job-title-line">
+                    <h3>{{ job.title }}</h3>
+                    <span class="nk-org-job-status nk-org-job-status-{{ job.status }}">{{ job.status|replace('_', ' ')|title }}</span>
+                  </div>
+                  <p>
+                    {{ job.employment_type|replace('_', ' ')|title }}
+                    <span aria-hidden="true">·</span>
+                    Created {{ job.created_at.strftime('%d %b %Y') }}
+                  </p>
+                </div>
+                <div class="nk-org-job-actions">
+                  <a class="btn nk-btn-outline" href="{{ url_for('applications.employer_applications', organization_id=organization.id, job_id=job.id) }}">Review applicants</a>
+                  <a class="nk-org-job-edit" href="{{ url_for('jobs.edit_job', job_id=job.id) }}">Edit job</a>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="nk-org-empty-state" role="status">
+            <span class="nk-org-empty-icon" aria-hidden="true">↗</span>
+            <div>
+              <h3>No jobs have been created yet</h3>
+              <p>When your organization creates a role, its status and applicant review link will appear here.</p>
+              {% if membership.role in ['owner', 'admin', 'recruiter'] %}
+                <a class="btn nk-btn-primary" href="{{ url_for('jobs.new_job', organization_id=organization.id) }}">Create your first job</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="nk-org-dashboard-sidebar" aria-label="Organization workspace actions">
+      <section class="nk-org-sidebar-panel nk-org-quick-actions">
+        <div class="nk-org-sidebar-heading">
+          <span class="nk-org-sidebar-icon" aria-hidden="true">✦</span>
+          <div>
+            <p class="nk-org-section-kicker">Workspace</p>
+            <h2>Quick actions</h2>
+          </div>
+        </div>
+        <div class="nk-org-action-list">
+          {% if membership.role in ['owner', 'admin', 'recruiter'] %}
+            <a href="{{ url_for('jobs.new_job', organization_id=organization.id) }}">
+              <span class="nk-org-action-symbol" aria-hidden="true">＋</span>
+              <span><strong>Create a job</strong><small>Start a new recruitment listing</small></span>
+              <span class="nk-org-action-arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="{{ url_for('jobs.organization_jobs', organization_id=organization.id) }}">
+              <span class="nk-org-action-symbol" aria-hidden="true">▤</span>
+              <span><strong>Manage jobs</strong><small>Review and update your roles</small></span>
+              <span class="nk-org-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+          {% if membership.role in ['owner', 'admin'] %}
+            <a href="{{ url_for('companies.members_page', organization_id=organization.id) }}">
+              <span class="nk-org-action-symbol" aria-hidden="true">♧</span>
+              <span><strong>Manage members</strong><small>Review workspace access</small></span>
+              <span class="nk-org-action-arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="{{ url_for('companies.edit_organization', organization_id=organization.id) }}">
+              <span class="nk-org-action-symbol" aria-hidden="true">⚙</span>
+              <span><strong>Edit organization</strong><small>Update organization details</small></span>
+              <span class="nk-org-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+          {% if organization.visibility == 'public' %}
+            <a href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">
+              <span class="nk-org-action-symbol" aria-hidden="true">↗</span>
+              <span><strong>View public profile</strong><small>See what visitors can discover</small></span>
+              <span class="nk-org-action-arrow" aria-hidden="true">→</span>
+            </a>
+          {% endif %}
+        </div>
+      </section>
+
+      {% if member_count is not none and member_count <= 1 %}
+        <section class="nk-org-sidebar-panel nk-org-members-empty" aria-labelledby="members-empty-heading">
+          <p class="nk-org-section-kicker">Team access</p>
+          <h2 id="members-empty-heading">Build your workspace team</h2>
+          <p>You’re the only active organization member so far. Add trusted teammates when you’re ready to collaborate.</p>
+          <a class="nk-org-text-link" href="{{ url_for('companies.members_page', organization_id=organization.id) }}">Manage members <span aria-hidden="true">→</span></a>
+        </section>
+      {% endif %}
+
+      <section class="nk-org-sidebar-panel nk-org-access-note">
+        <span class="nk-org-access-mark" aria-hidden="true"></span>
+        <div>
+          <p class="nk-org-section-kicker">Signed in as</p>
+          <h2>{{ membership.role|replace('_', ' ')|title }}</h2>
+          <p>
+            {% if membership.role in ['owner', 'admin'] %}
+              You can manage organization settings, membership and recruitment.
+            {% else %}
+              You can create and manage recruitment listings for this organization.
+            {% endif %}
+          </p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/organization_dashboard.js') }}" defer></script>
+{% endblock %}

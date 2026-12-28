@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}{{ organization.name }} · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/organization_profile.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="nk-organization-profile container py-4 py-lg-5">
+  <a class="nk-organization-back" href="{{ url_for('companies.public_organizations') }}">
+    <span aria-hidden="true">←</span> Discover Organizations
+  </a>
+
+  <header class="nk-organization-identity">
+    <div class="nk-organization-cover">
+      {% if organization.cover_key %}
+        <img
+          src="{{ url_for('companies.public_organization_media', slug=organization.slug, slot='cover') }}"
+          alt=""
+          loading="eager"
+        >
+      {% endif %}
+    </div>
+    <div class="nk-organization-identity-content">
+      <div class="nk-organization-identity-main">
+        <div class="nk-organization-profile-logo">
+          {% if organization.logo_key %}
+            <img
+              src="{{ url_for('companies.public_organization_media', slug=organization.slug, slot='logo') }}"
+              alt="{{ organization.name }} logo"
+              loading="eager"
+            >
+          {% else %}
+            <span aria-hidden="true">{{ organization.name[:1]|upper }}</span>
+          {% endif %}
+        </div>
+        <div class="nk-organization-identity-copy">
+          <p class="nk-organization-eyebrow">Organization profile</p>
+          <h1>{{ organization.name }}</h1>
+          <p class="nk-organization-classification">
+            {{ organization.organization_type|replace('_', ' ')|title }}
+            {% if organization.industry %}<span aria-hidden="true">·</span> {{ organization.industry.name }}{% endif %}
+          </p>
+          {% if organization.locality or organization.district or organization.region %}
+            <p class="nk-organization-location">
+              <span aria-hidden="true">⌖</span>
+              {% if organization.locality %}{{ organization.locality.name }}{% if organization.district or organization.region %}, {% endif %}{% endif %}
+              {% if organization.district %}{{ organization.district.name }}{% if organization.region %}, {% endif %}{% endif %}
+              {% if organization.region %}{{ organization.region.name }}{% endif %}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="nk-organization-header-actions">
+        {% if open_jobs %}
+          <a class="btn nk-btn-primary" href="#organization-jobs">View Jobs</a>
+        {% endif %}
+        {% if membership %}
+          {% if membership.role in ['owner', 'admin'] %}
+            <a class="btn nk-btn-outline" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">Manage Organization</a>
+          {% elif membership.role == 'recruiter' %}
+            <a class="btn nk-btn-outline" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">Recruitment dashboard</a>
+          {% endif %}
+        {% endif %}
+        {% if website_url %}
+          <a class="btn nk-btn-outline" href="{{ website_url }}" target="_blank" rel="noopener noreferrer">Visit website</a>
+        {% endif %}
+      </div>
+
+      {% if organization.description %}
+        <p class="nk-organization-summary">{{ organization.description[:180] }}{% if organization.description|length > 180 %}…{% endif %}</p>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="nk-organization-profile-layout">
+    <main class="nk-organization-profile-main">
+      {% if organization.description %}
+        <section class="nk-organization-section" aria-labelledby="organization-about-heading">
+          <h2 id="organization-about-heading">About</h2>
+          <div class="nk-organization-description" data-profile-description>{{ organization.description }}</div>
+        </section>
+      {% endif %}
+
+      <section class="nk-organization-section nk-organization-jobs" id="organization-jobs" aria-labelledby="organization-jobs-heading">
+        <div class="nk-organization-section-heading">
+          <div>
+            <h2 id="organization-jobs-heading">Open opportunities</h2>
+            <p>Published roles currently available from this organization.</p>
+          </div>
+        </div>
+        {% if open_jobs %}
+          <div class="nk-organization-job-list">
+            {% for job in open_jobs %}
+              <article class="nk-organization-job">
+                <div class="nk-organization-job-copy">
+                  <h3><a href="{{ url_for('jobs.detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                  <p>
+                    {{ job.employment_type|replace('_', ' ')|title }}
+                    <span aria-hidden="true">·</span>
+                    {{ job.work_arrangement|replace('_', ' ')|title }}
+                    {% if job.location %}<span aria-hidden="true">·</span> {{ job.location }}{% endif %}
+                  </p>
+                  {% if job.description %}
+                    <div class="nk-organization-job-description">{{ job.description[:220] }}{% if job.description|length > 220 %}…{% endif %}</div>
+                  {% endif %}
+                </div>
+                <a class="btn nk-btn-outline nk-organization-job-action" href="{{ url_for('jobs.detail', job_id=job.id) }}">
+                  View role
+                </a>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="nk-organization-jobs-empty" role="status">
+            <h3>No published opportunities right now</h3>
+            <p>Check back later to see roles shared by this organization.</p>
+          </div>
+        {% endif %}
+      </section>
+    </main>
+
+    <aside class="nk-organization-profile-sidebar" aria-label="Organization information">
+      {% if organization.size or organization.year_established %}
+        <section class="nk-organization-sidebar-surface">
+          <h2>Organization details</h2>
+          <dl class="nk-organization-facts">
+            {% if organization.size %}
+              <div>
+                <dt>Organization size</dt>
+                <dd>{{ organization.size }} employees</dd>
+              </div>
+            {% endif %}
+            {% if organization.year_established %}
+              <div>
+                <dt>Established</dt>
+                <dd>{{ organization.year_established }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        </section>
+      {% endif %}
+      {% if organization.contact_email or organization.contact_phone %}
+        <section class="nk-organization-sidebar-surface nk-organization-public-contact">
+          <h2>Public contact</h2>
+          {% if organization.contact_email %}
+            <a href="mailto:{{ organization.contact_email }}">{{ organization.contact_email }}</a>
+          {% endif %}
+          {% if organization.contact_phone %}
+            <p>{{ organization.contact_phone }}</p>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <section class="nk-organization-sidebar-surface nk-organization-directory-card">
+        <h2>Explore more</h2>
+        <p>Discover more companies, institutions and organizations across Ghana.</p>
+        <a class="btn nk-btn-outline" href="{{ url_for('companies.public_organizations') }}">Back to directory</a>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/organization_profile.js') }}" defer></script>
+{% endblock %}

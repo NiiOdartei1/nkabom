@@ -1,0 +1,25 @@
+batch: nkabom-foundation
+status: implemented
+task_mapping:
+  - task: "working Flask application factory"
+    evidence: ["app/__init__.py"]
+  - task: "centralized environment configuration"
+    evidence: ["app/config.py", ".env.example"]
+  - task: "extension initialization"
+    evidence: ["app/extensions.py"]
+  - task: "development and production configurations"
+    evidence: ["app/config.py"]
+  - task: "SQLAlchemy and Flask-Migrate integration"
+    evidence: ["app/__init__.py", "app/extensions.py"]
+  - task: "Flask-Login and Flask-WTF CSRF"
+    evidence: ["app/__init__.py", "app/extensions.py"]
+  - task: "Blueprint registration"
+    evidence: ["app/__init__.py", "app/public/__init__.py"]
+  - task: "Bootstrap Jinja landing page"
+    evidence: ["app/templates/public/index.html", "app/templates/base.html"]
+  - task: "health endpoint"
+    evidence: ["app/__init__.py"]
+  - task: "entry points"
+    evidence: ["run.py", "wsgi.py"]
+  - task: "dependency declarations"
+    evidence: ["requirements.txt", "requirements/base.txt", "requirements/production.txt"]

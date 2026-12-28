@@ -1,0 +1,25 @@
+phase: nkabom-phase3
+mapping:
+  REQ-031:
+    plan_items: ["2.1"]
+  REQ-032:
+    plan_items: ["3.1"]
+  REQ-033:
+    plan_items: ["3.1"]
+  REQ-034:
+    plan_items: ["4.1"]
+  REQ-035:
+    plan_items: ["5.1"]
+  REQ-036:
+    plan_items: ["6.1"]
+  REQ-037:
+    plan_items: ["7.1"]
+  REQ-038:
+    plan_items: ["5.1", "6.1", "7.1"]
+  REQ-039:
+    plan_items: ["5.1", "9.1"]
+  REQ-040:
+    plan_items: ["8.1"]
+  REQ-041:
+    plan_items: ["9.1"]
+

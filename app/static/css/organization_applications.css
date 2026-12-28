@@ -1,0 +1,774 @@
+.nk-org-applications-page {
+  max-width: 1200px;
+  padding-top: 1.65rem;
+  padding-bottom: 3.5rem;
+}
+
+.nk-org-applications-back,
+.nk-org-applications-public-job {
+  color: var(--nk-brand);
+  font-size: 0.86rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-org-applications-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.nk-org-applications-back:hover,
+.nk-org-applications-public-job:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.nk-org-applications-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 1.45rem;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-org-applications-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nk-org-applications-logo {
+  display: grid;
+  width: 3.6rem;
+  height: 3.6rem;
+  flex: 0 0 3.6rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--nk-brand-border);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-brand-soft);
+  color: var(--nk-navy);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.nk-org-applications-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-org-applications-heading {
+  min-width: 0;
+}
+
+.nk-org-applications-eyebrow {
+  margin: 0 0 0.3rem;
+  color: var(--nk-text-muted);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.nk-org-applications-heading h1 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.nk-org-applications-job-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.nk-org-applications-job-facts li {
+  overflow-wrap: anywhere;
+}
+
+.nk-org-applications-job-facts li + li::before {
+  margin-right: 0.55rem;
+  color: var(--nk-border-strong);
+  content: "·";
+}
+
+.nk-org-applications-header-actions {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 0.7rem;
+}
+
+.nk-org-job-status {
+  display: inline-flex;
+  min-height: 1.8rem;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-size: 0.71rem;
+  font-weight: 720;
+  white-space: nowrap;
+}
+
+.nk-org-job-status > span {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.nk-org-job-status-published {
+  border-color: #cde7d7;
+  background: #eaf6ef;
+  color: #246142;
+}
+
+.nk-org-job-status-draft,
+.nk-org-job-status-paused {
+  border-color: #f0dfb8;
+  background: #fbf6e8;
+  color: #795b16;
+}
+
+.nk-org-job-status-closed,
+.nk-org-job-status-archived {
+  border-color: #dce1e7;
+  background: #f1f3f6;
+  color: #536173;
+}
+
+.nk-org-applications-public-job {
+  font-size: 0.79rem;
+  white-space: nowrap;
+}
+
+.nk-org-applications-job-state {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #f0dfb8;
+  border-radius: var(--nk-radius-md);
+  background: #fbf6e8;
+  color: #6d5113;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.nk-org-applications-main {
+  margin-top: 1.6rem;
+}
+
+.nk-org-applications-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+  padding: 0 0.1rem;
+}
+
+.nk-org-applications-list-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.2rem;
+  font-weight: 740;
+}
+
+.nk-org-applications-list-heading > div > p:last-child {
+  margin: 0.22rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.8rem;
+}
+
+.nk-org-applications-count {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: 0 0 2.1rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+  font-size: 0.83rem;
+  font-weight: 750;
+}
+
+.nk-org-applications-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-org-applications-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.nk-org-applications-table th {
+  padding: 0.8rem 0.85rem;
+  border-bottom: 1px solid var(--nk-border);
+  background: #f8fafc;
+  color: var(--nk-text-muted);
+  font-size: 0.68rem;
+  font-weight: 720;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.nk-org-applications-table th:nth-child(1) { width: 28%; }
+.nk-org-applications-table th:nth-child(2) { width: 14%; }
+.nk-org-applications-table th:nth-child(3) { width: 12%; }
+.nk-org-applications-table th:nth-child(4) { width: 14%; }
+.nk-org-applications-table th:nth-child(5) { width: 32%; }
+
+.nk-org-applications-table td {
+  padding: 0.95rem 0.85rem;
+  border-bottom: 1px solid var(--nk-border);
+  color: var(--nk-text-secondary);
+  font-size: 0.78rem;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.nk-org-applications-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.nk-org-applications-table tbody tr:hover {
+  background: #fbfdff;
+}
+
+.nk-org-applications-table td time {
+  display: block;
+  color: var(--nk-text);
+  font-size: 0.77rem;
+  font-weight: 630;
+}
+
+.nk-org-app-time {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--nk-text-muted);
+  font-size: 0.7rem;
+}
+
+.nk-org-app-muted {
+  color: var(--nk-text-muted);
+  font-size: 0.75rem;
+}
+
+.nk-org-applicant {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.68rem;
+}
+
+.nk-org-applicant-avatar {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--nk-border);
+  border-radius: 50%;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+  font-size: 0.98rem;
+  font-weight: 750;
+}
+
+.nk-org-applicant-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-org-applicant-info {
+  display: grid;
+  min-width: 0;
+  gap: 0.13rem;
+}
+
+.nk-org-applicant-name {
+  color: var(--nk-navy);
+  font-size: 0.84rem;
+  font-weight: 720;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.nk-org-applicant-name:hover {
+  color: var(--nk-brand);
+  text-decoration: underline;
+}
+
+.nk-org-applicant-headline {
+  color: var(--nk-text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nk-org-applicant-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+}
+
+.nk-org-applicant-skills span {
+  display: inline-flex;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--nk-border);
+  border-radius: 99px;
+  background: var(--nk-surface);
+  color: var(--nk-text-secondary);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.nk-org-app-status {
+  display: inline-flex;
+  min-height: 1.65rem;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.22rem 0.52rem;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 720;
+  white-space: nowrap;
+}
+
+.nk-org-app-status-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  flex: 0 0 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.nk-org-app-status-submitted {
+  border-color: #d3e2f2;
+  background: #eef5fc;
+  color: #285d91;
+}
+
+.nk-org-app-status-review,
+.nk-org-app-status-interview {
+  border-color: #f0dfb8;
+  background: #fbf6e8;
+  color: #795b16;
+}
+
+.nk-org-app-status-shortlisted,
+.nk-org-app-status-offered {
+  border-color: #cde7d7;
+  background: #eaf6ef;
+  color: #246142;
+}
+
+.nk-org-app-status-hired {
+  border-color: #b9dfc9;
+  background: #e2f3e9;
+  color: #155a34;
+}
+
+.nk-org-app-status-rejected,
+.nk-org-app-status-withdrawn,
+.nk-org-app-status-unknown {
+  border-color: #dce1e7;
+  background: #f1f3f6;
+  color: #536173;
+}
+
+.nk-org-app-row-actions {
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+}
+
+.nk-org-app-view {
+  color: var(--nk-brand);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nk-org-app-view:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-org-app-status-form {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nk-org-app-status-form select {
+  width: 9.5rem;
+  min-width: 0;
+  min-height: 2.05rem;
+  padding: 0.35rem 1.6rem 0.35rem 0.5rem;
+  border: 1px solid var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  background: var(--nk-white);
+  color: var(--nk-text);
+  font: inherit;
+  font-size: 0.7rem;
+}
+
+.nk-org-app-status-form button {
+  min-height: 2.05rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--nk-brand);
+  border-radius: var(--nk-radius-sm);
+  background: var(--nk-brand);
+  color: var(--nk-white);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nk-org-app-status-form button:hover {
+  border-color: var(--nk-brand-hover);
+  background: var(--nk-brand-hover);
+}
+
+.nk-org-app-status-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.nk-org-app-no-transition {
+  color: var(--nk-text-muted);
+  font-size: 0.71rem;
+}
+
+.nk-org-applications-cards {
+  display: none;
+}
+
+.nk-org-applications-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.nk-org-applications-pagination > a,
+.nk-org-applications-pagination > span,
+.nk-org-applications-page-numbers > a,
+.nk-org-applications-page-numbers > span {
+  display: inline-flex;
+  min-width: 2.05rem;
+  min-height: 2.05rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--nk-radius-sm);
+  color: var(--nk-brand);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.nk-org-applications-page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 0.18rem;
+}
+
+.nk-org-applications-page-numbers [aria-current="page"] {
+  background: var(--nk-brand-soft);
+  color: var(--nk-navy);
+}
+
+.nk-org-applications-pagination > span[aria-disabled="true"] {
+  color: #98a3b1;
+}
+
+.nk-org-applications-pagination a:hover {
+  background: var(--nk-brand-soft);
+}
+
+.nk-org-applications-page a:focus-visible,
+.nk-org-applications-page button:focus-visible,
+.nk-org-applications-page select:focus-visible {
+  outline: 3px solid var(--nk-brand);
+  outline-offset: 3px;
+}
+
+.nk-org-applications-page select:focus-visible {
+  border-color: var(--nk-brand);
+}
+
+.nk-org-applications-empty {
+  display: flex;
+  min-height: 20rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.4rem 1.5rem;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+  text-align: center;
+}
+
+.nk-org-applications-empty-icon {
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  place-items: center;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+  font-size: 1.45rem;
+}
+
+.nk-org-applications-empty h3 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.15rem;
+  font-weight: 740;
+}
+
+.nk-org-applications-empty p {
+  max-width: 29rem;
+  margin: 0.5rem 0 1rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.85rem;
+}
+
+.nk-org-applications-empty a {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--nk-brand);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-brand);
+  color: var(--nk-white);
+  font-size: 0.82rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-org-applications-denied {
+  display: flex;
+  min-height: 23rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.5rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+  box-shadow: var(--nk-shadow-xs);
+  text-align: center;
+}
+
+.nk-org-applications-denied h1 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.45rem;
+  font-weight: 750;
+}
+
+.nk-org-applications-denied > p:not(.nk-org-applications-eyebrow) {
+  margin: 0.55rem 0 1.1rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.86rem;
+}
+
+.nk-org-applications-denied > a {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--nk-brand);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-brand);
+  color: var(--nk-white);
+  font-size: 0.82rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-org-applications-denied > a:hover {
+  border-color: var(--nk-brand-hover);
+  background: var(--nk-brand-hover);
+}
+
+@media (max-width: 991.98px) {
+  .nk-org-applications-table-wrap {
+    display: none;
+  }
+
+  .nk-org-applications-cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .nk-org-applicant-card {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--nk-border);
+    border-radius: var(--nk-radius-lg);
+    background: var(--nk-white);
+    box-shadow: var(--nk-shadow-xs);
+  }
+
+  .nk-org-applicant-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .nk-org-applicant-card .nk-org-applicant {
+    align-items: flex-start;
+  }
+
+  .nk-org-applicant-card .nk-org-app-status {
+    flex: 0 0 auto;
+  }
+
+  .nk-org-applicant-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0.85rem 0 0;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--nk-border);
+  }
+
+  .nk-org-applicant-dates dt {
+    color: var(--nk-text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .nk-org-applicant-dates dd {
+    margin: 0.15rem 0 0;
+    color: var(--nk-text);
+    font-size: 0.74rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .nk-org-app-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--nk-border);
+  }
+
+  .nk-org-app-status-form select {
+    width: 10.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-org-applications-page {
+    padding-top: 1.1rem;
+  }
+
+  .nk-org-applications-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .nk-org-applications-identity {
+    align-items: flex-start;
+    gap: 0.7rem;
+  }
+
+  .nk-org-applications-logo {
+    width: 2.9rem;
+    height: 2.9rem;
+    flex-basis: 2.9rem;
+  }
+
+  .nk-org-applications-header-actions {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nk-org-applications-list-heading {
+    align-items: flex-end;
+  }
+
+  .nk-org-applicant-card-heading {
+    flex-direction: column;
+  }
+
+  .nk-org-app-card-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-org-app-status-form {
+    width: 100%;
+  }
+
+  .nk-org-app-status-form select {
+    width: auto;
+    flex: 1;
+  }
+
+  .nk-org-app-status-form button {
+    min-width: 4.25rem;
+  }
+
+  .nk-org-applications-pagination {
+    flex-wrap: wrap;
+  }
+
+  .nk-org-applications-page-numbers {
+    order: 1;
+    width: 100%;
+    justify-content: center;
+  }
+}

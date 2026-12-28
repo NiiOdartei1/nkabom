@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Comments - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/feed.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-subpage-wrap py-4">
+  <a class="small text-decoration-none d-inline-block mb-3" href="{{ url_for('feed.timeline') }}">← Back to feed</a>
+
+  <article class="nk-feed-card nk-post-card mb-3">
+    <div class="nk-post-author mb-2">
+      <a href="{{ post.author.profile_url }}" class="text-decoration-none flex-shrink-0">
+        {% if post.author.profile_photo_url %}
+          <img src="{{ post.author.profile_photo_url }}" alt="{{ post.author.full_name }}" class="nk-avatar nk-avatar-md">
+        {% else %}
+          <span class="nk-avatar nk-avatar-md" aria-hidden="true">{{ (post.author.full_name or 'P')[:1]|upper }}</span>
+        {% endif %}
+      </a>
+      <div class="min-w-0">
+        <a class="nk-post-author-name" href="{{ post.author.profile_url }}">{{ post.author.full_name }}</a>
+        {% if post.author.headline %}
+          <div class="nk-post-author-headline">{{ post.author.headline }}</div>
+        {% endif %}
+        <div class="nk-post-meta">
+          {% if post.created_at %}<time datetime="{{ post.created_at }}">{{ post.created_at[:10] }}</time> · {% endif %}
+          <span>{{ post.audience|title }}</span>
+        </div>
+      </div>
+    </div>
+    {% if post.content %}<p class="nk-post-content">{{ post.content }}</p>{% endif %}
+    {% if post.media %}
+      <div class="nk-post-media">
+        {% if post.media.type == "image" %}
+          <img src="{{ post.media.url }}" alt="Post image shared by {{ post.author.full_name }}">
+        {% else %}
+          <video controls preload="metadata">
+            <source src="{{ post.media.url }}" type="{{ post.media.content_type }}">
+            Your browser does not support this video.
+          </video>
+        {% endif %}
+      </div>
+    {% endif %}
+    <div class="nk-post-counts">
+      <span>{{ post.reaction_count }} reaction{{ '' if post.reaction_count == 1 else 's' }}</span>
+      <span>{{ post.comment_count }} comment{{ '' if post.comment_count == 1 else 's' }}{% if post.repost_count %} · {{ post.repost_count }} repost{{ '' if post.repost_count == 1 else 's' }}{% endif %}</span>
+    </div>
+  </article>
+
+  <div class="nk-feed-card p-3 p-md-4 mb-3">
+    <h1 class="h5 fw-bold text-dark mb-3">{% if parent_id %}Replies{% else %}Comments{% endif %}</h1>
+    {% if parent_id %}
+      <a class="small text-decoration-none d-inline-block mb-3" href="{{ url_for('feed.html_comments', post_id=post.id) }}">← All comments</a>
+    {% endif %}
+
+    {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('feed.html_comment', post_id=post.id) }}" class="mb-3">
+        {{ form.hidden_tag() }}
+        {% if parent_id %}<input type="hidden" name="parent_id" value="{{ parent_id }}">{% endif %}
+        {{ form.content.label(class="form-label small fw-semibold") }}
+        {{ form.content(class="form-control nk-composer-textarea", rows="3", maxlength="3000", placeholder="Add a thoughtful comment...") }}
+        <div class="mt-2">
+          {{ form.submit(class="btn nk-btn-primary btn-sm") }}
+        </div>
+      </form>
+    {% else %}
+      <p class="small text-secondary"><a href="{{ url_for('auth.login') }}">Sign in</a> to comment or reply.</p>
+    {% endif %}
+
+    <div class="border-top mt-2">
+      {% for comment in comments.items %}
+        <article class="nk-comment-item px-0">
+          <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1">
+            <strong class="small text-dark">{{ comment.author.full_name }}</strong>
+            <small class="text-muted">{{ comment.created_at.strftime("%Y-%m-%d %H:%M") }}</small>
+          </div>
+          <p class="mb-2 text-break small">{{ "[This comment was removed.]" if comment.deleted_at else comment.content }}</p>
+          {% if not parent_id %}
+            <a class="small text-decoration-none" href="{{ url_for('feed.html_comments', post_id=post.id, parent_id=comment.id) }}">View replies</a>
+            {% if current_user.is_authenticated and not comment.deleted_at %}
+              <form method="post" action="{{ url_for('feed.html_comment', post_id=post.id) }}" class="mt-2 d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                <input class="form-control form-control-sm" name="content" maxlength="3000" required aria-label="Reply to comment" placeholder="Write a reply...">
+                <button class="btn nk-btn-outline btn-sm flex-shrink-0" type="submit">Reply</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </article>
+      {% else %}
+        <p class="small text-muted pt-3 mb-0">No comments on this page yet.</p>
+      {% endfor %}
+    </div>
+
+    {% if comments.pages > 1 %}
+      <nav class="mt-3" aria-label="Comment pages">
+        <ul class="pagination pagination-sm mb-0">
+          {% if comments.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('feed.html_comments', post_id=post.id, parent_id=parent_id, page=comments.prev_num) }}">Previous</a></li>{% endif %}
+          <li class="page-item disabled"><span class="page-link">Page {{ comments.page }} of {{ comments.pages }}</span></li>
+          {% if comments.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('feed.html_comments', post_id=post.id, parent_id=parent_id, page=comments.next_num) }}">Next</a></li>{% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

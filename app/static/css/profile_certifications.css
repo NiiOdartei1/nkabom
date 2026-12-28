@@ -1,0 +1,481 @@
+.nk-certifications-container {
+  max-width: 1140px;
+}
+
+.nk-certifications-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.nk-certifications-back {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  color: var(--nk-brand);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nk-certifications-back:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-certifications-heading {
+  margin: 0 0 0.3rem;
+  color: var(--nk-navy);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.nk-certifications-intro {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.94rem;
+}
+
+.nk-certifications-add {
+  flex-shrink: 0;
+}
+
+.nk-certifications-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-certifications-rail {
+  position: sticky;
+  top: 76px;
+}
+
+.nk-certifications-surface,
+.nk-certifications-sidebar-surface {
+  margin-bottom: 1rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-certifications-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.1rem 1.35rem 0.9rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-certifications-section-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-certifications-section-heading p {
+  margin: 0.15rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.85rem;
+}
+
+.nk-certifications-form-body,
+.nk-certifications-history-body {
+  padding: 1.2rem 1.35rem;
+}
+
+.nk-certifications-container .form-label {
+  margin-bottom: 0.35rem;
+  color: var(--nk-navy);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.nk-certifications-container .form-control {
+  min-height: 42px;
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.93rem;
+}
+
+.nk-certifications-container .form-control:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-certifications-help {
+  color: var(--nk-text-muted);
+  font-size: 0.8rem;
+}
+
+.nk-certifications-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-certifications-edit-actions {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.nk-certifications-delete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.25rem 0 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-left: 3px solid var(--bs-danger);
+  border-radius: var(--nk-radius-md);
+}
+
+.nk-certifications-delete h2 {
+  margin: 0 0 0.25rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-certifications-delete p {
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.83rem;
+}
+
+.nk-certifications-delete form {
+  flex: 0 0 auto;
+}
+
+.nk-certifications-count {
+  color: var(--nk-text-muted);
+  font-size: 0.83rem;
+}
+
+.nk-certification-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nk-certification-record {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-certification-record:first-child {
+  padding-top: 0;
+}
+
+.nk-certification-record:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.nk-certification-mark {
+  display: flex;
+  flex: 0 0 2.6rem;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.nk-certification-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.nk-certification-record-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.nk-certification-record h3 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nk-certification-issuer {
+  margin: 0.16rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.89rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nk-certification-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.45rem;
+}
+
+.nk-certification-actions form {
+  margin: 0;
+}
+
+.nk-certification-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.7rem;
+  margin-top: 0.45rem;
+  color: var(--nk-text-muted);
+  font-size: 0.82rem;
+}
+
+.nk-certification-meta span + span::before {
+  margin-right: 0.7rem;
+  color: var(--nk-border-strong);
+  content: "·";
+}
+
+.nk-certification-id {
+  margin: 0.5rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.nk-certification-id span {
+  color: var(--nk-text-muted);
+  font-weight: 600;
+}
+
+.nk-certification-link {
+  display: inline-block;
+  margin-top: 0.45rem;
+  color: var(--nk-brand);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.nk-certification-link:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-certifications-empty {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+}
+
+.nk-certifications-empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--nk-brand);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.nk-certifications-empty h3 {
+  margin: 0 0 0.35rem;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-certifications-empty p {
+  margin: 0 0 1rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.88rem;
+}
+
+.nk-certifications-sidebar-surface {
+  padding: 1.1rem 1.2rem;
+}
+
+.nk-certifications-sidebar-title {
+  margin: 0 0 0.7rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-certifications-progress {
+  height: 7px;
+  overflow: hidden;
+  margin: 0.5rem 0 0.75rem;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 999px;
+}
+
+.nk-certifications-progress span {
+  display: block;
+  height: 100%;
+  background: var(--nk-brand);
+  border-radius: inherit;
+}
+
+.nk-certifications-suggestions,
+.nk-certifications-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-certifications-suggestions {
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+}
+
+.nk-certifications-suggestions li {
+  position: relative;
+  padding-left: 0.8rem;
+}
+
+.nk-certifications-suggestions li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0.08rem;
+  width: 0.34rem;
+  height: 0.34rem;
+  background: var(--nk-gold);
+  border-radius: 50%;
+  content: "";
+}
+
+.nk-certifications-links a {
+  display: block;
+  padding: 0.42rem 0.5rem;
+  color: var(--nk-text-secondary);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nk-certifications-links a:hover,
+.nk-certifications-links a:focus-visible {
+  color: var(--nk-navy);
+  background: var(--nk-surface);
+}
+
+.nk-certifications-back-link {
+  display: inline-block;
+  margin-top: 0.65rem;
+  color: var(--nk-brand);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nk-certifications-back-link:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 991.98px) {
+  .nk-certifications-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-certifications-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .nk-certifications-sidebar-surface {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-certifications-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-certifications-add {
+    width: 100%;
+  }
+
+  .nk-certifications-edit-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .nk-certifications-edit-actions .btn {
+    width: 100%;
+  }
+
+  .nk-certifications-delete {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-certifications-delete .btn {
+    width: 100%;
+  }
+
+  .nk-certifications-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-certifications-section-heading,
+  .nk-certifications-form-body,
+  .nk-certifications-history-body {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-certification-record-heading {
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .nk-certification-actions {
+    width: 100%;
+  }
+
+  .nk-certification-actions form,
+  .nk-certification-actions .btn {
+    flex: 1;
+  }
+
+  .nk-certification-actions .btn,
+  .nk-certifications-form-actions .btn {
+    width: 100%;
+  }
+}

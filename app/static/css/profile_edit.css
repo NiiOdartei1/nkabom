@@ -1,0 +1,390 @@
+/* ==========================================================================
+   Nkabom Edit Professional Profile (/profiles/me/edit)
+   Clean two-column editor (70% main form / 30% contextual sidebar).
+   ========================================================================== */
+
+.nk-edit-container {
+  max-width: 1140px;
+}
+
+.nk-edit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 70%) minmax(250px, 30%);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-edit-rail-sticky {
+  position: sticky;
+  top: 76px;
+}
+
+/* Section cards */
+.nk-ecard {
+  background-color: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+  margin-bottom: 1rem;
+}
+
+.nk-ecard-header {
+  padding: 1.1rem 1.4rem 0.9rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-ecard-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  margin: 0 0 0.18rem;
+  letter-spacing: -0.01em;
+}
+
+.nk-ecard-subtitle {
+  font-size: 0.85rem;
+  color: var(--nk-text-secondary);
+  margin: 0;
+}
+
+.nk-ecard-body {
+  padding: 1.25rem 1.4rem;
+}
+
+/* Form controls */
+.nk-edit-container .form-label {
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--nk-navy);
+  margin-bottom: 0.35rem;
+}
+
+.nk-edit-container .form-control,
+.nk-edit-container .form-select {
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.93rem;
+  color: var(--nk-text);
+  min-height: 40px;
+}
+
+.nk-edit-container textarea.form-control {
+  min-height: 150px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.nk-edit-container select[multiple].form-select {
+  min-height: 132px;
+}
+
+.nk-edit-container .form-control:focus,
+.nk-edit-container .form-select:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-help-text {
+  font-size: 0.8rem;
+  color: var(--nk-text-muted);
+  margin-top: 0.3rem;
+}
+
+.nk-readonly-field {
+  padding: 0.55rem 0.78rem;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.93rem;
+  color: var(--nk-text);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Media Upload Previews
+   ========================================================================== */
+.nk-photo-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.nk-avatar-preview {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--nk-border);
+  background-color: var(--nk-surface);
+  flex-shrink: 0;
+}
+
+.nk-avatar-preview-fallback {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-color: var(--nk-navy-soft);
+  color: var(--nk-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  font-weight: 700;
+  border: 2px solid var(--nk-border);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.nk-cover-preview-frame {
+  position: relative;
+  height: 156px;
+  border-radius: var(--nk-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--nk-border);
+  background-color: var(--nk-navy);
+  background-image:
+    radial-gradient(circle at 18% 25%, rgba(96, 165, 250, 0.22) 0, rgba(96, 165, 250, 0.22) 90px, transparent 91px),
+    radial-gradient(circle at 86% 78%, rgba(201, 151, 34, 0.18) 0, rgba(201, 151, 34, 0.18) 120px, transparent 121px);
+  margin-bottom: 0.9rem;
+}
+
+.nk-cover-preview-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--nk-gh-red) 0 33.33%,
+    var(--nk-gold) 33.33% 66.66%,
+    var(--nk-gh-green) 66.66% 100%
+  );
+}
+
+.nk-cover-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.nk-cover-preview-caption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 1rem;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Privacy Switch Rows
+   ========================================================================== */
+.nk-privacy-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-sm);
+  overflow: hidden;
+}
+
+.nk-privacy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.72rem 0.95rem;
+  border-bottom: 1px solid var(--nk-border);
+  background-color: var(--nk-white);
+}
+
+.nk-privacy-row:last-child {
+  border-bottom: 0;
+}
+
+.nk-privacy-row .form-check-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--nk-text);
+  margin: 0;
+  cursor: pointer;
+}
+
+.nk-visibility-note {
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--nk-radius-sm);
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  font-size: 0.82rem;
+  color: var(--nk-text-secondary);
+  line-height: 1.5;
+  margin-top: 0.6rem;
+}
+
+/* Save bar */
+.nk-save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.4rem;
+  background-color: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-char-counter {
+  font-size: 0.78rem;
+  color: var(--nk-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nk-char-counter.is-near-limit {
+  color: var(--nk-gh-red);
+  font-weight: 600;
+}
+
+/* Right sidebar */
+.nk-sidebar-card {
+  padding: 1.15rem 1.2rem;
+}
+
+.nk-sidebar-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  margin: 0 0 0.75rem;
+}
+
+.nk-completion-track {
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  overflow: hidden;
+  margin: 0.45rem 0 0.65rem;
+}
+
+.nk-completion-bar {
+  height: 100%;
+  background-color: var(--nk-brand);
+  border-radius: 999px;
+}
+
+.nk-missing-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.83rem;
+  color: var(--nk-text-secondary);
+}
+
+.nk-missing-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.nk-missing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--nk-gold);
+  margin-top: 0.45rem;
+  flex-shrink: 0;
+}
+
+.nk-manage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.nk-manage-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.46rem 0.55rem;
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--nk-text-secondary);
+  text-decoration: none;
+}
+
+.nk-manage-link:hover {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-manage-link span:last-child {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--nk-brand);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .nk-edit-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-edit-rail-sticky {
+    position: static;
+  }
+
+  .nk-edit-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .nk-edit-sidebar .nk-ecard {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-ecard-header,
+  .nk-ecard-body,
+  .nk-save-bar {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .nk-edit-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-cover-preview-frame {
+    height: 120px;
+  }
+
+  .nk-save-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .nk-save-bar .btn {
+    width: 100%;
+    text-align: center;
+  }
+}

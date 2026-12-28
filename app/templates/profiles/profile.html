@@ -1,0 +1,764 @@
+{% extends "base.html" %}
+
+{% block title %}{{ data.full_name }} - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/profile.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% set loc_parts = [] %}
+{% if data.location %}
+  {% if data.location.locality %}
+    {% set _ = loc_parts.append(data.location.locality) %}
+  {% elif data.location.district %}
+    {% set _ = loc_parts.append(data.location.district) %}
+  {% endif %}
+  {% if data.location.region %}
+    {% set _ = loc_parts.append(data.location.region) %}
+  {% elif data.location.country_code == 'GH' and not loc_parts %}
+    {% set _ = loc_parts.append('Ghana') %}
+  {% elif data.location.country_code and not loc_parts %}
+    {% set _ = loc_parts.append(data.location.country_code) %}
+  {% endif %}
+{% endif %}
+
+{% block content %}
+<section class="container nk-profile-container py-4">
+  <div class="nk-profile-layout">
+    <!-- Main Profile Column (~68%) -->
+    <div class="nk-profile-main">
+      <!-- Profile Header Card -->
+      <article class="nk-pcard">
+        <div class="nk-profile-cover {% if not data.cover_photo_url %}nk-profile-cover-pattern{% endif %}">
+          {% if data.cover_photo_url %}
+            <img src="{{ data.cover_photo_url }}" alt="">
+          {% endif %}
+        </div>
+
+        <div class="nk-profile-head-body">
+          <div class="nk-profile-avatar-row">
+            {% if data.profile_photo_url %}
+              <img src="{{ data.profile_photo_url }}" alt="{{ data.full_name }}" class="nk-profile-photo">
+            {% else %}
+              <span class="nk-profile-photo-placeholder" aria-hidden="true">{{ (data.full_name or 'U')[:1]|upper }}</span>
+            {% endif %}
+
+            <div class="nk-profile-header-actions">
+              {% if owner %}
+                <a class="btn nk-btn-primary btn-sm" href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a>
+                {% if data.visibility == "public" %}
+                  <button
+                    type="button"
+                    class="btn nk-btn-outline btn-sm"
+                    data-share-profile="{{ url_for('profiles.public_profile', user_id=data.user_id) }}"
+                  ><span>Share profile</span></button>
+                  <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.public_profile', user_id=data.user_id) }}">Public view</a>
+                {% endif %}
+              {% elif current_user.is_authenticated and sidebar and sidebar.relationship is not none %}
+                {% set rel = sidebar.relationship %}
+                <form method="post" action="{{ url_for('messaging.start', user_id=data.user_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn nk-btn-primary btn-sm" type="submit">Message</button>
+                </form>
+
+                {% if rel.is_connected %}
+                  <span class="nk-rel-badge">Connected</span>
+                {% elif rel.incoming_request_id %}
+                  <form method="post" action="{{ url_for('network.html_request_action', request_id=rel.incoming_request_id, action='accept') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn nk-btn-primary btn-sm" type="submit">Accept</button>
+                  </form>
+                  <form method="post" action="{{ url_for('network.html_request_action', request_id=rel.incoming_request_id, action='reject') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn nk-btn-outline btn-sm" type="submit">Ignore</button>
+                  </form>
+                {% elif rel.outgoing_request_id %}
+                  <span class="nk-rel-badge nk-rel-badge-pending">Pending</span>
+                  <form method="post" action="{{ url_for('network.html_request_action', request_id=rel.outgoing_request_id, action='withdraw') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn nk-btn-outline btn-sm" type="submit">Withdraw</button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{{ url_for('network.html_send_request', user_id=data.user_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn nk-btn-outline btn-sm" type="submit">Connect</button>
+                  </form>
+                {% endif %}
+
+                {% if rel.is_following %}
+                  <form method="post" action="{{ url_for('network.html_unfollow', user_id=data.user_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn nk-btn-outline btn-sm" type="submit">Unfollow</button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{{ url_for('network.html_follow', user_id=data.user_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn nk-btn-outline btn-sm" type="submit">Follow</button>
+                  </form>
+                {% endif %}
+
+                <button
+                  type="button"
+                  class="btn nk-btn-outline btn-sm"
+                  data-share-profile="{{ url_for('profiles.public_profile', user_id=data.user_id) }}"
+                ><span>Share</span></button>
+
+                <div class="dropdown">
+                  <button
+                    class="btn nk-btn-outline btn-sm"
+                    type="button"
+                    id="visitorMoreActions"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="More profile actions"
+                  >More</button>
+                  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="visitorMoreActions">
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item"
+                        data-profile-toggle="report-profile-panel"
+                      >Report profile</button>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <form
+                        method="post"
+                        action="{{ url_for('network.html_block', user_id=data.user_id) }}"
+                        data-confirm="Block this professional? They will no longer be able to interact with you."
+                      >
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ url_for('feed.timeline') }}">
+                        <button class="dropdown-item text-danger" type="submit">Block</button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+              {% else %}
+                <button
+                  type="button"
+                  class="btn nk-btn-outline btn-sm"
+                  data-share-profile="{{ url_for('profiles.public_profile', user_id=data.user_id) }}"
+                ><span>Share profile</span></button>
+                <a class="btn nk-btn-primary btn-sm" href="{{ url_for('auth.login', next=request.full_path) }}">Sign in to connect</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <h1 class="nk-profile-display-name">{{ data.full_name }}</h1>
+          {% if data.headline %}
+            <p class="nk-profile-headline-text">{{ data.headline }}</p>
+          {% elif owner %}
+            <p class="small text-muted mb-2">
+              <a class="text-decoration-none" href="{{ url_for('profiles.edit_profile') }}">Add a professional headline</a> so people know what you do.
+            </p>
+          {% endif %}
+
+          <div class="nk-profile-meta-row">
+            {% if loc_parts %}
+              <span class="nk-profile-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>{{ loc_parts|join(', ') }}</span>
+              </span>
+            {% endif %}
+
+            {% if data.industry %}
+              <span class="nk-profile-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+                <span>{{ data.industry }}</span>
+              </span>
+            {% endif %}
+
+            {% if sidebar is defined and sidebar is not none %}
+              <span class="nk-profile-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+                {% if owner %}
+                  <a class="fw-semibold text-decoration-none" href="{{ url_for('network.connections') }}">{{ sidebar.connection_count }} connection{{ '' if sidebar.connection_count == 1 else 's' }}</a>
+                {% else %}
+                  <span>{{ sidebar.connection_count }} connection{{ '' if sidebar.connection_count == 1 else 's' }}</span>
+                {% endif %}
+              </span>
+              {% if not owner and sidebar.mutual_count %}
+                <span class="nk-profile-meta-item fw-semibold text-primary">
+                  {{ sidebar.mutual_count }} mutual connection{{ '' if sidebar.mutual_count == 1 else 's' }}
+                </span>
+              {% endif %}
+            {% endif %}
+
+            {% if owner %}
+              <span class="nk-visibility-pill {% if data.visibility == 'public' %}nk-visibility-pill-public{% endif %}">
+                {% if data.visibility == "public" %}
+                  Public profile
+                {% else %}
+                  Private profile
+                {% endif %}
+              </span>
+            {% endif %}
+          </div>
+
+          {% if data.availability or data.employment_preferences or data.interests %}
+            <div class="nk-status-strip">
+              {% if data.availability %}
+                <span class="nk-availability-chip">{{ data.availability|replace("_", " ")|title }}</span>
+              {% endif %}
+              {% for preference in data.employment_preferences %}
+                <span class="nk-pref-pill">{{ preference|replace("_", " ")|title }}</span>
+              {% endfor %}
+              {% for interest in data.interests %}
+                <span class="nk-pref-pill">{{ interest }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% if data.phone_number %}
+            <div class="small text-muted mt-3">
+              {% if owner %}
+                Phone: {{ data.phone_number }} (only shown publicly if enabled in profile settings)
+              {% else %}
+                Phone: {{ data.phone_number }}
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if not owner and current_user.is_authenticated %}
+            <div id="report-profile-panel" class="nk-profile-report-panel" hidden>
+              <form method="post" action="{{ url_for('feed.html_report_user', user_id=data.user_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ request.full_path }}">
+                <div class="small fw-bold text-dark mb-2">Report this profile</div>
+                <div class="row g-2">
+                  <div class="col-sm-5">
+                    <select class="form-select form-select-sm" name="reason" aria-label="Report reason" required>
+                      <option value="impersonation">Impersonation</option>
+                      <option value="spam">Spam</option>
+                      <option value="harassment">Harassment</option>
+                      <option value="false_information">False information</option>
+                      <option value="inappropriate">Inappropriate</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-7">
+                    <input class="form-control form-control-sm" name="details" maxlength="2000" aria-label="Report details" placeholder="Details (optional)">
+                  </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-2">
+                  <button class="btn nk-btn-outline btn-sm" type="button" data-profile-dismiss>Cancel</button>
+                  <button class="btn btn-danger btn-sm" type="submit">Submit report</button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+
+      <!-- About Section -->
+      {% if data.about or owner %}
+        <section class="nk-pcard" aria-labelledby="section-about">
+          <div class="nk-pcard-body">
+            <div class="nk-pcard-header">
+              <h2 id="section-about" class="nk-pcard-title">About</h2>
+              {% if owner %}
+                <a class="nk-section-action" href="{{ url_for('profiles.edit_profile') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                  <span>Edit</span>
+                </a>
+              {% endif %}
+            </div>
+            {% if data.about %}
+              <p class="nk-about-text" {% if data.about|length > 320 %}id="profile-about-text"{% endif %}>{{ data.about }}</p>
+              {% if data.about|length > 320 %}
+                <button type="button" class="nk-about-toggle" id="profile-about-toggle" hidden>Read more</button>
+              {% endif %}
+            {% else %}
+              <div class="nk-empty-prompt">
+                <p>Share a short summary of your work, craft, background, and what you are building.</p>
+                <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.edit_profile') }}">Add summary</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Skills Section -->
+      {% if data.skills or owner %}
+        <section class="nk-pcard" aria-labelledby="section-skills">
+          <div class="nk-pcard-body">
+            <div class="nk-pcard-header">
+              <h2 id="section-skills" class="nk-pcard-title">Skills</h2>
+              {% if owner %}
+                <a class="nk-section-action" href="{{ url_for('profiles.manage_skills') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Manage skills</span>
+                </a>
+              {% endif %}
+            </div>
+            {% if data.skills %}
+              <div class="nk-skill-grid">
+                {% for item in data.skills %}
+                  <span class="nk-skill-tag {% if item.featured %}is-featured{% endif %}">
+                    <span>{{ item.name }}</span>
+                    <span class="nk-skill-meta">
+                      {{ item.proficiency|title }}{% if item.years_experience is not none %} · {{ item.years_experience }} yr{{ '' if item.years_experience == 1 else 's' }}{% endif %}
+                    </span>
+                  </span>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="nk-empty-prompt">
+                <p>Highlight your strongest technical, vocational, or leadership skills.</p>
+                <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.manage_skills') }}">Add skills</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Experience Section -->
+      {% if data.employment_history or owner %}
+        <section class="nk-pcard" aria-labelledby="section-experience">
+          <div class="nk-pcard-body">
+            <div class="nk-pcard-header">
+              <h2 id="section-experience" class="nk-pcard-title">Experience</h2>
+              {% if owner %}
+                <a class="nk-section-action" href="{{ url_for('profiles.manage_employment') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Add experience</span>
+                </a>
+              {% endif %}
+            </div>
+            {% if data.employment_history %}
+              <div class="nk-timeline">
+                {% for item in data.employment_history %}
+                  <article class="nk-timeline-item {% if item.currently_working %}is-current{% endif %}">
+                    <div class="nk-record-top">
+                      <div>
+                        <h3 class="nk-record-title">{{ item.title }}</h3>
+                        <div class="nk-record-subtitle">
+                          {{ item.organization }}{% if item.employment_type %} · {{ item.employment_type|replace("_", " ")|title }}{% endif %}
+                        </div>
+                        <div class="nk-record-meta">
+                          <span>{{ item.start_date or "Start date not specified" }} – {{ "Present" if item.currently_working else (item.end_date or "Present") }}</span>
+                          {% if item.currently_working %}<span class="nk-current-badge">Current</span>{% endif %}
+                          {% if item.location %}<span>· {{ item.location }}</span>{% endif %}
+                        </div>
+                      </div>
+                      {% if owner %}
+                        <a class="nk-edit-item-link" href="{{ url_for('profiles.edit_employment', record_id=item.id) }}">Edit</a>
+                      {% endif %}
+                    </div>
+                    {% if item.description %}
+                      <p class="nk-record-desc">{{ item.description }}</p>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="nk-empty-prompt">
+                <p>Add your past and current roles, apprenticeships, or self-employed work.</p>
+                <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.manage_employment') }}">Add experience</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Education Section -->
+      {% if data.education_history or owner %}
+        <section class="nk-pcard" aria-labelledby="section-education">
+          <div class="nk-pcard-body">
+            <div class="nk-pcard-header">
+              <h2 id="section-education" class="nk-pcard-title">Education</h2>
+              {% if owner %}
+                <a class="nk-section-action" href="{{ url_for('profiles.manage_education') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Add education</span>
+                </a>
+              {% endif %}
+            </div>
+            {% if data.education_history %}
+              <div class="nk-record-list">
+                {% for item in data.education_history %}
+                  <article class="nk-record-item">
+                    <div class="nk-record-top">
+                      <div>
+                        <h3 class="nk-record-title">{{ item.institution }}</h3>
+                        {% if item.qualification or item.field_of_study %}
+                          <div class="nk-record-subtitle">
+                            {{ item.qualification or "" }}{% if item.qualification and item.field_of_study %}, {% endif %}{{ item.field_of_study or "" }}
+                          </div>
+                        {% endif %}
+                        {% if item.start_date or item.end_date %}
+                          <div class="nk-record-meta">
+                            <span>{{ item.start_date or "Start date not specified" }} – {{ item.end_date or "Present" }}</span>
+                          </div>
+                        {% endif %}
+                      </div>
+                      {% if owner %}
+                        <a class="nk-edit-item-link" href="{{ url_for('profiles.edit_education', record_id=item.id) }}">Edit</a>
+                      {% endif %}
+                    </div>
+                    {% if item.description %}
+                      <p class="nk-record-desc">{{ item.description }}</p>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="nk-empty-prompt">
+                <p>Add schools, universities, vocational training, or formal education.</p>
+                <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.manage_education') }}">Add education</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Certifications Section -->
+      {% if data.certifications or owner %}
+        <section class="nk-pcard" aria-labelledby="section-certifications">
+          <div class="nk-pcard-body">
+            <div class="nk-pcard-header">
+              <h2 id="section-certifications" class="nk-pcard-title">Certifications</h2>
+              {% if owner %}
+                <a class="nk-section-action" href="{{ url_for('profiles.manage_certifications') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Add certification</span>
+                </a>
+              {% endif %}
+            </div>
+            {% if data.certifications %}
+              <div class="nk-record-list">
+                {% for item in data.certifications %}
+                  <article class="nk-record-item">
+                    <div class="nk-record-top">
+                      <div>
+                        <h3 class="nk-record-title">{{ item.name }}</h3>
+                        <div class="nk-record-subtitle">{{ item.issuer }}</div>
+                        <div class="nk-record-meta">
+                          {% if item.issue_date %}<span>Issued {{ item.issue_date }}</span>{% endif %}
+                          {% if item.expiry_date %}<span>· Expires {{ item.expiry_date }}</span>{% endif %}
+                          {% if item.credential_id %}<span>· ID: {{ item.credential_id }}</span>{% endif %}
+                        </div>
+                        {% if item.credential_url %}
+                          <div class="mt-2">
+                            <a class="btn nk-btn-outline btn-sm" href="{{ item.credential_url }}" target="_blank" rel="noopener noreferrer">View credential</a>
+                          </div>
+                        {% endif %}
+                      </div>
+                      {% if owner %}
+                        <a class="nk-edit-item-link" href="{{ url_for('profiles.edit_certifications', record_id=item.id) }}">Edit</a>
+                      {% endif %}
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="nk-empty-prompt">
+                <p>Add licenses, trade certificates, or professional qualifications.</p>
+                <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.manage_certifications') }}">Add certification</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Projects Section -->
+      {% if data.projects or owner %}
+        <section class="nk-pcard" aria-labelledby="section-projects">
+          <div class="nk-pcard-body">
+            <div class="nk-pcard-header">
+              <h2 id="section-projects" class="nk-pcard-title">Projects</h2>
+              {% if owner %}
+                <a class="nk-section-action" href="{{ url_for('profiles.manage_projects') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Add project</span>
+                </a>
+              {% endif %}
+            </div>
+            {% if data.projects %}
+              <div class="nk-record-list">
+                {% for item in data.projects %}
+                  <article class="nk-record-item">
+                    <div class="nk-record-top">
+                      <div>
+                        <h3 class="nk-record-title">
+                          {{ item.title }}
+                          {% if item.featured %}<span class="nk-current-badge ms-1">Featured</span>{% endif %}
+                        </h3>
+                        {% if item.role %}<div class="nk-record-subtitle">{{ item.role }}</div>{% endif %}
+                        {% if item.start_date or item.end_date %}
+                          <div class="nk-record-meta">
+                            <span>{{ item.start_date or "Start date not specified" }} – {{ item.end_date or "Ongoing" }}</span>
+                          </div>
+                        {% endif %}
+                      </div>
+                      {% if owner %}
+                        <a class="nk-edit-item-link" href="{{ url_for('profiles.edit_projects', record_id=item.id) }}">Edit</a>
+                      {% endif %}
+                    </div>
+                    {% if item.description %}
+                      <p class="nk-record-desc">{{ item.description }}</p>
+                    {% endif %}
+                    {% if item.project_url %}
+                      <div class="mt-2">
+                        <a class="btn nk-btn-outline btn-sm" href="{{ item.project_url }}" target="_blank" rel="noopener noreferrer">View project</a>
+                      </div>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="nk-empty-prompt">
+                <p>Showcase completed work, portfolio pieces, or community initiatives.</p>
+                <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.manage_projects') }}">Add project</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- Languages Section -->
+      {% if data.languages or owner %}
+        <section class="nk-pcard" aria-labelledby="section-languages">
+          <div class="nk-pcard-body">
+            <div class="nk-pcard-header">
+              <h2 id="section-languages" class="nk-pcard-title">Languages</h2>
+              {% if owner %}
+                <a class="nk-section-action" href="{{ url_for('profiles.manage_languages') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Manage languages</span>
+                </a>
+              {% endif %}
+            </div>
+            {% if data.languages %}
+              <div class="nk-language-grid">
+                {% for item in data.languages %}
+                  <div class="nk-language-card">
+                    <div>
+                      <div class="fw-semibold text-dark small">{{ item.name }}</div>
+                      <div class="text-muted small">{{ item.proficiency|title }}</div>
+                    </div>
+                    {% if owner %}
+                      <a class="nk-edit-item-link" href="{{ url_for('profiles.edit_languages', record_id=item.id) }}">Edit</a>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="nk-empty-prompt">
+                <p>List languages you speak and work in, including English and local languages.</p>
+                <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.manage_languages') }}">Add language</a>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <!-- Contextual Right Sidebar (~32%) -->
+    <aside class="nk-profile-sidebar" aria-label="{% if owner %}Profile management and discovery{% else %}Explore Nkabom{% endif %}">
+      <div class="nk-profile-rail-sticky">
+        {% if owner %}
+          {% if completion %}
+            <div class="nk-pcard nk-sidebar-card">
+              <div class="d-flex justify-content-between align-items-baseline">
+                <h2 class="nk-sidebar-title mb-0">Profile completion</h2>
+                <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+              </div>
+              <div
+                class="nk-pcompletion-track"
+                role="progressbar"
+                aria-valuenow="{{ completion.percentage }}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="Profile completion"
+              >
+                <div class="nk-pcompletion-fill" style="width: {{ completion.percentage }}%"></div>
+              </div>
+              {% if completion.missing %}
+                <ul class="nk-missing-list">
+                  {% for item in completion.missing %}
+                    <li>
+                      <span class="nk-missing-dot" aria-hidden="true"></span>
+                      <span>{{ item }}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <div class="nk-pcard nk-sidebar-card">
+            <h2 class="nk-sidebar-title">Profile visibility</h2>
+            <p class="small text-secondary mb-2">
+              Your profile is currently <strong class="text-dark">{{ data.visibility|title }}</strong>. Manage which sections visitors can see.
+            </p>
+            <div class="d-grid gap-2">
+              <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.edit_profile') }}">Visibility settings</a>
+              <div class="small text-center text-muted">
+                <a class="text-decoration-none" href="{{ url_for('network.followers', user_id=data.user_id) }}">Followers</a>
+                · <a class="text-decoration-none" href="{{ url_for('network.following', user_id=data.user_id) }}">Following</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="nk-pcard nk-sidebar-card">
+            <h2 class="nk-sidebar-title">Manage sections</h2>
+            <ul class="nk-manage-list">
+              <li><a class="nk-manage-link" href="{{ url_for('profiles.edit_profile') }}"><span>Edit profile details</span><span>Edit</span></a></li>
+              <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_skills') }}"><span>Skills</span><span>Manage</span></a></li>
+              <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_employment') }}"><span>Experience</span><span>Add</span></a></li>
+              <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_education') }}"><span>Education</span><span>Add</span></a></li>
+              <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_certifications') }}"><span>Certifications</span><span>Add</span></a></li>
+              <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_projects') }}"><span>Projects</span><span>Add</span></a></li>
+              <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_languages') }}"><span>Languages</span><span>Manage</span></a></li>
+            </ul>
+          </div>
+
+          <div class="nk-pcard nk-sidebar-card">
+            <h2 class="nk-sidebar-title">Discover professionals</h2>
+            {% if sidebar and sidebar.suggested_professionals %}
+              {% for person in sidebar.suggested_professionals %}
+                <a class="nk-suggested-item" href="{{ person.profile_url }}">
+                  {% if person.profile_photo_url %}
+                    <img src="{{ person.profile_photo_url }}" alt="{{ person.full_name }}" class="nk-suggested-avatar">
+                  {% else %}
+                    <span class="nk-suggested-avatar" aria-hidden="true">{{ (person.full_name or 'P')[:1]|upper }}</span>
+                  {% endif %}
+                  <span class="min-w-0">
+                    <span class="d-block small fw-semibold text-dark text-truncate">{{ person.full_name }}</span>
+                    {% if person.headline %}
+                      <span class="d-block small text-muted text-truncate">{{ person.headline }}</span>
+                    {% endif %}
+                  </span>
+                </a>
+              {% endfor %}
+            {% else %}
+              <p class="small text-muted mb-2">Find professionals across Ghana by skill, industry, or region.</p>
+            {% endif %}
+            <a class="d-inline-block small fw-semibold text-decoration-none mt-2" href="{{ url_for('search.people') }}">Explore professionals →</a>
+          </div>
+        {% else %}
+          {% if sidebar and sidebar.mutual_connections %}
+            <div class="nk-pcard nk-sidebar-card">
+              <h2 class="nk-sidebar-title">Mutual connections</h2>
+              {% for person in sidebar.mutual_connections %}
+                <a class="nk-suggested-item" href="{{ person.profile_url }}">
+                  {% if person.profile_photo_url %}
+                    <img src="{{ person.profile_photo_url }}" alt="{{ person.full_name }}" class="nk-suggested-avatar">
+                  {% else %}
+                    <span class="nk-suggested-avatar" aria-hidden="true">{{ (person.full_name or 'P')[:1]|upper }}</span>
+                  {% endif %}
+                  <span class="min-w-0">
+                    <span class="d-block small fw-semibold text-dark text-truncate">{{ person.full_name }}</span>
+                    {% if person.headline %}
+                      <span class="d-block small text-muted text-truncate">{{ person.headline }}</span>
+                    {% endif %}
+                  </span>
+                </a>
+              {% endfor %}
+              {% if sidebar.mutual_count > sidebar.mutual_connections|length %}
+                <p class="small text-muted mt-2 mb-0">+{{ sidebar.mutual_count - sidebar.mutual_connections|length }} more mutual</p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if sidebar and sidebar.suggested_professionals %}
+            <div class="nk-pcard nk-sidebar-card">
+              <h2 class="nk-sidebar-title">{% if current_user.is_authenticated %}People you may know{% else %}Discover professionals{% endif %}</h2>
+              {% for person in sidebar.suggested_professionals %}
+                <a class="nk-suggested-item" href="{{ person.profile_url }}">
+                  {% if person.profile_photo_url %}
+                    <img src="{{ person.profile_photo_url }}" alt="{{ person.full_name }}" class="nk-suggested-avatar">
+                  {% else %}
+                    <span class="nk-suggested-avatar" aria-hidden="true">{{ (person.full_name or 'P')[:1]|upper }}</span>
+                  {% endif %}
+                  <span class="min-w-0">
+                    <span class="d-block small fw-semibold text-dark text-truncate">{{ person.full_name }}</span>
+                    {% if person.headline %}
+                      <span class="d-block small text-muted text-truncate">{{ person.headline }}</span>
+                    {% endif %}
+                  </span>
+                </a>
+              {% endfor %}
+              <a class="d-inline-block small fw-semibold text-decoration-none mt-2" href="{{ url_for('search.people') }}">Explore professionals →</a>
+            </div>
+          {% endif %}
+
+          {% if sidebar and sidebar.relevant_organizations %}
+            <div class="nk-pcard nk-sidebar-card">
+              <h2 class="nk-sidebar-title">Relevant organizations</h2>
+              {% for org in sidebar.relevant_organizations %}
+                <a class="nk-suggested-item" href="{{ url_for('companies.organization_profile', slug=org.slug) }}">
+                  <span class="nk-suggested-avatar" aria-hidden="true">{{ (org.name or 'O')[:1]|upper }}</span>
+                  <span class="min-w-0">
+                    <span class="d-block small fw-semibold text-dark text-truncate">{{ org.name }}</span>
+                    <span class="d-block small text-muted text-truncate">
+                      {% if org.industry %}{{ org.industry.name }}{% endif %}{% if org.industry and org.region %} · {% endif %}{% if org.region %}{{ org.region.name }}{% endif %}{% if not org.industry and not org.region %}{{ org.organization_type|replace('_', ' ')|title }}{% endif %}
+                    </span>
+                  </span>
+                </a>
+              {% endfor %}
+              <a class="d-inline-block small fw-semibold text-decoration-none mt-2" href="{{ url_for('companies.public_organizations') }}">Browse organizations →</a>
+            </div>
+          {% endif %}
+
+          <div class="nk-pcard nk-sidebar-card">
+            <h2 class="nk-sidebar-title">Explore Nkabom</h2>
+            <p class="small text-secondary mb-3">
+              Discover skilled professionals, open roles, and organizations across Ghana.
+            </p>
+            <div class="d-grid gap-2">
+              <a class="btn nk-btn-outline btn-sm" href="{{ url_for('search.people') }}">Discover Professionals</a>
+              <a class="btn nk-btn-outline btn-sm" href="{{ url_for('jobs.index') }}">Find Jobs</a>
+              <a class="btn nk-btn-outline btn-sm" href="{{ url_for('companies.public_organizations') }}">Organizations</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+{% endblock %}
