@@ -1,0 +1,378 @@
+{% for entry in feed.items %}
+  {% set post = entry.post %}
+  {% set card_key = entry.kind ~ '-' ~ post.id ~ '-' ~ loop.index %}
+  <article class="nk-feed-card nk-post-card" aria-label="Post by {{ post.author.full_name }}">
+    {% if entry.kind == "repost" %}
+      <div class="nk-repost-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="17 1 21 5 17 9"></polyline>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <polyline points="7 23 3 19 7 15"></polyline>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
+        <span>
+          <strong class="text-dark">{{ entry.reposted_by.full_name }}</strong> reposted{% if entry.reposted_at %} · {{ entry.reposted_at[:10] }}{% endif %}
+        </span>
+      </div>
+      {% if entry.reposted_by.comment %}
+        <p class="nk-repost-note">{{ entry.reposted_by.comment }}</p>
+      {% endif %}
+    {% endif %}
+
+    <div class="nk-post-header">
+      <div class="nk-post-author">
+        <a href="{{ post.author.profile_url }}" class="text-decoration-none flex-shrink-0">
+          {% if post.author.profile_photo_url %}
+            <img src="{{ post.author.profile_photo_url }}" alt="{{ post.author.full_name }}" class="nk-avatar nk-avatar-md">
+          {% else %}
+            <span class="nk-avatar nk-avatar-md" aria-hidden="true">{{ (post.author.full_name or 'P')[:1]|upper }}</span>
+          {% endif %}
+        </a>
+        <div class="min-w-0">
+          <a class="nk-post-author-name d-inline-block text-truncate mw-100" href="{{ post.author.profile_url }}">{{ post.author.full_name }}</a>
+          {% if post.author.headline %}
+            <div class="nk-post-author-headline text-truncate">{{ post.author.headline }}</div>
+          {% endif %}
+          <div class="nk-post-meta">
+            {% if post.created_at %}
+              <time datetime="{{ post.created_at }}">{{ post.created_at[:10] }}</time>
+            {% endif %}
+            <span aria-hidden="true">·</span>
+            {% if post.audience == "connections" %}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+              </svg>
+              <span>Connections</span>
+            {% else %}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>Public</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Post options menu -->
+      <div class="dropdown">
+        <button
+          class="nk-post-menu-btn"
+          type="button"
+          id="menu-{{ card_key }}"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label="Post options"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="19" cy="12" r="2"></circle>
+          </svg>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end nk-react-menu" aria-labelledby="menu-{{ card_key }}">
+          <li>
+            <a class="dropdown-item" href="{{ url_for('feed.html_comments', post_id=post.id) }}">View discussion</a>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="dropdown-item"
+              data-copy-link="{{ url_for('feed.html_comments', post_id=post.id) }}"
+            ><span>Copy link</span></button>
+          </li>
+          {% if current_user.is_authenticated and post.is_owner %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item" href="{{ url_for('feed.edit_post', post_id=post.id) }}">Edit post</a>
+            </li>
+            <li>
+              <form
+                method="post"
+                action="{{ url_for('feed.html_delete_post', post_id=post.id) }}"
+                data-confirm="Delete this post permanently?"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="dropdown-item text-danger" type="submit">Delete post</button>
+              </form>
+            </li>
+          {% elif current_user.is_authenticated %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <button
+                type="button"
+                class="dropdown-item text-danger"
+                data-feed-toggle="report-{{ card_key }}"
+              >Report post</button>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    {% if post.content %}
+      <p class="nk-post-content">{{ post.content }}</p>
+    {% endif %}
+
+    {% if post.media %}
+      <div class="nk-post-media">
+        {% if post.media.type == "image" %}
+          <img src="{{ post.media.url }}" alt="Post image shared by {{ post.author.full_name }}" loading="lazy">
+        {% else %}
+          <video controls preload="metadata">
+            <source src="{{ post.media.url }}" type="{{ post.media.content_type }}">
+            Your browser does not support this video.
+          </video>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if post.reaction_count or post.comment_count or post.repost_count %}
+      <div class="nk-post-counts">
+        <span>
+          {% if post.reaction_count %}
+            {{ post.reaction_count }} reaction{{ '' if post.reaction_count == 1 else 's' }}
+          {% endif %}
+        </span>
+        <span class="d-flex gap-2">
+          <a href="{{ url_for('feed.html_comments', post_id=post.id) }}">
+            {{ post.comment_count }} comment{{ '' if post.comment_count == 1 else 's' }}
+          </a>
+          {% if post.repost_count %}
+            <span>· {{ post.repost_count }} repost{{ '' if post.repost_count == 1 else 's' }}</span>
+          {% endif %}
+        </span>
+      </div>
+    {% endif %}
+
+    {% if current_user.is_authenticated %}
+      <div class="nk-post-actions">
+        <!-- Like / React control -->
+        <div class="nk-action-group">
+          {% if post.current_reaction %}
+            <form method="post" action="{{ url_for('feed.html_remove_reaction', post_id=post.id, reaction_type=post.current_reaction) }}" class="flex-grow-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ request.full_path }}">
+              <button class="nk-action-btn is-active" type="submit">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                </svg>
+                <span>{{ post.current_reaction|title }}</span>
+              </button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('feed.html_react', post_id=post.id, reaction_type='like') }}" class="flex-grow-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ request.full_path }}">
+              <button class="nk-action-btn" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                </svg>
+                <span>Like</span>
+              </button>
+            </form>
+          {% endif %}
+          <div class="dropdown">
+            <button
+              class="nk-react-caret"
+              type="button"
+              id="react-menu-{{ card_key }}"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="Choose a reaction"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <ul class="dropdown-menu nk-react-menu" aria-labelledby="react-menu-{{ card_key }}">
+              {% for reaction in ["like", "support", "celebrate", "insightful"] %}
+                <li>
+                  {% if post.current_reaction == reaction %}
+                    <form method="post" action="{{ url_for('feed.html_remove_reaction', post_id=post.id, reaction_type=reaction) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ request.full_path }}">
+                      <button class="dropdown-item active" type="submit">Remove {{ reaction|title }}</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{{ url_for('feed.html_react', post_id=post.id, reaction_type=reaction) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ request.full_path }}">
+                      <button class="dropdown-item" type="submit">{{ reaction|title }}</button>
+                    </form>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <!-- Comment button -->
+        <div class="nk-action-group">
+          <a
+            class="nk-action-btn"
+            href="{{ url_for('feed.html_comments', post_id=post.id) }}"
+            data-feed-toggle="comment-{{ card_key }}"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>Comment</span>
+          </a>
+        </div>
+
+        <!-- Repost button (non-owners only, matching backend rule) -->
+        {% if not post.is_owner %}
+          <div class="nk-action-group">
+            {% if post.current_reposted %}
+              <span class="nk-action-btn is-active" aria-label="You reposted this post">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span>Reposted</span>
+              </span>
+            {% else %}
+              <button
+                class="nk-action-btn"
+                type="button"
+                data-feed-toggle="repost-{{ card_key }}"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span>Repost</span>
+              </button>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Inline Comment Panel -->
+      <div id="comment-{{ card_key }}" class="nk-inline-panel" hidden>
+        <form method="post" action="{{ url_for('feed.html_comment', post_id=post.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ url_for('feed.html_comments', post_id=post.id) }}">
+          <label class="visually-hidden" for="comment-input-{{ card_key }}">Write a comment</label>
+          <div class="d-flex gap-2">
+            <input
+              id="comment-input-{{ card_key }}"
+              class="form-control form-control-sm"
+              name="content"
+              maxlength="3000"
+              required
+              placeholder="Write a comment..."
+            >
+            <button class="btn nk-btn-primary btn-sm flex-shrink-0" type="submit">Post</button>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <a class="small text-decoration-none" href="{{ url_for('feed.html_comments', post_id=post.id) }}">View all comments &amp; replies</a>
+            <button class="btn btn-link btn-sm text-muted p-0 text-decoration-none" type="button" data-feed-dismiss>Close</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Inline Repost Panel -->
+      {% if not post.is_owner and not post.current_reposted %}
+        <div id="repost-{{ card_key }}" class="nk-inline-panel" hidden>
+          <form method="post" action="{{ url_for('feed.html_repost', post_id=post.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <label class="form-label small fw-semibold text-dark mb-1" for="repost-note-{{ card_key }}">Repost to your network</label>
+            <div class="d-flex gap-2">
+              <input
+                id="repost-note-{{ card_key }}"
+                class="form-control form-control-sm"
+                name="comment"
+                maxlength="1000"
+                placeholder="Add a note (optional)"
+              >
+              <button class="btn nk-btn-primary btn-sm flex-shrink-0" type="submit">Repost</button>
+            </div>
+            <div class="text-end mt-1">
+              <button class="btn btn-link btn-sm text-muted p-0 text-decoration-none" type="button" data-feed-dismiss>Cancel</button>
+            </div>
+          </form>
+        </div>
+      {% endif %}
+
+      <!-- Inline Report Panel -->
+      {% if not post.is_owner %}
+        <div id="report-{{ card_key }}" class="nk-inline-panel" hidden>
+          <form method="post" action="{{ url_for('feed.html_report_post', post_id=post.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <div class="small fw-semibold text-dark mb-2">Report this post</div>
+            <div class="row g-2">
+              <div class="col-sm-5">
+                <select class="form-select form-select-sm" name="reason" aria-label="Report reason" required>
+                  <option value="spam">Spam</option>
+                  <option value="harassment">Harassment</option>
+                  <option value="false_information">False information</option>
+                  <option value="inappropriate">Inappropriate</option>
+                  <option value="impersonation">Impersonation</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="col-sm-7">
+                <input class="form-control form-control-sm" name="details" maxlength="2000" aria-label="Report details" placeholder="Details (optional)">
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-2">
+              <button class="btn nk-btn-outline btn-sm" type="button" data-feed-dismiss>Cancel</button>
+              <button class="btn btn-danger btn-sm" type="submit">Submit report</button>
+            </div>
+          </form>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="nk-post-actions">
+        <a class="nk-action-btn" href="{{ url_for('feed.html_comments', post_id=post.id) }}">View discussion</a>
+      </div>
+    {% endif %}
+  </article>
+{% else %}
+  <div class="nk-feed-card nk-feed-empty">
+    <h2 class="h6 fw-bold text-dark mb-1">No posts to display yet</h2>
+    <p class="small text-secondary mb-3">
+      {% if current_user.is_authenticated %}
+        Share your first update or connect with professionals to see updates from your network.
+      {% else %}
+        There are no public posts to show yet.
+      {% endif %}
+    </p>
+    {% if current_user.is_authenticated %}
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn nk-btn-primary btn-sm" href="{{ url_for('feed.new_post') }}" data-feed-open-composer="text">Create a post</a>
+        <a class="btn nk-btn-outline btn-sm" href="{{ url_for('search.people') }}">Discover Professionals</a>
+      </div>
+    {% endif %}
+  </div>
+{% endfor %}
+
+{% if feed.pages > 1 %}
+  <nav aria-label="Feed pages" class="mt-4 d-flex justify-content-center">
+    <ul class="pagination pagination-sm mb-0">
+      {% if feed.has_prev %}
+        <li class="page-item">
+          <a class="page-link" href="{{ url_for('feed.timeline', page=feed.page - 1, per_page=feed.per_page) }}">Previous</a>
+        </li>
+      {% endif %}
+      <li class="page-item disabled">
+        <span class="page-link">Page {{ feed.page }} of {{ feed.pages }}</span>
+      </li>
+      {% if feed.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="{{ url_for('feed.timeline', page=feed.page + 1, per_page=feed.per_page) }}">Next</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}

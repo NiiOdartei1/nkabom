@@ -1,0 +1,201 @@
+{% extends "admin/base.html" %}
+{% block title %}Email Configuration | Nkabom Administration{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('admin.static', filename='admin/css/admin_email_settings.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+{% set host_value = form_values.get('smtp_host', settings.smtp_host) if form_values else settings.smtp_host %}
+{% set port_value = form_values.get('smtp_port', settings.smtp_port) if form_values else settings.smtp_port %}
+{% set username_value = form_values.get('smtp_username', settings.smtp_username) if form_values else settings.smtp_username %}
+{% set sender_email_value = form_values.get('sender_email', settings.sender_email) if form_values else settings.sender_email %}
+{% set sender_name_value = form_values.get('sender_name', settings.sender_name) if form_values else settings.sender_name %}
+{% set tls_value = form_values.get('smtp_use_tls', settings.smtp_use_tls) if form_values else settings.smtp_use_tls %}
+{% set ssl_value = form_values.get('smtp_use_ssl', settings.smtp_use_ssl) if form_values else settings.smtp_use_ssl %}
+{% set delivery_value = form_values.get('delivery_enabled', settings.delivery_enabled) if form_values else settings.delivery_enabled %}
+<div class="email-config-page">
+  <header class="email-config-header">
+    <div>
+      <p class="email-config-eyebrow">Platform communications</p>
+      <h1>Email Configuration</h1>
+      <p>Manage the delivery channel used for account verification, password resets, and platform notifications.</p>
+    </div>
+    <nav class="email-config-header-actions" aria-label="Email configuration navigation">
+      <a class="email-config-button email-config-button-secondary" href="{{ url_for('admin.system_settings') }}">System Settings</a>
+      <a class="email-config-button email-config-button-primary" href="{{ url_for('admin.email_delivery_logs') }}">Email Deliveries</a>
+    </nav>
+  </header>
+
+  <section class="email-config-status" aria-labelledby="email-status-heading">
+    <div class="email-config-status-intro">
+      <span class="email-config-status-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" /></svg>
+      </span>
+      <div>
+        <p class="email-config-eyebrow">Live configuration</p>
+        <h2 id="email-status-heading">Email delivery status</h2>
+        <p>Operational status reflects the application’s active delivery configuration, not credentials alone.</p>
+      </div>
+    </div>
+    <dl class="email-config-status-grid">
+      <div>
+        <dt>Infrastructure</dt>
+        <dd><span class="email-config-status-pill {{ 'is-positive' if settings.email_infrastructure_enabled else 'is-neutral' }}">{{ 'Enabled' if settings.email_infrastructure_enabled else 'Disabled' }}</span></dd>
+      </div>
+      <div>
+        <dt>Provider</dt>
+        <dd>{{ provider_name }}</dd>
+      </div>
+      <div>
+        <dt>Configuration</dt>
+        <dd>
+          {% if configuration_complete is none %}
+            Managed by service
+          {% else %}
+            <span class="email-config-status-pill {{ 'is-positive' if configuration_complete else 'is-neutral' }}">{{ 'Complete' if configuration_complete else 'Incomplete' }}</span>
+          {% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt>Delivery availability</dt>
+        <dd><span class="email-config-status-pill {{ 'is-positive' if delivery_available else 'is-negative' }}">{{ 'Available' if delivery_available else 'Unavailable' }}</span></dd>
+      </div>
+      <div>
+        <dt>Last successful delivery</dt>
+        <dd>{{ last_successful_delivery.strftime("%d %b %Y, %H:%M UTC") if last_successful_delivery else "No successful deliveries recorded" }}</dd>
+      </div>
+      <div>
+        <dt>Last delivery error</dt>
+        <dd class="{{ 'email-config-error-value' if settings.last_error_code else '' }}">{{ settings.last_error_code or "None recorded" }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="email-config-policy" aria-labelledby="verification-policy-heading">
+    <div>
+      <p class="email-config-eyebrow">Independent account policy</p>
+      <h2 id="verification-policy-heading">Email verification</h2>
+      <p>Verification requirement is managed separately and does not change when delivery is enabled or disabled.</p>
+    </div>
+    <div class="email-config-policy-state">
+      <span>Configured policy</span>
+      <strong>{{ "Required" if verification_policy.email_verification_required else "Not required" }}</strong>
+      <span>Effective now: {{ "Required" if verification_policy.effective_email_verification_required else "Not required" }}</span>
+    </div>
+    <a class="email-config-text-link" href="{{ url_for('admin.system_settings') }}#email-verification-required">Manage in System Settings <span aria-hidden="true">→</span></a>
+    {% if verification_policy.warning %}
+      <p class="email-config-policy-warning" role="status">{{ verification_policy.warning }}</p>
+    {% endif %}
+  </section>
+
+  {% if form_error %}
+    <div class="email-config-validation" role="alert">
+      <strong>Configuration not saved.</strong>
+      <span>{{ form_error }}</span>
+      {% if settings.smtp_password_configured %}<span>Your saved credential was not changed. Re-enter a replacement only if you intended to update it.</span>{% endif %}
+    </div>
+  {% endif %}
+
+  {% if provider_name == "SMTP (deployment-managed)" or provider_name == "Application-provided service" %}
+    <div class="email-config-managed-note" role="note">
+      <strong>Provider settings are managed outside this workspace.</strong>
+      <span>Deployment-managed values and credentials are not displayed. Values you enter below are stored as database settings separately from environment configuration.</span>
+    </div>
+  {% endif %}
+
+  <div class="email-config-layout">
+    <section class="email-config-panel" aria-labelledby="smtp-settings-heading">
+      <div class="email-config-panel-heading">
+        <div>
+          <p class="email-config-eyebrow">Delivery provider</p>
+          <h2 id="smtp-settings-heading">SMTP settings</h2>
+        </div>
+        <span class="email-config-provider-badge">{{ settings.provider_type|upper }}</span>
+      </div>
+      <p class="email-config-panel-intro">Provider settings are stored using the existing encrypted email configuration service. Passwords are never displayed.</p>
+
+      <form method="post" action="{{ url_for('admin.save_email_infrastructure_settings') }}" class="email-config-form" data-email-config-form data-confirm-toggle="email-delivery-enabled" data-current-enabled="{{ 'true' if settings.delivery_enabled else 'false' }}" data-confirm-message="Changing email infrastructure availability can interrupt verification and notification email. Apply this change?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="email-config-fields">
+          <div class="email-config-field email-config-field-wide">
+            <label for="smtp-host">SMTP host</label>
+            <input id="smtp-host" name="smtp_host" maxlength="255" autocomplete="url" value="{{ host_value }}" placeholder="smtp.example.com">
+          </div>
+          <div class="email-config-field">
+            <label for="smtp-port">SMTP port</label>
+            <input id="smtp-port" name="smtp_port" type="number" min="1" max="65535" required value="{{ port_value }}" inputmode="numeric">
+          </div>
+          <div class="email-config-field">
+            <label for="smtp-username">SMTP username <span>Optional</span></label>
+            <input id="smtp-username" name="smtp_username" maxlength="254" autocomplete="username" value="{{ username_value }}" placeholder="mailer@example.com">
+          </div>
+          <div class="email-config-field email-config-field-wide">
+            <label for="smtp-password">SMTP password <span>Secret</span></label>
+            <input id="smtp-password" name="smtp_password" type="password" maxlength="1024" autocomplete="new-password" value="" placeholder="{{ 'Leave blank to keep configured credential' if settings.smtp_password_configured else 'Enter provider credential' }}" aria-describedby="smtp-password-help">
+            <small id="smtp-password-help">{% if settings.smtp_password_configured %}<span class="email-config-secret-status">Credential configured</span> · Leave blank to keep it, or enter a replacement.{% else %}No saved credential. If your SMTP server requires authentication, enter it here.{% endif %}</small>
+          </div>
+          <div class="email-config-field">
+            <label for="sender-email">Sender email</label>
+            <input id="sender-email" name="sender_email" type="email" maxlength="254" autocomplete="email" value="{{ sender_email_value }}" placeholder="noreply@example.com">
+          </div>
+          <div class="email-config-field">
+            <label for="sender-name">Sender display name</label>
+            <input id="sender-name" name="sender_name" maxlength="120" value="{{ sender_name_value }}" placeholder="Nkabom">
+          </div>
+        </div>
+
+        <fieldset class="email-config-transport">
+          <legend>Connection security</legend>
+          <label class="email-config-check">
+            <input id="smtp-tls" name="smtp_use_tls" type="checkbox" value="on" {% if tls_value %}checked{% endif %}>
+            <span><strong>Use STARTTLS</strong><small>Upgrade the SMTP connection to TLS.</small></span>
+          </label>
+          <label class="email-config-check">
+            <input id="smtp-ssl" name="smtp_use_ssl" type="checkbox" value="on" {% if ssl_value %}checked{% endif %}>
+            <span><strong>Use implicit SSL</strong><small>Secure the connection from the start. Do not combine with STARTTLS.</small></span>
+          </label>
+        </fieldset>
+
+        <div class="email-config-delivery-toggle">
+          <div>
+            <label for="email-delivery-enabled">Email infrastructure enabled</label>
+            <p>Controls whether the application attempts email delivery. This does not change the independent verification policy.</p>
+          </div>
+          <input id="email-delivery-enabled" name="delivery_enabled" type="checkbox" value="on" role="switch" aria-label="Enable email infrastructure" {% if delivery_value %}checked{% endif %}>
+        </div>
+
+        <div class="email-config-form-footer">
+          <p>Saving provider changes may pause active delivery until the configuration is complete.</p>
+          <button class="email-config-button email-config-button-primary" type="submit">Save email configuration</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="email-config-aside">
+      <section class="email-config-panel email-config-test-panel" aria-labelledby="test-delivery-heading">
+        <p class="email-config-eyebrow">Verify the channel</p>
+        <h2 id="test-delivery-heading">Send a test email</h2>
+        <p>A real message will be queued and sent through the configured provider. Delivery is not claimed until the provider confirms it.</p>
+        <form method="post" action="{{ url_for('admin.test_email_infrastructure') }}" class="email-config-test-form" data-email-config-form data-confirm-message="Send a real test email to this recipient using the current provider configuration?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="test-recipient">Test recipient</label>
+          <input id="test-recipient" name="recipient" type="email" maxlength="254" autocomplete="email" placeholder="admin@example.com" required>
+          <button class="email-config-button email-config-button-secondary" type="submit" {% if not delivery_available %}disabled aria-describedby="test-email-unavailable"{% endif %}>Send test email</button>
+          {% if not delivery_available %}<small id="test-email-unavailable">Enable and complete a delivery provider before sending a test.</small>{% endif %}
+        </form>
+        <a class="email-config-text-link" href="{{ url_for('admin.email_delivery_logs') }}">Review delivery records <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="email-config-note-panel" aria-labelledby="credential-safety-heading">
+        <span class="email-config-note-icon" aria-hidden="true">i</span>
+        <div>
+          <h2 id="credential-safety-heading">Credential safety</h2>
+          <p>Saved SMTP credentials remain encrypted at rest. A blank password field never replaces the stored credential. Rotate credentials through this form without revealing the current value.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('admin.static', filename='admin/js/admin_email_settings.js') }}" defer></script>
+{% endblock %}

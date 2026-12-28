@@ -1,0 +1,112 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard | Nkabom Administration{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('admin.static', filename='admin/css/admin_dashboard.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="admin-dashboard">
+  <header class="dashboard-intro">
+    <p class="dashboard-eyebrow">Platform operations</p>
+    <h1>Dashboard</h1>
+    <p class="dashboard-description">
+      Welcome, {{ current_user.full_name }}. Review a live overview of Nkabom activity and moderation.
+    </p>
+  </header>
+
+  <section class="dashboard-metrics" aria-label="Platform overview">
+    {% for metric in overview.metrics %}
+      <article class="dashboard-metric" data-metric="{{ metric.key }}">
+        <span class="dashboard-metric-label">{{ metric.label }}</span>
+        <strong class="dashboard-metric-value">{{ "{:,}".format(metric.value) }}</strong>
+        <p class="dashboard-metric-detail">{{ metric.detail }}</p>
+        {% if metric.url %}
+          <a class="dashboard-metric-link" href="{{ metric.url }}">Open moderation queue</a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </section>
+
+  <section class="dashboard-moderation" aria-labelledby="dashboard-moderation-title">
+    <div>
+      <p class="dashboard-eyebrow">Needs attention</p>
+      <h2 id="dashboard-moderation-title">Moderation overview</h2>
+      {% if overview.pending_report_count %}
+        <p>
+          {{ overview.pending_report_count }} pending
+          {{ "report" if overview.pending_report_count == 1 else "reports" }}
+          are submitted or under review.
+        </p>
+      {% else %}
+        <p>No pending reports.</p>
+      {% endif %}
+    </div>
+    <a class="dashboard-primary-action" href="{{ url_for('admin.moderation_reports') }}">
+      Review reports
+    </a>
+  </section>
+
+  <div class="dashboard-lower-grid">
+    <section class="dashboard-panel dashboard-activity" aria-labelledby="dashboard-activity-title">
+      <div class="dashboard-panel-heading">
+        <div>
+          <p class="dashboard-eyebrow">Latest updates</p>
+          <h2 id="dashboard-activity-title">Recent platform activity</h2>
+        </div>
+        <span class="dashboard-panel-caption">
+          {{ overview.recent_application_count }} applications in the last 30 days
+        </span>
+      </div>
+
+      {% if overview.recent_activity %}
+        <ol class="dashboard-activity-list">
+          {% for item in overview.recent_activity %}
+            <li class="dashboard-activity-item">
+              <span class="dashboard-activity-marker" aria-hidden="true"></span>
+              <div class="dashboard-activity-copy">
+                {% if item.url %}
+                  <a href="{{ item.url }}">{{ item.resource_label }}</a>
+                  <span>{{ item.label }}</span>
+                {% else %}
+                  <span>{{ item.label }}</span>
+                {% endif %}
+              </div>
+              <time class="dashboard-activity-date" datetime="{{ item.occurred_at.isoformat() }}">
+                {{ item.occurred_at.strftime("%b %d, %Y") }}
+              </time>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="dashboard-empty-state">No recent platform activity yet.</p>
+      {% endif %}
+    </section>
+
+    <aside class="dashboard-panel dashboard-actions" aria-labelledby="dashboard-actions-title">
+      <p class="dashboard-eyebrow">Workspace</p>
+      <h2 id="dashboard-actions-title">Quick actions</h2>
+      <nav aria-label="Dashboard quick actions">
+        <a href="{{ url_for('admin.moderation_reports') }}">
+          <span>Review moderation reports</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        {% if is_superadmin %}
+          <a href="{{ url_for('admin.system_settings') }}">
+            <span>Manage system settings</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          {% if email_feature_enabled %}
+            <a href="{{ url_for('admin.email_infrastructure_settings') }}">
+              <span>Email infrastructure</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a href="{{ url_for('admin.email_delivery_logs') }}">
+              <span>Email delivery records</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          {% endif %}
+        {% endif %}
+      </nav>
+    </aside>
+  </div>
+</div>
+{% endblock %}

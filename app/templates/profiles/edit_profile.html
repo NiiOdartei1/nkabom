@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Edit professional profile - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/profile_edit.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro field_errors(field) %}
+  {% for error in field.errors %}
+    <div class="text-danger small mt-1">{{ error }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+<section class="container nk-edit-container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold text-dark mb-1">Edit professional profile</h1>
+      <p class="small text-secondary mb-0">Keep your identity, photos, location, and privacy preferences up to date.</p>
+    </div>
+    <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+  </div>
+
+  <div class="nk-edit-layout">
+    <!-- Main Editor Column (~70%) -->
+    <div class="nk-edit-main">
+      <form id="profile-edit-form" method="post" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+
+        <!-- A. Profile Photograph -->
+        <section class="nk-ecard" aria-labelledby="edit-photo-heading">
+          <div class="nk-ecard-header">
+            <h2 id="edit-photo-heading" class="nk-ecard-title">Profile photograph</h2>
+            <p class="nk-ecard-subtitle">A clear, recognizable photo helps people trust and remember your profile.</p>
+          </div>
+          <div class="nk-ecard-body">
+            <div class="nk-photo-editor-row">
+              {% if profile.profile_photo_key %}
+                <img
+                  id="profile-photo-preview"
+                  src="{{ url_for('profiles.profile_media', user_id=current_user.id, slot='profile', filename=profile.profile_photo_key.rsplit('/', 1)[-1]) }}"
+                  alt="Current profile photograph"
+                  class="nk-avatar-preview"
+                >
+                <span id="profile-photo-fallback" class="nk-avatar-preview-fallback" aria-hidden="true" hidden>{{ (current_user.full_name or 'U')[:1]|upper }}</span>
+              {% else %}
+                <img id="profile-photo-preview" src="" alt="Selected profile photograph preview" class="nk-avatar-preview" hidden>
+                <span id="profile-photo-fallback" class="nk-avatar-preview-fallback" aria-hidden="true">{{ (current_user.full_name or 'U')[:1]|upper }}</span>
+              {% endif %}
+
+              <div class="flex-grow-1 min-w-0">
+                {{ form.profile_photo.label(class="form-label") }}
+                {{ form.profile_photo(class="form-control", accept="image/jpeg,image/png,image/webp") }}
+                {{ field_errors(form.profile_photo) }}
+                <div id="profile-photo-hint-error" class="text-danger small mt-1" role="alert" hidden></div>
+                <div class="nk-help-text">JPEG, PNG, or WebP up to 5 MB. Verified server-side and re-encoded for safe delivery.</div>
+                {% if profile.profile_photo_key %}
+                  <div class="mt-2">
+                    <button
+                      type="submit"
+                      form="remove-profile-photo-form"
+                      class="btn btn-outline-danger btn-sm"
+                    >Remove profile photograph</button>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- B. Cover Photograph -->
+        <section class="nk-ecard" aria-labelledby="edit-cover-heading">
+          <div class="nk-ecard-header">
+            <h2 id="edit-cover-heading" class="nk-ecard-title">Cover photograph</h2>
+            <p class="nk-ecard-subtitle">Add a wide banner image to personalize the top of your profile.</p>
+          </div>
+          <div class="nk-ecard-body">
+            <div class="nk-cover-preview-frame">
+              {% if profile.cover_photo_key %}
+                <img
+                  id="cover-photo-preview"
+                  src="{{ url_for('profiles.profile_media', user_id=current_user.id, slot='cover', filename=profile.cover_photo_key.rsplit('/', 1)[-1]) }}"
+                  alt="Current cover photograph"
+                  class="nk-cover-preview-img"
+                >
+                <div id="cover-photo-fallback" class="nk-cover-preview-caption" hidden>Default Nkabom banner</div>
+              {% else %}
+                <img id="cover-photo-preview" src="" alt="Selected cover photograph preview" class="nk-cover-preview-img" hidden>
+                <div id="cover-photo-fallback" class="nk-cover-preview-caption">Default Nkabom banner — upload a wide image to customize</div>
+              {% endif %}
+            </div>
+
+            {{ form.cover_photo.label(class="form-label") }}
+            {{ form.cover_photo(class="form-control", accept="image/jpeg,image/png,image/webp") }}
+            {{ field_errors(form.cover_photo) }}
+            <div id="cover-photo-hint-error" class="text-danger small mt-1" role="alert" hidden></div>
+            <div class="nk-help-text">Recommended wide landscape image (JPEG, PNG, or WebP, max 5 MB).</div>
+            {% if profile.cover_photo_key %}
+              <div class="mt-2">
+                <button
+                  type="submit"
+                  form="remove-cover-photo-form"
+                  class="btn btn-outline-danger btn-sm"
+                >Remove cover photograph</button>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <!-- C. Basic Information & Location -->
+        <section class="nk-ecard" aria-labelledby="edit-basic-heading">
+          <div class="nk-ecard-header">
+            <h2 id="edit-basic-heading" class="nk-ecard-title">Basic information</h2>
+            <p class="nk-ecard-subtitle">Help professionals, clients, and recruiters understand who you are and where you work.</p>
+          </div>
+          <div class="nk-ecard-body">
+            <div class="mb-3">
+              <div class="form-label">Full name</div>
+              <div class="nk-readonly-field">{{ current_user.full_name }}</div>
+              <div class="nk-help-text">Account name is managed at the account level and displayed on your profile.</div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.headline.label(class="form-label") }}
+              {{ form.headline(class="form-control", maxlength="160", placeholder="e.g. Civil Engineer | Master Electrician | Agribusiness Founder") }}
+              {{ field_errors(form.headline) }}
+              <div class="nk-help-text">Shown right beneath your name in search results, feed posts, and your profile header.</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                {{ form.industry_name.label(class="form-label") }}
+                {{ form.industry_name(class="form-control", maxlength="100", placeholder="e.g. Construction, Healthcare, Technology") }}
+                {{ field_errors(form.industry_name) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.availability.label(class="form-label") }}
+                {{ form.availability(class="form-select") }}
+                {{ field_errors(form.availability) }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.interests.label(class="form-label") }}
+              {{ form.interests(class="form-control", maxlength="2100", placeholder="e.g. Renewable Energy, Youth Mentorship, Supply Chain") }}
+              {{ field_errors(form.interests) }}
+              <div class="nk-help-text">Separate multiple interests with commas.</div>
+            </div>
+
+            <div class="mb-4">
+              {{ form.employment_preferences.label(class="form-label") }}
+              {{ form.employment_preferences(class="form-select") }}
+              {{ field_errors(form.employment_preferences) }}
+              <div class="nk-help-text">Hold Ctrl (or Cmd on Mac) to select multiple work types.</div>
+            </div>
+
+            <h3 class="h6 fw-bold text-dark pt-3 border-top mb-3">Location</h3>
+            <div class="row g-3">
+              <div class="col-md-4">
+                {{ form.country_code.label(class="form-label") }}
+                {{ form.country_code(class="form-control text-uppercase", maxlength="2", placeholder="GH") }}
+                {{ field_errors(form.country_code) }}
+                <div class="nk-help-text">Two-letter code (e.g. GH).</div>
+              </div>
+              <div class="col-md-8">
+                {{ form.region_code.label(class="form-label") }}
+                {{ form.region_code(class="form-select") }}
+                {{ field_errors(form.region_code) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.district_name.label(class="form-label") }}
+                {{ form.district_name(class="form-control", maxlength="120", placeholder="e.g. Accra Metropolitan") }}
+                {{ field_errors(form.district_name) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.locality_name.label(class="form-label") }}
+                {{ form.locality_name(class="form-control", maxlength="120", placeholder="e.g. East Legon") }}
+                {{ field_errors(form.locality_name) }}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- D. Professional Summary -->
+        <section class="nk-ecard" aria-labelledby="edit-summary-heading">
+          <div class="nk-ecard-header d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h2 id="edit-summary-heading" class="nk-ecard-title">Professional summary</h2>
+              <p class="nk-ecard-subtitle">Tell your story: what you do, the work you are proud of, and who you want to connect with.</p>
+            </div>
+            <span id="about-char-counter" class="nk-char-counter flex-shrink-0" aria-live="polite">0 / 5000</span>
+          </div>
+          <div class="nk-ecard-body">
+            {{ form.about.label(class="form-label visually-hidden") }}
+            {{ form.about(class="form-control", rows="7", maxlength="5000", placeholder="Summarize your experience, practical skills, key achievements, and career or business goals...") }}
+            {{ field_errors(form.about) }}
+            <div class="nk-help-text">Strong summaries stay clear and specific — mention your core craft or discipline, sectors served, and notable outcomes.</div>
+          </div>
+        </section>
+
+        <!-- E. Contact Details -->
+        <section class="nk-ecard" aria-labelledby="edit-contact-heading">
+          <div class="nk-ecard-header">
+            <h2 id="edit-contact-heading" class="nk-ecard-title">Contact &amp; links</h2>
+            <p class="nk-ecard-subtitle">Optional contact information controlled by your privacy preferences below.</p>
+          </div>
+          <div class="nk-ecard-body">
+            <div class="mb-2">
+              {{ form.phone_number.label(class="form-label") }}
+              {{ form.phone_number(class="form-control", maxlength="40", type="tel", placeholder="e.g. +233 24 000 0000") }}
+              {{ field_errors(form.phone_number) }}
+              <div class="nk-help-text">Kept private unless you enable "Show my phone number publicly" below.</div>
+            </div>
+            <div class="nk-visibility-note">
+              Want to share portfolio or credential links? Add project URLs under
+              <a class="fw-semibold text-decoration-none" href="{{ url_for('profiles.manage_projects') }}">Projects</a>
+              and verification links under
+              <a class="fw-semibold text-decoration-none" href="{{ url_for('profiles.manage_certifications') }}">Certifications</a>.
+            </div>
+          </div>
+        </section>
+
+        <!-- F. Profile Visibility & Privacy Controls -->
+        <section class="nk-ecard" aria-labelledby="edit-privacy-heading">
+          <div class="nk-ecard-header">
+            <h2 id="edit-privacy-heading" class="nk-ecard-title">Profile visibility &amp; privacy</h2>
+            <p class="nk-ecard-subtitle">Control who can discover your profile and which sections are publicly visible.</p>
+          </div>
+          <div class="nk-ecard-body">
+            <div class="mb-3">
+              {{ form.visibility.label(class="form-label") }}
+              {{ form.visibility(class="form-select") }}
+              {{ field_errors(form.visibility) }}
+              <div class="nk-visibility-note">
+                <strong>Public:</strong> Anyone on Nkabom can find and view your permitted profile sections.<br>
+                <strong>Private:</strong> Your profile is hidden from search and returns not found to other visitors. You can still view and edit it yourself.
+              </div>
+            </div>
+
+            <div class="form-label mt-3 mb-2">Section visibility</div>
+            <div class="nk-privacy-list">
+              {% for option in [
+                form.show_location,
+                form.show_phone_number,
+                form.show_skills,
+                form.show_employment,
+                form.show_education,
+                form.show_certifications,
+                form.show_projects
+              ] %}
+                <div class="nk-privacy-row form-check form-switch mb-0">
+                  {{ option.label(class="form-check-label") }}
+                  {{ option(class="form-check-input m-0", role="switch") }}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+
+        <!-- Save / Cancel Bar -->
+        <div class="nk-save-bar">
+          <a class="btn nk-btn-outline" href="{{ url_for('profiles.my_profile') }}">Cancel</a>
+          <button id="profile-save-btn" type="submit" class="btn nk-btn-primary">Save Changes</button>
+        </div>
+      </form>
+
+      <!-- Standalone photo removal forms (avoids invalid nested forms) -->
+      {% if profile.profile_photo_key %}
+        <form
+          id="remove-profile-photo-form"
+          method="post"
+          action="{{ url_for('profiles.delete_profile_media', slot='profile') }}"
+          data-photo-remove-form
+          data-confirm="Remove your profile photograph?"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
+      {% endif %}
+      {% if profile.cover_photo_key %}
+        <form
+          id="remove-cover-photo-form"
+          method="post"
+          action="{{ url_for('profiles.delete_profile_media', slot='cover') }}"
+          data-photo-remove-form
+          data-confirm="Remove your cover photograph?"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
+      {% endif %}
+    </div>
+
+    <!-- Contextual Right Sidebar (~30%) -->
+    <aside class="nk-edit-sidebar" aria-label="Profile completion and section shortcuts">
+      <div class="nk-edit-rail-sticky">
+        {% if completion %}
+          <div class="nk-ecard nk-sidebar-card">
+            <div class="d-flex justify-content-between align-items-baseline">
+              <h2 class="nk-sidebar-title mb-0">Profile completion</h2>
+              <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+            </div>
+            <div
+              class="nk-completion-track"
+              role="progressbar"
+              aria-valuenow="{{ completion.percentage }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Profile completion"
+            >
+              <div class="nk-completion-bar" style="width: {{ completion.percentage }}%"></div>
+            </div>
+            {% if completion.missing %}
+              <ul class="nk-missing-list">
+                {% for item in completion.missing %}
+                  <li>
+                    <span class="nk-missing-dot" aria-hidden="true"></span>
+                    <span>{{ item }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="nk-ecard nk-sidebar-card">
+          <h2 class="nk-sidebar-title">Manage sections</h2>
+          <ul class="nk-manage-list">
+            <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_skills') }}"><span>Skills</span><span>Manage</span></a></li>
+            <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_employment') }}"><span>Employment</span><span>Manage</span></a></li>
+            <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_education') }}"><span>Education</span><span>Manage</span></a></li>
+            <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_certifications') }}"><span>Certifications</span><span>Manage</span></a></li>
+            <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_projects') }}"><span>Projects</span><span>Manage</span></a></li>
+            <li><a class="nk-manage-link" href="{{ url_for('profiles.manage_languages') }}"><span>Languages</span><span>Manage</span></a></li>
+          </ul>
+        </div>
+
+        <div class="nk-ecard nk-sidebar-card">
+          <h2 class="nk-sidebar-title">Preview</h2>
+          <p class="small text-secondary mb-3">See how your profile looks and check which sections are public.</p>
+          <div class="d-grid">
+            <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile_edit.js') }}" defer></script>
+{% endblock %}

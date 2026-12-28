@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Education - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/profile_education.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro field_errors(field) %}
+  {% for error in field.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ error }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+<section class="container nk-education-container py-4">
+  <header class="nk-education-header">
+    <div>
+      <a class="nk-education-back" href="{{ url_for('profiles.manage_education') }}">← Back to Education</a>
+      <h1 class="nk-education-heading">Edit Education</h1>
+      <p class="nk-education-intro">Update your educational background and qualifications.</p>
+    </div>
+  </header>
+
+  <div class="nk-education-layout">
+    <div class="nk-education-main">
+      <section class="nk-education-surface" aria-labelledby="edit-education-heading">
+        <div class="nk-education-section-heading">
+          <div>
+            <h2 id="edit-education-heading">Education details</h2>
+            <p>Keep your institution, qualification, and dates accurate.</p>
+          </div>
+        </div>
+        <div class="nk-education-form-body">
+          <form id="education-form" method="post" action="{{ url_for('profiles.edit_education', record_id=record_id) }}">
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-12">
+                {{ form.institution.label(class="form-label") }}
+                {{ form.institution(class="form-control", maxlength="160", placeholder="School, institution, or apprenticeship", required=true, autocomplete="organization") }}
+                {{ field_errors(form.institution) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.qualification.label(class="form-label") }}
+                {{ form.qualification(class="form-control", maxlength="160", placeholder="Qualification or award") }}
+                {{ field_errors(form.qualification) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.field_of_study.label(class="form-label") }}
+                {{ form.field_of_study(class="form-control", maxlength="160", placeholder="Field of study") }}
+                {{ field_errors(form.field_of_study) }}
+              </div>
+              <div class="col-sm-6">
+                {{ form.start_date.label(class="form-label") }}
+                {{ form.start_date(class="form-control", type="date", aria_describedby="education-edit-date-help") }}
+                {{ field_errors(form.start_date) }}
+              </div>
+              <div class="col-sm-6">
+                {{ form.end_date.label(class="form-label") }}
+                {{ form.end_date(class="form-control", type="date", aria_describedby="education-edit-date-help") }}
+                {{ field_errors(form.end_date) }}
+              </div>
+              <div class="col-12">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="4", maxlength="5000", placeholder="Add relevant coursework, activities, projects, or other details.") }}
+                {{ field_errors(form.description) }}
+              </div>
+            </div>
+            <p id="education-edit-date-help" class="nk-education-help mt-3 mb-0">End date must be the same as or later than the start date.</p>
+            <div class="nk-education-form-actions nk-education-edit-actions">
+              <a class="btn nk-btn-outline" href="{{ url_for('profiles.manage_education') }}">Cancel</a>
+              <button id="education-submit" type="submit" class="btn nk-btn-primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="nk-education-delete" aria-labelledby="delete-education-heading">
+        <div>
+          <h2 id="delete-education-heading">Delete education</h2>
+          <p>This removes this education record from your profile. This action cannot be undone.</p>
+        </div>
+        <form
+          method="post"
+          action="{{ url_for('profiles.delete_record', section='education', record_id=record_id) }}"
+          data-confirm="Delete this education record? This action cannot be undone."
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger" type="submit">Delete Education</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="nk-education-sidebar" aria-label="Profile completion and education guidance">
+      <div class="nk-education-rail">
+        <section class="nk-education-sidebar-surface" aria-labelledby="education-completion-heading">
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <h2 id="education-completion-heading" class="nk-education-sidebar-title mb-0">Profile completion</h2>
+            <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+          </div>
+          <div
+            class="nk-education-progress"
+            role="progressbar"
+            aria-valuenow="{{ completion.percentage }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Profile completion"
+          >
+            <span style="width: {{ completion.percentage }}%"></span>
+          </div>
+          {% if completion.missing %}
+            <p class="small text-secondary mb-2">Suggestions to strengthen your profile:</p>
+            <ul class="nk-education-suggestions">
+              {% for suggestion in completion.missing %}
+                <li>{{ suggestion }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+          {% endif %}
+        </section>
+
+        <nav class="nk-education-sidebar-surface" aria-labelledby="education-sections-heading">
+          <h2 id="education-sections-heading" class="nk-education-sidebar-title">Manage your profile</h2>
+          <ul class="nk-education-links">
+            <li><a href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a></li>
+            <li><a href="{{ url_for('profiles.manage_skills') }}">Skills</a></li>
+            <li><a href="{{ url_for('profiles.manage_employment') }}">Employment</a></li>
+            <li><a href="{{ url_for('profiles.manage_certifications') }}">Certifications</a></li>
+            <li><a href="{{ url_for('profiles.manage_projects') }}">Projects</a></li>
+            <li><a href="{{ url_for('profiles.manage_languages') }}">Languages</a></li>
+          </ul>
+        </nav>
+
+        <section class="nk-education-sidebar-surface">
+          <h2 class="nk-education-sidebar-title">Present your education clearly</h2>
+          <p class="small text-secondary mb-3">Use the institution’s full name, an accurate qualification, and a concise summary of relevant coursework or activities.</p>
+          <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+        </section>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile_education.js') }}" defer></script>
+{% endblock %}

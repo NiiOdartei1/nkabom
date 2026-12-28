@@ -1,0 +1,56 @@
+<header>
+  <nav class="navbar navbar-expand-lg nk-navbar" aria-label="Public navigation">
+    <div class="container">
+      <a class="navbar-brand nk-brand" href="{{ url_for('public.index') }}">
+        {% include "components/brand_mark.html" %}
+        <span>Nkabom</span>
+      </a>
+
+      <button
+        class="navbar-toggler nk-navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#nkabomNavbar"
+        aria-controls="nkabomNavbar"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="collapse navbar-collapse" id="nkabomNavbar">
+        <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link nk-nav-link {% if request.endpoint == 'public.index' %}active{% endif %}"
+               {% if request.endpoint == 'public.index' %}aria-current="page"{% endif %}
+               href="{{ url_for('public.index') }}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nk-nav-link {% if request.endpoint == 'search.people' %}active{% endif %}"
+               {% if request.endpoint == 'search.people' %}aria-current="page"{% endif %}
+               href="{{ url_for('search.people') }}">Discover Professionals</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nk-nav-link {% if request.endpoint in ('jobs.index', 'jobs.detail') %}active{% endif %}"
+               {% if request.endpoint == 'jobs.index' %}aria-current="page"{% endif %}
+               href="{{ url_for('jobs.index') }}">Find Jobs</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nk-nav-link {% if request.endpoint in ('companies.public_organizations', 'companies.organization_profile') %}active{% endif %}"
+               {% if request.endpoint == 'companies.public_organizations' %}aria-current="page"{% endif %}
+               href="{{ url_for('companies.public_organizations') }}">Organizations</a>
+          </li>
+        </ul>
+
+        <div class="nk-nav-actions">
+          <a class="btn nk-btn-outline" href="{{ url_for('auth.login') }}">Sign In</a>
+          <a class="btn nk-btn-primary" href="{{ url_for('auth.register') }}">Join Nkabom</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

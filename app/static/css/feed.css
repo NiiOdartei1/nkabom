@@ -1,0 +1,793 @@
+/* ==========================================================================
+   Nkabom Authenticated Professional Feed (/feed)
+   LinkedIn-inspired three-column workspace with Nkabom branding.
+   ========================================================================== */
+
+.nk-feed-container {
+  max-width: 1180px;
+}
+
+/* Three-column grid (23% / 52% / 25% on desktop) */
+.nk-feed-grid {
+  display: grid;
+  grid-template-columns: minmax(228px, 23%) minmax(0, 1fr) minmax(248px, 25%);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-feed-grid-single {
+  display: block;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.nk-feed-rail-sticky {
+  position: sticky;
+  top: 76px;
+}
+
+/* Cards */
+.nk-feed-card {
+  background-color: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+  overflow: visible;
+}
+
+.nk-feed-card + .nk-feed-card {
+  margin-top: 0.9rem;
+}
+
+/* Avatars (photo or initials fallback) */
+.nk-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: var(--nk-navy);
+  color: var(--nk-white);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.nk-avatar-xl {
+  width: 64px;
+  height: 64px;
+  font-size: 1.45rem;
+  border: 3px solid var(--nk-white);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-avatar-md {
+  width: 44px;
+  height: 44px;
+  font-size: 1rem;
+  background-color: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  color: var(--nk-navy);
+}
+
+.nk-avatar-sm {
+  width: 36px;
+  height: 36px;
+  font-size: 0.85rem;
+  background-color: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  color: var(--nk-navy);
+}
+
+.nk-avatar-xs {
+  width: 30px;
+  height: 30px;
+  font-size: 0.75rem;
+  background-color: var(--nk-navy);
+  color: var(--nk-white);
+}
+
+img.nk-avatar {
+  background-color: var(--nk-surface);
+}
+
+/* ==========================================================================
+   Left Rail — Profile Summary & Shortcuts
+   ========================================================================== */
+.nk-profile-banner {
+  height: 54px;
+  background-color: var(--nk-navy);
+  border-top-left-radius: var(--nk-radius-md);
+  border-top-right-radius: var(--nk-radius-md);
+  position: relative;
+}
+
+.nk-profile-banner::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--nk-gh-red) 0 33.33%, var(--nk-gold) 33.33% 66.66%, var(--nk-gh-green) 66.66% 100%);
+}
+
+.nk-profile-identity {
+  padding: 0 1rem 1rem;
+  margin-top: -32px;
+  position: relative;
+  text-align: center;
+}
+
+.nk-profile-name {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.nk-profile-name:hover {
+  color: var(--nk-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nk-profile-headline {
+  font-size: 0.82rem;
+  color: var(--nk-text-secondary);
+  margin-top: 0.25rem;
+  line-height: 1.4;
+}
+
+.nk-profile-location {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  font-size: 0.78rem;
+  color: var(--nk-text-muted);
+  margin-top: 0.35rem;
+}
+
+.nk-profile-location svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.nk-profile-section {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-completion-track {
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  overflow: hidden;
+  margin: 0.45rem 0 0.35rem;
+}
+
+.nk-completion-bar {
+  height: 100%;
+  background-color: var(--nk-brand);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.nk-stat-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.32rem 0;
+  font-size: 0.83rem;
+  color: var(--nk-text-secondary);
+  text-decoration: none;
+}
+
+.nk-stat-link:hover {
+  color: var(--nk-brand);
+}
+
+.nk-stat-count {
+  font-weight: 700;
+  color: var(--nk-navy);
+}
+
+.nk-shortcut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nk-shortcut-link {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--nk-text-secondary);
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.nk-shortcut-link:hover {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-shortcut-link svg {
+  width: 16px;
+  height: 16px;
+  color: var(--nk-brand);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Center Column — Post Composer
+   ========================================================================== */
+.nk-composer-card {
+  padding: 0.95rem 1rem 0.7rem;
+}
+
+.nk-composer-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.nk-composer-trigger {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  min-width: 0;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--nk-border-strong);
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  color: var(--nk-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.nk-composer-trigger:hover,
+.nk-composer-trigger:focus-visible {
+  background-color: var(--nk-white);
+  border-color: var(--nk-brand);
+  color: var(--nk-navy);
+}
+
+.nk-composer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-composer-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.7rem;
+  border: 0;
+  border-radius: var(--nk-radius-sm);
+  background: transparent;
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.nk-composer-tool:hover,
+.nk-composer-tool:focus-visible {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-composer-tool svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.nk-composer-tool-photo svg {
+  color: var(--nk-brand);
+}
+
+.nk-composer-tool-video svg {
+  color: var(--nk-gh-green);
+}
+
+.nk-composer-form {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-composer-textarea {
+  border-color: var(--nk-border-strong);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.nk-composer-textarea:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.2rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  background-color: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--nk-navy);
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   Center Column — Post Cards
+   ========================================================================== */
+.nk-post-card {
+  padding: 1rem 1.15rem 0.55rem;
+}
+
+.nk-repost-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--nk-text-muted);
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-repost-banner svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.nk-repost-note {
+  font-size: 0.9rem;
+  color: var(--nk-text);
+  margin: 0 0 0.75rem;
+  white-space: pre-line;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--nk-brand-border);
+}
+
+.nk-post-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nk-post-author {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.nk-post-author-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.nk-post-author-name:hover {
+  color: var(--nk-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nk-post-author-headline {
+  font-size: 0.8rem;
+  color: var(--nk-text-secondary);
+  line-height: 1.3;
+  margin-top: 0.1rem;
+}
+
+.nk-post-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--nk-text-muted);
+  margin-top: 0.15rem;
+}
+
+.nk-post-meta svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.nk-post-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nk-text-secondary);
+  flex-shrink: 0;
+}
+
+.nk-post-menu-btn:hover,
+.nk-post-menu-btn:focus-visible {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-post-content {
+  margin-top: 0.8rem;
+  margin-bottom: 0;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--nk-text);
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.nk-post-media {
+  margin-top: 0.85rem;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-sm);
+  overflow: hidden;
+  background-color: var(--nk-surface);
+}
+
+.nk-post-media img {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  object-fit: cover;
+}
+
+.nk-post-media video {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  background-color: #0b1623;
+}
+
+/* Engagement counts bar */
+.nk-post-counts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0 0.5rem;
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--nk-text-muted);
+}
+
+.nk-post-counts a {
+  color: var(--nk-text-muted);
+  text-decoration: none;
+}
+
+.nk-post-counts a:hover {
+  color: var(--nk-brand);
+  text-decoration: underline;
+}
+
+/* Action bar */
+.nk-post-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-action-group {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.nk-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.4rem 0.45rem;
+  border: 0;
+  border-radius: var(--nk-radius-sm);
+  background: transparent;
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.nk-action-btn:hover,
+.nk-action-btn:focus-visible {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-action-btn.is-active {
+  color: var(--nk-brand);
+  background-color: var(--nk-brand-soft);
+}
+
+.nk-action-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.nk-react-caret {
+  width: 30px;
+  min-height: 38px;
+  border: 0;
+  border-radius: var(--nk-radius-sm);
+  background: transparent;
+  color: var(--nk-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nk-react-caret:hover {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-react-menu {
+  border-color: var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-md);
+  padding: 0.3rem;
+  min-width: 10rem;
+}
+
+.nk-react-menu .dropdown-item {
+  font-size: 0.86rem;
+  font-weight: 500;
+  border-radius: var(--nk-radius-sm);
+  padding: 0.38rem 0.65rem;
+}
+
+.nk-inline-panel {
+  margin-top: 0.65rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+/* ==========================================================================
+   Right Column — Discovery & Opportunities
+   ========================================================================== */
+.nk-rail-card {
+  padding: 0.95rem 1rem;
+}
+
+.nk-rail-heading {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  margin: 0 0 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nk-suggestion-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.58rem 0;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-suggestion-row:first-of-type {
+  padding-top: 0;
+}
+
+.nk-suggestion-row:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.nk-rail-item {
+  display: block;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--nk-border);
+  text-decoration: none;
+  color: var(--nk-text);
+}
+
+.nk-rail-item:first-of-type {
+  padding-top: 0;
+}
+
+.nk-rail-item:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.nk-rail-item:hover .nk-rail-item-title {
+  color: var(--nk-brand);
+}
+
+.nk-rail-item-title {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--nk-navy);
+  line-height: 1.3;
+}
+
+.nk-rail-item-meta {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--nk-text-muted);
+  margin-top: 0.12rem;
+  line-height: 1.35;
+}
+
+.nk-rail-footer-link {
+  display: inline-block;
+  margin-top: 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--nk-brand);
+  text-decoration: none;
+}
+
+.nk-rail-footer-link:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nk-connect-btn {
+  padding: 0.24rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nk-useful-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  padding: 0.25rem 0.25rem 0;
+}
+
+.nk-useful-links a {
+  font-size: 0.78rem;
+  color: var(--nk-text-muted);
+  text-decoration: none;
+}
+
+.nk-useful-links a:hover {
+  color: var(--nk-brand);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Empty State & Sub-pages (post_form / comments)
+   ========================================================================== */
+.nk-feed-empty {
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+}
+
+.nk-subpage-wrap {
+  max-width: 720px;
+}
+
+.nk-comment-item {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-comment-item:last-child {
+  border-bottom: 0;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1199.98px) {
+  .nk-feed-grid {
+    grid-template-columns: minmax(220px, 26%) minmax(0, 1fr);
+  }
+
+  .nk-feed-right {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .nk-feed-right .nk-feed-card + .nk-feed-card {
+    margin-top: 0;
+  }
+
+  .nk-feed-right .nk-useful-links {
+    grid-column: 1 / -1;
+  }
+
+  .nk-feed-right .nk-feed-rail-sticky {
+    position: static;
+    display: contents;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .nk-feed-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .nk-feed-rail-sticky {
+    position: static;
+  }
+
+  .nk-feed-right {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-post-card {
+    padding: 0.9rem 0.95rem 0.5rem;
+  }
+
+  .nk-action-btn {
+    font-size: 0.78rem;
+    padding: 0.38rem 0.25rem;
+    gap: 0.28rem;
+  }
+
+  .nk-action-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}

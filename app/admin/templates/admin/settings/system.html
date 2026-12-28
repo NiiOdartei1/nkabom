@@ -1,0 +1,226 @@
+{% extends "admin/base.html" %}
+{% block title %}System Settings | Nkabom Administration{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('admin.static', filename='admin/css/admin_system_settings.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="admin-system-settings">
+  <header class="system-settings-header">
+    <div>
+      <p class="system-settings-eyebrow">Platform configuration</p>
+      <h1>System Settings</h1>
+      <p class="system-settings-description">
+        Manage platform-wide policies that affect account access and email behavior.
+      </p>
+    </div>
+    <nav class="system-settings-navigation" aria-label="System settings navigation">
+      <a class="system-settings-secondary-link" href="{{ url_for('admin.dashboard') }}">
+        Admin dashboard
+      </a>
+      {% if email_feature_enabled %}
+        <a class="system-settings-secondary-link" href="{{ url_for('admin.email_infrastructure_settings') }}">
+          Email settings
+        </a>
+        <a class="system-settings-secondary-link" href="{{ url_for('admin.email_delivery_logs') }}">
+          Delivery records
+        </a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <section class="system-settings-status" aria-labelledby="email-status-title">
+    <div class="system-settings-status-copy">
+      <p class="system-settings-eyebrow">Runtime status</p>
+      <h2 id="email-status-title">Email delivery</h2>
+      <p>
+        Provider credentials are managed in Email settings and are never displayed here.
+        Delivery status reflects the active application configuration.
+      </p>
+    </div>
+    <div class="system-settings-status-values">
+      <div>
+        <span class="system-settings-value-label">Provider status</span>
+        <strong class="system-settings-status-badge system-settings-status-{{ email_infrastructure.status|lower }}">
+          {{ email_infrastructure.status|replace("_", " ")|title }}
+        </strong>
+      </div>
+      <div>
+        <span class="system-settings-value-label">Delivery available</span>
+        <strong class="system-settings-value-state {{ 'is-enabled' if email_infrastructure.email_infrastructure_enabled else 'is-disabled' }}">
+          {{ "Available" if email_infrastructure.email_infrastructure_enabled else "Unavailable" }}
+        </strong>
+      </div>
+      <div>
+        <span class="system-settings-value-label">Verification channel</span>
+        <strong class="system-settings-value-state {{ 'is-enabled' if verification_policy.verification_channel_available else 'is-disabled' }}">
+          {{ "Available" if verification_policy.verification_channel_available else "Unavailable" }}
+        </strong>
+      </div>
+    </div>
+  </section>
+
+  <div class="system-settings-grid">
+    <section class="system-settings-panel" aria-labelledby="email-interface-title">
+      <div class="system-settings-panel-heading">
+        <div>
+          <p class="system-settings-eyebrow">Access control</p>
+          <h2 id="email-interface-title">Email Infrastructure settings interface</h2>
+        </div>
+        <span class="system-settings-source">Application setting</span>
+      </div>
+      <p class="system-settings-help">
+        Controls whether SuperAdmins can open the separate provider configuration page.
+        This does not enable or disable email delivery.
+      </p>
+      <form
+        class="system-setting-form"
+        method="post"
+        action="{{ url_for('admin.update_email_feature') }}"
+        data-system-setting-form
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="system-setting-control">
+          <div>
+            <label for="email-interface-enabled">Allow email infrastructure management</label>
+            <p id="email-interface-description">
+              Current value: {{ "Enabled" if email_feature_enabled else "Disabled" }}.
+              Stored in the application settings record.
+            </p>
+          </div>
+          <input
+            id="email-interface-enabled"
+            name="enabled"
+            type="checkbox"
+            value="on"
+            role="switch"
+            aria-describedby="email-interface-description"
+            {% if email_feature_enabled %}checked{% endif %}
+          >
+        </div>
+        <div class="system-setting-actions">
+          <button type="submit" data-saving-label="Saving...">Save interface setting</button>
+          <span class="system-setting-save-status" aria-live="polite" data-setting-status></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="system-settings-panel" aria-labelledby="email-delivery-title">
+      <div class="system-settings-panel-heading">
+        <div>
+          <p class="system-settings-eyebrow">Delivery policy</p>
+          <h2 id="email-delivery-title">Email delivery</h2>
+        </div>
+        <span class="system-settings-source">
+          {{ "Saved configuration" if email_configuration_persisted else "Deployment/provider configuration" }}
+        </span>
+      </div>
+      <p class="system-settings-help">
+        Controls whether the configured provider may send email. Availability also depends
+        on a valid provider and its current status.
+      </p>
+      <form
+        class="system-setting-form"
+        method="post"
+        action="{{ url_for('admin.update_email_delivery') }}"
+        data-system-setting-form
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="system-setting-control">
+          <div>
+            <label for="email-delivery-enabled">Enable email delivery</label>
+            <p id="email-delivery-description">
+              Current setting: {{ "Enabled" if email_infrastructure.delivery_enabled else "Disabled" }}.
+              The runtime status above may still be unavailable.
+            </p>
+          </div>
+          <input
+            id="email-delivery-enabled"
+            name="enabled"
+            type="checkbox"
+            value="on"
+            role="switch"
+            aria-describedby="email-delivery-description"
+            {% if email_infrastructure.delivery_enabled %}checked{% endif %}
+            {% if not email_feature_enabled %}disabled{% endif %}
+          >
+        </div>
+        {% if not email_feature_enabled %}
+          <p class="system-settings-inline-note" role="note">
+            Enable the email management interface before changing delivery settings here.
+          </p>
+        {% endif %}
+        <div class="system-setting-actions">
+          <button
+            type="submit"
+            data-saving-label="Saving..."
+            {% if not email_feature_enabled %}disabled{% endif %}
+          >Save delivery setting</button>
+          <span class="system-setting-save-status" aria-live="polite" data-setting-status></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="system-settings-panel system-settings-panel-wide" aria-labelledby="verification-policy-title">
+      <div class="system-settings-panel-heading">
+        <div>
+          <p class="system-settings-eyebrow">Account policy</p>
+          <h2 id="verification-policy-title">Email Verification Policy</h2>
+        </div>
+        <span class="system-settings-source">
+          {{ "Database policy override" if verification_policy_persisted else "Deployment default" }}
+        </span>
+      </div>
+      <p class="system-settings-help">
+        When required, new accounts must verify their email before using features governed
+        by the verification policy. Changing this policy never marks existing addresses as verified.
+      </p>
+      {% if verification_policy.warning %}
+        <p class="system-settings-warning" role="alert">{{ verification_policy.warning }}</p>
+      {% endif %}
+      <form
+        class="system-setting-form"
+        method="post"
+        action="{{ url_for('admin.update_email_verification_settings') }}"
+        data-system-setting-form
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="system-setting-control">
+          <div>
+            <label for="email-verification-required">Require verification for new accounts</label>
+            <p id="email-verification-description">
+              Configured value: {{ "Required" if verification_policy.email_verification_required else "Not required" }}.
+              Effective policy: {{ "Required" if verification_policy.effective_email_verification_required else "Not required" }}.
+            </p>
+          </div>
+          <input
+            id="email-verification-required"
+            name="required"
+            type="checkbox"
+            value="on"
+            role="switch"
+            aria-describedby="email-verification-description"
+            {% if verification_policy.email_verification_required %}checked{% endif %}
+            {% if not verification_policy.verification_channel_available and not verification_policy.email_verification_required %}disabled{% endif %}
+          >
+        </div>
+        {% if not verification_policy.verification_channel_available and not verification_policy.email_verification_required %}
+          <p class="system-settings-inline-note" role="note">
+            Configure an available verification channel before requiring email verification.
+          </p>
+        {% endif %}
+        <div class="system-setting-actions">
+          <button
+            type="submit"
+            data-saving-label="Saving..."
+            {% if not verification_policy.verification_channel_available and not verification_policy.email_verification_required %}disabled{% endif %}
+          >Save verification policy</button>
+          <span class="system-setting-save-status" aria-live="polite" data-setting-status></span>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('admin.static', filename='admin/js/admin_system_settings.js') }}" defer></script>
+{% endblock %}

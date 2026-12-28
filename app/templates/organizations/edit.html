@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ organization.name }} · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/organization_edit.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="nk-org-edit container py-4 py-lg-5">
+  <a class="nk-org-edit-back" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">
+    <span aria-hidden="true">←</span> Back to organization
+  </a>
+
+  <header class="nk-org-edit-header">
+    <div class="nk-org-edit-heading">
+      <div class="nk-org-edit-logo">
+        {% if organization.logo_key %}
+          <img
+            src="{{ url_for('companies.api_organization_media', organization_id=organization.id, slot='logo') }}"
+            alt="{{ organization.name }} logo"
+          >
+        {% else %}
+          <span aria-hidden="true">{{ organization.name[:1]|upper }}</span>
+        {% endif %}
+      </div>
+      <div>
+        <p class="nk-org-edit-eyebrow">Organization settings</p>
+        <h1>Edit Organization</h1>
+        <p class="nk-org-edit-subtitle">Manage the public identity and details for {{ organization.name }}.</p>
+      </div>
+    </div>
+    <div class="nk-org-edit-header-actions">
+      {% if organization.visibility == 'public' %}
+        <a class="btn nk-btn-outline" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">
+          View public profile
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="nk-org-edit-layout">
+    <aside class="nk-org-edit-sidebar">
+      <nav class="nk-org-edit-nav" aria-label="Organization settings sections">
+        <p class="nk-org-edit-nav-title">Settings</p>
+        <a href="#identity" aria-current="location">Identity</a>
+        <a href="#about">About</a>
+        <a href="#industry">Industry &amp; type</a>
+        <a href="#location">Location</a>
+        <a href="#contact">Contact</a>
+        <a href="#details">Organization details</a>
+        <a href="#branding">Branding</a>
+      </nav>
+      <div class="nk-org-edit-sidebar-note">
+        <span class="nk-org-edit-note-mark" aria-hidden="true"></span>
+        <div>
+          <strong>Keep it up to date</strong>
+          <p>Clear, current details help people understand your organization.</p>
+        </div>
+      </div>
+    </aside>
+
+    <form
+      class="nk-org-edit-form"
+      method="post"
+      enctype="multipart/form-data"
+      data-organization-edit-form
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <section class="nk-org-edit-section" id="identity" aria-labelledby="identity-heading">
+        <div class="nk-org-edit-section-heading">
+          <div>
+            <p class="nk-org-edit-section-kicker">01 · Identity</p>
+            <h2 id="identity-heading">Organization identity</h2>
+            <p>Set the name people will recognize across Nkabom.</p>
+          </div>
+        </div>
+        {% set name_value = form_values.get('name', organization.name) %}
+        <div class="nk-org-edit-field">
+          <label for="name">Organization name <span class="nk-org-required">Required</span></label>
+          <input
+            class="form-control{% if field_errors.get('name') %} is-invalid{% endif %}"
+            id="name"
+            name="name"
+            maxlength="160"
+            required
+            value="{{ name_value }}"
+            {% if field_errors.get('name') %}aria-invalid="true" aria-describedby="name-error"{% endif %}
+          >
+          <small>Use the official name of your organization.</small>
+          {% if field_errors.get('name') %}<p class="nk-org-field-error" id="name-error">{{ field_errors.get('name') }}</p>{% endif %}
+        </div>
+      </section>
+
+      <section class="nk-org-edit-section" id="about" aria-labelledby="about-heading">
+        <div class="nk-org-edit-section-heading">
+          <div>
+            <p class="nk-org-edit-section-kicker">02 · About</p>
+            <h2 id="about-heading">Tell people about your organization</h2>
+            <p>Share a concise description of your work and purpose.</p>
+          </div>
+        </div>
+        {% set description_value = form_values.get('description', organization.description or '') %}
+        <div class="nk-org-edit-field">
+          <label for="description">Description <span class="nk-org-optional">Optional</span></label>
+          <textarea
+            class="form-control{% if field_errors.get('description') %} is-invalid{% endif %}"
+            id="description"
+            name="description"
+            rows="6"
+            maxlength="10000"
+            {% if field_errors.get('description') %}aria-invalid="true" aria-describedby="description-error"{% endif %}
+          >{{ description_value }}</textarea>
+          <small>Up to 10,000 characters. Line breaks are preserved in your public profile.</small>
+          {% if field_errors.get('description') %}<p class="nk-org-field-error" id="description-error">{{ field_errors.get('description') }}</p>{% endif %}
+        </div>
+      </section>
+
+      <section class="nk-org-edit-section" id="industry" aria-labelledby="industry-heading">
+        <div class="nk-org-edit-section-heading">
+          <div>
+            <p class="nk-org-edit-section-kicker">03 · Classification</p>
+            <h2 id="industry-heading">Industry and organization type</h2>
+            <p>Help people understand the kind of organization you are.</p>
+          </div>
+        </div>
+        <div class="nk-org-edit-fields-grid">
+          {% set type_value = form_values.get('organization_type', organization.organization_type) %}
+          {% set supported_types = ['company', 'nonprofit', 'government', 'education', 'cooperative', 'sole_proprietorship', 'other'] %}
+          <div class="nk-org-edit-field">
+            <label for="organization_type">Organization type <span class="nk-org-required">Required</span></label>
+            <select class="form-select{% if field_errors.get('organization_type') %} is-invalid{% endif %}" id="organization_type" name="organization_type" required {% if field_errors.get('organization_type') %}aria-invalid="true" aria-describedby="organization-type-error"{% endif %}>
+              {% if 'organization_type' in form_values and type_value not in supported_types %}
+                <option value="{{ type_value }}" selected>Unsupported selection</option>
+              {% endif %}
+              {% for item in supported_types %}
+                <option value="{{ item }}" {% if type_value == item %}selected{% endif %}>{{ item|replace('_', ' ')|title }}</option>
+              {% endfor %}
+            </select>
+            {% if field_errors.get('organization_type') %}<p class="nk-org-field-error" id="organization-type-error">{{ field_errors.get('organization_type') }}</p>{% endif %}
+          </div>
+          {% set industry_value = form_values.get('industry_id', organization.industry_id|string if organization.industry_id else '') %}
+          {% set industry_match = industries|selectattr('id', 'equalto', industry_value|int)|list %}
+          <div class="nk-org-edit-field">
+            <label for="industry_id">Industry <span class="nk-org-optional">Optional</span></label>
+            <select class="form-select{% if field_errors.get('industry_id') %} is-invalid{% endif %}" id="industry_id" name="industry_id" {% if field_errors.get('industry_id') %}aria-invalid="true" aria-describedby="industry-error"{% endif %}>
+              {% if 'industry_id' in form_values and industry_value and not industry_match %}
+                <option value="{{ industry_value }}" selected>Unavailable industry selection</option>
+              {% endif %}
+              <option value="">Choose an industry</option>
+              {% for item in industries %}
+                <option value="{{ item.id }}" {% if industry_value == item.id|string %}selected{% endif %}>{{ item.name }}</option>
+              {% endfor %}
+            </select>
+            {% if field_errors.get('industry_id') %}<p class="nk-org-field-error" id="industry-error">{{ field_errors.get('industry_id') }}</p>{% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="nk-org-edit-section" id="location" aria-labelledby="location-heading">
+        <div class="nk-org-edit-section-heading">
+          <div>
+            <p class="nk-org-edit-section-kicker">04 · Location</p>
+            <h2 id="location-heading">Organization location</h2>
+            <p>Choose a region first; district and locality must belong to that location.</p>
+          </div>
+        </div>
+        {% set region_value = form_values.get('region_code', organization.region.code if organization.region else '') %}
+        {% set district_value = form_values.get('district_id', organization.district_id|string if organization.district_id else '') %}
+        {% set locality_value = form_values.get('locality_id', organization.locality_id|string if organization.locality_id else '') %}
+        <div class="nk-org-edit-fields-grid nk-org-edit-location-grid">
+          <div class="nk-org-edit-field">
+            <label for="region_code">Ghana region <span class="nk-org-optional">Optional</span></label>
+            <select class="form-select{% if field_errors.get('region_code') %} is-invalid{% endif %}" id="region_code" name="region_code" {% if field_errors.get('region_code') %}aria-invalid="true" aria-describedby="region-error"{% endif %}>
+              {% if 'region_code' in form_values and region_value and region_value not in regions|map(attribute='code')|list %}
+                <option value="{{ region_value }}" selected>Unsupported region</option>
+              {% endif %}
+              <option value="">Not specified</option>
+              {% for region in regions %}
+                <option value="{{ region.code }}" {% if region_value == region.code %}selected{% endif %}>{{ region.name }}</option>
+              {% endfor %}
+            </select>
+            {% if field_errors.get('region_code') %}<p class="nk-org-field-error" id="region-error">{{ field_errors.get('region_code') }}</p>{% endif %}
+          </div>
+          <div class="nk-org-edit-field">
+            <label for="district_id">District ID <span class="nk-org-optional">Optional</span></label>
+            <input class="form-control{% if field_errors.get('district_id') %} is-invalid{% endif %}" id="district_id" name="district_id" type="number" min="1" value="{{ district_value }}" {% if field_errors.get('district_id') %}aria-invalid="true" aria-describedby="district-error"{% endif %}>
+            <small>Use the ID from the shared Ghana locations directory.</small>
+            {% if field_errors.get('district_id') %}<p class="nk-org-field-error" id="district-error">{{ field_errors.get('district_id') }}</p>{% endif %}
+          </div>
+          <div class="nk-org-edit-field">
+            <label for="locality_id">Locality ID <span class="nk-org-optional">Optional</span></label>
+            <input class="form-control{% if field_errors.get('locality_id') %} is-invalid{% endif %}" id="locality_id" name="locality_id" type="number" min="1" value="{{ locality_value }}" {% if field_errors.get('locality_id') %}aria-invalid="true" aria-describedby="locality-error"{% endif %}>
+            <small>A locality must belong to the selected district.</small>
+            {% if field_errors.get('locality_id') %}<p class="nk-org-field-error" id="locality-error">{{ field_errors.get('locality_id') }}</p>{% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="nk-org-edit-section" id="contact" aria-labelledby="contact-heading">
+        <div class="nk-org-edit-section-heading">
+          <div>
+            <p class="nk-org-edit-section-kicker">05 · Contact</p>
+            <h2 id="contact-heading">Public contact information</h2>
+            <p>These details may be visible to visitors when your organization profile is public.</p>
+          </div>
+        </div>
+        <div class="nk-org-edit-fields-grid">
+          {% set website_value = form_values.get('website', organization.website or '') %}
+          <div class="nk-org-edit-field">
+            <label for="website">Website <span class="nk-org-optional">Optional</span></label>
+            <input class="form-control{% if field_errors.get('website') %} is-invalid{% endif %}" id="website" name="website" type="url" maxlength="500" value="{{ website_value }}" placeholder="https://example.com" {% if field_errors.get('website') %}aria-invalid="true" aria-describedby="website-error"{% endif %}>
+            <small>Enter a complete HTTP or HTTPS link.</small>
+            {% if field_errors.get('website') %}<p class="nk-org-field-error" id="website-error">{{ field_errors.get('website') }}</p>{% endif %}
+          </div>
+          {% set email_value = form_values.get('contact_email', organization.contact_email or '') %}
+          <div class="nk-org-edit-field">
+            <label for="contact_email">Contact email <span class="nk-org-optional">Optional</span></label>
+            <input class="form-control{% if field_errors.get('contact_email') %} is-invalid{% endif %}" id="contact_email" name="contact_email" type="email" maxlength="254" value="{{ email_value }}" {% if field_errors.get('contact_email') %}aria-invalid="true" aria-describedby="contact-email-error"{% endif %}>
+            {% if field_errors.get('contact_email') %}<p class="nk-org-field-error" id="contact-email-error">{{ field_errors.get('contact_email') }}</p>{% endif %}
+          </div>
+          {% set phone_value = form_values.get('contact_phone', organization.contact_phone or '') %}
+          <div class="nk-org-edit-field">
+            <label for="contact_phone">Contact phone <span class="nk-org-optional">Optional</span></label>
+            <input class="form-control{% if field_errors.get('contact_phone') %} is-invalid{% endif %}" id="contact_phone" name="contact_phone" type="tel" maxlength="40" value="{{ phone_value }}" {% if field_errors.get('contact_phone') %}aria-invalid="true" aria-describedby="contact-phone-error"{% endif %}>
+            {% if field_errors.get('contact_phone') %}<p class="nk-org-field-error" id="contact-phone-error">{{ field_errors.get('contact_phone') }}</p>{% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="nk-org-edit-section" id="details" aria-labelledby="details-heading">
+        <div class="nk-org-edit-section-heading">
+          <div>
+            <p class="nk-org-edit-section-kicker">06 · Organization details</p>
+            <h2 id="details-heading">Additional details</h2>
+            <p>Share basic information and choose who can discover this organization.</p>
+          </div>
+        </div>
+        <div class="nk-org-edit-fields-grid">
+          {% set size_value = form_values.get('size', organization.size or '') %}
+          {% set supported_sizes = ['1-10', '11-50', '51-200', '201-500', '501-1000', '1000+'] %}
+          <div class="nk-org-edit-field">
+            <label for="size">Organization size <span class="nk-org-optional">Optional</span></label>
+            <select class="form-select{% if field_errors.get('size') %} is-invalid{% endif %}" id="size" name="size" {% if field_errors.get('size') %}aria-invalid="true" aria-describedby="size-error"{% endif %}>
+              {% if 'size' in form_values and size_value and size_value not in supported_sizes %}
+                <option value="{{ size_value }}" selected>Unsupported selection</option>
+              {% endif %}
+              <option value="">Not specified</option>
+              {% for item in supported_sizes %}
+                <option value="{{ item }}" {% if size_value == item %}selected{% endif %}>{{ item }} employees</option>
+              {% endfor %}
+            </select>
+            {% if field_errors.get('size') %}<p class="nk-org-field-error" id="size-error">{{ field_errors.get('size') }}</p>{% endif %}
+          </div>
+          {% set year_value = form_values.get('year_established', organization.year_established|string if organization.year_established else '') %}
+          <div class="nk-org-edit-field">
+            <label for="year_established">Year established <span class="nk-org-optional">Optional</span></label>
+            <input class="form-control{% if field_errors.get('year_established') %} is-invalid{% endif %}" id="year_established" name="year_established" type="number" min="1800" max="2200" value="{{ year_value }}" {% if field_errors.get('year_established') %}aria-invalid="true" aria-describedby="year-error"{% endif %}>
+            {% if field_errors.get('year_established') %}<p class="nk-org-field-error" id="year-error">{{ field_errors.get('year_established') }}</p>{% endif %}
+          </div>
+          {% set visibility_value = form_values.get('visibility', organization.visibility) %}
+          {% set supported_visibilities = ['public', 'private'] %}
+          <div class="nk-org-edit-field">
+            <label for="visibility">Profile visibility <span class="nk-org-required">Required</span></label>
+            <select class="form-select{% if field_errors.get('visibility') %} is-invalid{% endif %}" id="visibility" name="visibility" required {% if field_errors.get('visibility') %}aria-invalid="true" aria-describedby="visibility-error"{% endif %}>
+              {% if 'visibility' in form_values and visibility_value not in supported_visibilities %}
+                <option value="{{ visibility_value }}" selected>Unsupported selection</option>
+              {% endif %}
+              <option value="public" {% if visibility_value == 'public' %}selected{% endif %}>Public</option>
+              <option value="private" {% if visibility_value == 'private' %}selected{% endif %}>Private to organization members</option>
+            </select>
+            <small>Private organizations are not listed in public discovery.</small>
+            {% if field_errors.get('visibility') %}<p class="nk-org-field-error" id="visibility-error">{{ field_errors.get('visibility') }}</p>{% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="nk-org-edit-section nk-org-edit-branding" id="branding" aria-labelledby="branding-heading">
+        <div class="nk-org-edit-section-heading">
+          <div>
+            <p class="nk-org-edit-section-kicker">07 · Branding</p>
+            <h2 id="branding-heading">Organization images</h2>
+            <p>Upload a new image to replace the current one. Images are checked before they are saved.</p>
+          </div>
+        </div>
+        <div class="nk-org-edit-branding-grid">
+          <div class="nk-org-image-editor">
+            <div class="nk-org-image-editor-preview nk-org-image-editor-logo">
+              {% if organization.logo_key %}
+                <img src="{{ url_for('companies.api_organization_media', organization_id=organization.id, slot='logo') }}" alt="Current organization logo" data-image-preview="logo">
+                <span class="nk-org-image-fallback" aria-hidden="true" hidden>{{ organization.name[:1]|upper }}</span>
+              {% else %}
+                <img alt="Organization logo preview" data-image-preview="logo" hidden>
+                <span class="nk-org-image-fallback" aria-hidden="true">{{ organization.name[:1]|upper }}</span>
+              {% endif %}
+            </div>
+            <div class="nk-org-image-editor-copy">
+              <label for="logo">Organization logo <span class="nk-org-optional">Optional</span></label>
+              <p>JPEG, PNG, or WebP. A new logo replaces the current one.</p>
+              <input class="form-control{% if field_errors.get('logo') %} is-invalid{% endif %}" id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" data-image-input="logo" {% if field_errors.get('logo') %}aria-invalid="true" aria-describedby="logo-error"{% endif %}>
+              {% if field_errors.get('logo') %}<p class="nk-org-field-error" id="logo-error">{{ field_errors.get('logo') }}</p>{% endif %}
+            </div>
+          </div>
+          <div class="nk-org-image-editor">
+            <div class="nk-org-image-editor-preview nk-org-image-editor-cover">
+              {% if organization.cover_key %}
+                <img src="{{ url_for('companies.api_organization_media', organization_id=organization.id, slot='cover') }}" alt="Current organization cover" data-image-preview="cover">
+              {% else %}
+                <div class="nk-org-cover-placeholder" aria-hidden="true" data-cover-placeholder></div>
+                <img alt="Organization cover preview" data-image-preview="cover" hidden>
+              {% endif %}
+            </div>
+            <div class="nk-org-image-editor-copy">
+              <label for="cover">Organization cover image <span class="nk-org-optional">Optional</span></label>
+              <p>JPEG, PNG, or WebP. A new image replaces the current one.</p>
+              <input class="form-control{% if field_errors.get('cover') %} is-invalid{% endif %}" id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" data-image-input="cover" {% if field_errors.get('cover') %}aria-invalid="true" aria-describedby="cover-error"{% endif %}>
+              {% if field_errors.get('cover') %}<p class="nk-org-field-error" id="cover-error">{{ field_errors.get('cover') }}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="nk-org-edit-actions">
+        <p class="nk-org-unsaved-note" data-unsaved-note hidden>You have unsaved changes.</p>
+        <div class="nk-org-edit-action-buttons">
+          <a class="btn nk-btn-outline" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">Cancel</a>
+          <button class="btn nk-btn-primary" type="submit">Save changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/organization_edit.js') }}" defer></script>
+{% endblock %}

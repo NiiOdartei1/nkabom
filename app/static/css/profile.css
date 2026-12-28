@@ -1,0 +1,736 @@
+/* ==========================================================================
+   Nkabom Professional Profile (/profiles/me & /professionals/<id>)
+   Clean two-column layout inspired by modern professional networks.
+   ========================================================================== */
+
+.nk-profile-container {
+  max-width: 1140px;
+}
+
+.nk-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 68%) minmax(260px, 32%);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-profile-rail-sticky {
+  position: sticky;
+  top: 76px;
+}
+
+/* Shared profile card surface */
+.nk-pcard {
+  background-color: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+  overflow: visible;
+}
+
+.nk-pcard + .nk-pcard {
+  margin-top: 1rem;
+}
+
+.nk-pcard-body {
+  padding: 1.35rem 1.5rem;
+}
+
+.nk-pcard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.nk-pcard-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.nk-section-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--nk-brand);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.nk-section-action:hover,
+.nk-section-action:focus-visible {
+  background-color: var(--nk-brand-soft);
+  color: var(--nk-brand-hover);
+}
+
+.nk-section-action svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Profile Header Card
+   ========================================================================== */
+.nk-profile-cover {
+  position: relative;
+  height: 200px;
+  background-color: var(--nk-navy);
+  overflow: hidden;
+  border-top-left-radius: var(--nk-radius-md);
+  border-top-right-radius: var(--nk-radius-md);
+}
+
+.nk-profile-cover-pattern {
+  background-image:
+    radial-gradient(circle at 18% 25%, rgba(96, 165, 250, 0.22) 0, rgba(96, 165, 250, 0.22) 110px, transparent 111px),
+    radial-gradient(circle at 86% 78%, rgba(201, 151, 34, 0.18) 0, rgba(201, 151, 34, 0.18) 140px, transparent 141px);
+  background-color: var(--nk-navy);
+}
+
+.nk-profile-cover::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--nk-gh-red) 0 33.33%,
+    var(--nk-gold) 33.33% 66.66%,
+    var(--nk-gh-green) 66.66% 100%
+  );
+}
+
+.nk-profile-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.nk-profile-head-body {
+  padding: 0 1.5rem 1.45rem;
+  position: relative;
+}
+
+.nk-profile-avatar-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: -64px;
+  margin-bottom: 0.9rem;
+  position: relative;
+  z-index: 2;
+}
+
+.nk-profile-photo {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--nk-white);
+  background-color: var(--nk-surface);
+  box-shadow: var(--nk-shadow-sm);
+  flex-shrink: 0;
+}
+
+.nk-profile-photo-placeholder {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 4px solid var(--nk-white);
+  background-color: var(--nk-navy-soft);
+  color: var(--nk-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.75rem;
+  font-weight: 700;
+  box-shadow: var(--nk-shadow-sm);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.nk-profile-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.nk-profile-display-name {
+  font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+  font-weight: 800;
+  color: var(--nk-navy);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.nk-profile-headline-text {
+  font-size: 1.02rem;
+  color: var(--nk-text);
+  line-height: 1.45;
+  margin-bottom: 0.65rem;
+  max-width: 44rem;
+}
+
+.nk-profile-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.15rem;
+  font-size: 0.87rem;
+  color: var(--nk-text-secondary);
+}
+
+.nk-profile-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nk-profile-meta-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--nk-text-muted);
+  flex-shrink: 0;
+}
+
+.nk-visibility-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid var(--nk-border-strong);
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-visibility-pill-public {
+  background-color: var(--nk-brand-soft);
+  border-color: var(--nk-brand-border);
+  color: var(--nk-brand-hover);
+}
+
+.nk-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--nk-border);
+  font-size: 0.85rem;
+}
+
+.nk-availability-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  background-color: #ecf7f1;
+  border: 1px solid #b9dfc9;
+  color: var(--nk-gh-green);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.nk-pref-pill {
+  display: inline-block;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  color: var(--nk-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   About Section (with expandable long summary)
+   ========================================================================== */
+.nk-about-text {
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--nk-text);
+  white-space: pre-line;
+  margin-bottom: 0;
+}
+
+.nk-about-text.is-collapsed {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nk-about-toggle {
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nk-brand);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.nk-about-toggle:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Empty Section Prompt (Owner only)
+   ========================================================================== */
+.nk-empty-prompt {
+  padding: 1rem 1.15rem;
+  background-color: var(--nk-surface);
+  border: 1px dashed var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nk-empty-prompt p {
+  font-size: 0.89rem;
+  color: var(--nk-text-secondary);
+  margin: 0;
+}
+
+/* ==========================================================================
+   Skills Tags
+   ========================================================================== */
+.nk-skill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.nk-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.44rem 0.8rem;
+  border: 1px solid var(--nk-border-strong);
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  font-size: 0.87rem;
+  color: var(--nk-navy);
+  font-weight: 600;
+}
+
+.nk-skill-tag.is-featured {
+  background-color: var(--nk-brand-soft);
+  border-color: var(--nk-brand-border);
+}
+
+.nk-skill-meta {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--nk-text-muted);
+}
+
+/* ==========================================================================
+   Timeline Entries (Experience, Education, Certifications, Projects)
+   ========================================================================== */
+.nk-timeline {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.nk-timeline::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  width: 2px;
+  background-color: var(--nk-border);
+}
+
+.nk-timeline-item {
+  position: relative;
+  padding-bottom: 1.3rem;
+  margin-bottom: 1.3rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-timeline-item:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.nk-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -1.5rem;
+  top: 0.42rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--nk-white);
+  border: 2.5px solid var(--nk-brand);
+}
+
+.nk-timeline-item.is-current::before {
+  background-color: var(--nk-brand);
+}
+
+.nk-record-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nk-record-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-record-item:first-child {
+  padding-top: 0;
+}
+
+.nk-record-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.nk-record-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nk-record-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  margin: 0 0 0.15rem;
+  line-height: 1.3;
+}
+
+.nk-record-subtitle {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--nk-text);
+  margin-bottom: 0.2rem;
+}
+
+.nk-record-meta {
+  font-size: 0.82rem;
+  color: var(--nk-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.65rem;
+}
+
+.nk-record-desc {
+  font-size: 0.91rem;
+  line-height: 1.6;
+  color: var(--nk-text-secondary);
+  margin: 0.55rem 0 0;
+  white-space: pre-line;
+}
+
+.nk-current-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  color: var(--nk-brand-hover);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.nk-edit-item-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--nk-text-secondary);
+  text-decoration: none;
+  padding: 0.22rem 0.5rem;
+  border-radius: var(--nk-radius-sm);
+  flex-shrink: 0;
+}
+
+.nk-edit-item-link:hover {
+  background-color: var(--nk-surface);
+  color: var(--nk-brand);
+}
+
+/* Languages grid */
+.nk-language-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.nk-language-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-sm);
+}
+
+/* ==========================================================================
+   Right Sidebar
+   ========================================================================== */
+.nk-sidebar-card {
+  padding: 1.15rem 1.2rem;
+}
+
+.nk-sidebar-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--nk-navy);
+  margin: 0 0 0.75rem;
+}
+
+.nk-pcompletion-track {
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  overflow: hidden;
+  margin: 0.5rem 0 0.65rem;
+}
+
+.nk-pcompletion-fill {
+  height: 100%;
+  background-color: var(--nk-brand);
+  border-radius: 999px;
+}
+
+.nk-missing-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.83rem;
+  color: var(--nk-text-secondary);
+}
+
+.nk-missing-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.nk-missing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--nk-gold);
+  margin-top: 0.45rem;
+  flex-shrink: 0;
+}
+
+.nk-manage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nk-manage-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.48rem 0.6rem;
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--nk-text-secondary);
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.nk-manage-link:hover {
+  background-color: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-manage-link span:last-child {
+  font-size: 0.78rem;
+  color: var(--nk-brand);
+  font-weight: 600;
+}
+
+.nk-suggested-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--nk-border);
+  text-decoration: none;
+}
+
+.nk-suggested-item:first-of-type {
+  padding-top: 0;
+}
+
+.nk-suggested-item:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.nk-suggested-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  color: var(--nk-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.nk-rel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--nk-brand-border);
+  background-color: var(--nk-brand-soft);
+  color: var(--nk-brand-hover);
+  white-space: nowrap;
+}
+
+.nk-rel-badge-pending {
+  border-color: var(--nk-border-strong);
+  background-color: var(--nk-surface);
+  color: var(--nk-text-secondary);
+}
+
+.nk-profile-report-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-sm);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .nk-profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-profile-rail-sticky {
+    position: static;
+  }
+
+  .nk-profile-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .nk-profile-sidebar .nk-pcard + .nk-pcard {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-profile-cover {
+    height: 140px;
+  }
+
+  .nk-profile-head-body {
+    padding: 0 1rem 1.2rem;
+  }
+
+  .nk-profile-avatar-row {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: -50px;
+    gap: 0.75rem;
+  }
+
+  .nk-profile-photo,
+  .nk-profile-photo-placeholder {
+    width: 96px;
+    height: 96px;
+    font-size: 2.1rem;
+  }
+
+  .nk-profile-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+
+  .nk-profile-header-actions .btn,
+  .nk-profile-header-actions form {
+    flex: 1 1 auto;
+  }
+
+  .nk-profile-header-actions form .btn {
+    width: 100%;
+  }
+
+  .nk-pcard-body {
+    padding: 1.1rem 1rem;
+  }
+
+  .nk-language-grid,
+  .nk-profile-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .nk-timeline {
+    padding-left: 1.25rem;
+  }
+
+  .nk-timeline-item::before {
+    left: -1.25rem;
+  }
+}

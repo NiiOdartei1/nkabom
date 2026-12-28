@@ -1,0 +1,196 @@
+{% extends "admin/base.html" %}
+{% block title %}User Management | Nkabom Administration{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('admin.static', filename='admin/css/admin_users.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="user-management">
+  <header class="users-intro">
+    <div>
+      <p class="users-eyebrow">People and access</p>
+      <h1>User Management</h1>
+      <p>Review registered member accounts and manage account access securely.</p>
+    </div>
+    <a class="users-dashboard-link" href="{{ url_for('admin.dashboard') }}">
+      <span aria-hidden="true">&larr;</span> Admin Dashboard
+    </a>
+  </header>
+
+  <section class="users-summary" aria-label="Registered account summary">
+    <article class="users-summary-card users-summary-total">
+      <span>Total registered accounts</span>
+      <strong>{{ "{:,}".format(summary.total) }}</strong>
+      <small>Member accounts</small>
+    </article>
+    <article class="users-summary-card">
+      <span>Active</span>
+      <strong>{{ "{:,}".format(summary.active) }}</strong>
+      <small>Eligible to use the platform</small>
+    </article>
+    <article class="users-summary-card">
+      <span>Suspended</span>
+      <strong>{{ "{:,}".format(summary.suspended) }}</strong>
+      <small>Access currently restricted</small>
+    </article>
+    <article class="users-summary-card">
+      <span>Unverified</span>
+      <strong>{{ "{:,}".format(summary.unverified) }}</strong>
+      <small>Email verification pending</small>
+    </article>
+    <article class="users-summary-card users-summary-recent">
+      <span>New registrations</span>
+      <strong>{{ "{:,}".format(summary.new_30_days) }}</strong>
+      <small>Last {{ summary.period_days }} days</small>
+    </article>
+  </section>
+
+  <section class="users-directory-panel" aria-labelledby="users-directory-title">
+    <div class="users-directory-heading">
+      <div>
+        <p class="users-eyebrow">Account directory</p>
+        <h2 id="users-directory-title">Accounts</h2>
+      </div>
+      <span class="users-result-count" aria-live="polite">
+        {{ "{:,}".format(directory.total) }}
+        {{ "account" if directory.total == 1 else "accounts" }}
+      </span>
+    </div>
+
+    <form class="users-filter-form" method="get" action="{{ url_for('admin.user_management') }}">
+      <div class="users-filter-search">
+        <label for="user-search">Search name or email</label>
+        <input
+          id="user-search"
+          name="search"
+          type="search"
+          maxlength="254"
+          value="{{ search }}"
+          placeholder="e.g. Ama Mensah or ama@example.com"
+        >
+      </div>
+      <div>
+        <label for="user-status">Account status</label>
+        <select id="user-status" name="status">
+          <option value="">All statuses</option>
+          <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+          <option value="suspended" {% if status == "suspended" %}selected{% endif %}>Suspended</option>
+          <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+          <option value="unverified" {% if status == "unverified" %}selected{% endif %}>Unverified</option>
+        </select>
+      </div>
+      <div>
+        <label for="user-verification">Email verification</label>
+        <select id="user-verification" name="verification">
+          <option value="">All verification states</option>
+          <option value="verified" {% if verification == "verified" %}selected{% endif %}>Verified</option>
+          <option value="unverified" {% if verification == "unverified" %}selected{% endif %}>Unverified</option>
+          <option value="not_required" {% if verification == "not_required" %}selected{% endif %}>Not required</option>
+          {% if is_superadmin %}
+            <option value="not_applicable" {% if verification == "not_applicable" %}selected{% endif %}>Not applicable</option>
+          {% endif %}
+        </select>
+      </div>
+      <div>
+        <label for="user-account-type">Account type</label>
+        <select id="user-account-type" name="account_type">
+          <option value="all" {% if account_type == "all" %}selected{% endif %}>{{ "All account types" if is_superadmin else "All member accounts" }}</option>
+          <option value="member" {% if account_type == "member" %}selected{% endif %}>Members</option>
+          {% if is_superadmin %}
+            <option value="administrator" {% if account_type == "administrator" %}selected{% endif %}>Administrators</option>
+          {% endif %}
+        </select>
+      </div>
+      <div>
+        <label for="registration-start">Registered from</label>
+        <input id="registration-start" name="start_date" type="date" value="{{ start_date }}">
+      </div>
+      <div>
+        <label for="registration-end">Registered through</label>
+        <input id="registration-end" name="end_date" type="date" value="{{ end_date }}">
+      </div>
+      <div class="users-filter-actions">
+        <button type="submit">Apply filters</button>
+        {% if filters %}
+          <a href="{{ url_for('admin.user_management') }}">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if directory["items"] %}
+      <div class="users-record-list" aria-label="Account results">
+        {% for item in directory["items"] %}
+          <article class="users-record">
+            <div class="users-record-identity">
+              <span class="users-avatar" aria-hidden="true">{{ item.initials or item.full_name[:1]|upper }}</span>
+              <div class="users-record-name">
+                <a href="{{ item.detail_url }}">{{ item.full_name }}</a>
+                <span>{{ item.email }}</span>
+              </div>
+            </div>
+            <div class="users-record-badges">
+              <span class="users-status users-status-{{ item.status }}">{{ item.status|replace("_", " ")|title }}</span>
+              {% if item.account_type == "administrator" %}
+                <span class="users-verification users-verification-na">Email verification N/A</span>
+                <span class="users-role-badge">{{ item.role|replace("_", " ")|title }}</span>
+              {% else %}
+                <span class="users-verification users-verification-{{ item.verification_status }}">
+                  {% if item.verification_status == "verified" %}
+                    Email verified
+                  {% elif item.verification_status == "not_required" %}
+                    Email verification not required
+                  {% else %}
+                    Email unverified
+                  {% endif %}
+                </span>
+              {% endif %}
+            </div>
+            <dl class="users-record-meta">
+              <div>
+                <dt>Account type</dt>
+                <dd>{{ "Administrator" if item.account_type == "administrator" else "Member" }}</dd>
+              </div>
+              <div>
+                <dt>Registered</dt>
+                <dd><time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at.strftime("%b %d, %Y") }}</time></dd>
+              </div>
+            </dl>
+            <a class="users-view-link" href="{{ item.detail_url }}" aria-label="View account for {{ item.full_name }}">
+              View account <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+      {% if directory.pages > 1 %}
+        <nav class="users-pagination" aria-label="Account pages">
+          {% if directory.page > 1 %}
+            <a href="{{ url_for('admin.user_management', page=directory.page - 1, **filters) }}">Previous</a>
+          {% else %}
+            <span class="users-pagination-disabled">Previous</span>
+          {% endif %}
+          <span>Page {{ directory.page }} of {{ directory.pages }}</span>
+          {% if directory.page < directory.pages %}
+            <a href="{{ url_for('admin.user_management', page=directory.page + 1, **filters) }}">Next</a>
+          {% else %}
+            <span class="users-pagination-disabled">Next</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="users-empty-state">
+        <span class="users-empty-mark" aria-hidden="true">N</span>
+        <h3>{{ "No accounts match these filters" if filters else "No accounts yet" }}</h3>
+        <p>
+          {% if filters %}
+            Try adjusting your search or filters to see more results.
+          {% else %}
+            Registered member accounts will appear here.
+          {% endif %}
+        </p>
+        {% if filters %}
+          <a href="{{ url_for('admin.user_management') }}">Clear all filters</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

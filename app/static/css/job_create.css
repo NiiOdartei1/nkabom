@@ -1,0 +1,527 @@
+.nk-job-editor {
+  max-width: 1280px;
+  padding-top: 1.4rem;
+  padding-bottom: 3.5rem;
+}
+
+.nk-job-editor-breadcrumb {
+  margin-bottom: 1rem;
+}
+
+.nk-job-editor-breadcrumb a,
+.nk-job-back-link {
+  color: var(--nk-brand-hover);
+  font-size: 0.84rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-job-editor-breadcrumb a:hover,
+.nk-job-back-link:hover {
+  text-decoration: underline;
+}
+
+.nk-job-editor-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.35rem;
+}
+
+.nk-job-editor-eyebrow,
+.nk-job-aside-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--nk-text-muted);
+  font-size: 0.69rem;
+  font-weight: 760;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.nk-job-editor-header h1 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  font-weight: 770;
+  letter-spacing: -0.04em;
+}
+
+.nk-job-editor-header > div > p:last-child {
+  max-width: 690px;
+  margin: 0.45rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.94rem;
+}
+
+.nk-job-editor-secondary,
+.nk-job-cancel-button {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--nk-border-strong);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-white);
+  color: var(--nk-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-job-editor-secondary:hover,
+.nk-job-cancel-button:hover {
+  border-color: var(--nk-brand);
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand-hover);
+}
+
+.nk-job-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(260px, 0.98fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.nk-job-editor-main,
+.nk-job-aside-panel {
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-job-form {
+  overflow: hidden;
+  border-radius: var(--nk-radius-lg);
+  background: var(--nk-white);
+}
+
+.nk-job-form-section {
+  padding: 1.45rem 1.55rem 1.6rem;
+}
+
+.nk-job-form-section + .nk-job-form-section {
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-job-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin-bottom: 1.15rem;
+}
+
+.nk-job-section-number {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  place-items: center;
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand-hover);
+  font-size: 0.69rem;
+  font-weight: 760;
+}
+
+.nk-job-section-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 740;
+  letter-spacing: -0.015em;
+}
+
+.nk-job-section-heading p {
+  margin: 0.25rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.8rem;
+}
+
+.nk-job-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.1rem;
+}
+
+.nk-job-field {
+  min-width: 0;
+}
+
+.nk-job-field-full {
+  grid-column: 1 / -1;
+}
+
+.nk-job-field > label:not(.nk-job-checkbox-label) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.42rem;
+  color: var(--nk-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.nk-job-required,
+.nk-job-optional {
+  font-size: 0.68rem;
+  font-weight: 620;
+}
+
+.nk-job-required {
+  color: #a23a35;
+}
+
+.nk-job-optional {
+  color: var(--nk-text-muted);
+}
+
+.nk-job-field .form-control,
+.nk-job-field .form-select {
+  min-height: 2.75rem;
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-md);
+  color: var(--nk-text);
+  font-size: 0.88rem;
+}
+
+.nk-job-field .form-control::placeholder {
+  color: #8491a0;
+  opacity: 1;
+}
+
+.nk-job-field .form-control:focus,
+.nk-job-field .form-select:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.2rem var(--nk-brand-soft);
+}
+
+.nk-job-field .form-control.is-invalid,
+.nk-job-field .form-select.is-invalid {
+  border-color: #b83d3d;
+}
+
+.nk-job-textarea {
+  min-height: 7rem;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.nk-job-field > small {
+  display: block;
+  margin-top: 0.36rem;
+  color: var(--nk-text-muted);
+  font-size: 0.73rem;
+  line-height: 1.45;
+}
+
+.nk-job-field-error {
+  margin: 0.36rem 0 0;
+  color: #a12e2e;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.nk-job-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--nk-text);
+  font-size: 0.84rem;
+  font-weight: 660;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.nk-job-checkbox-label input {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  accent-color: var(--nk-brand);
+}
+
+.nk-job-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1.2rem 1.55rem 1.35rem;
+  border-top: 1px solid var(--nk-border);
+  background: #fbfcfe;
+}
+
+.nk-job-save-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.05rem;
+  border: 1px solid var(--nk-brand);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-brand);
+  color: var(--nk-white);
+  font-size: 0.86rem;
+  font-weight: 730;
+}
+
+.nk-job-save-button:hover {
+  border-color: var(--nk-brand-hover);
+  background: var(--nk-brand-hover);
+}
+
+.nk-job-save-button:disabled {
+  cursor: wait;
+  opacity: 0.76;
+}
+
+.nk-job-form-actions > p {
+  flex: 1 1 100%;
+  margin: 0.15rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.nk-job-editor-aside {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.nk-job-aside-panel {
+  padding: 1.05rem 1.1rem;
+}
+
+.nk-job-organization-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.8rem 0 0.9rem;
+}
+
+.nk-job-organization-logo {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: 0 0 3.25rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-surface);
+  color: var(--nk-navy);
+  font-size: 1.2rem;
+  font-weight: 760;
+}
+
+.nk-job-organization-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-job-organization-identity > div:last-child {
+  min-width: 0;
+}
+
+.nk-job-organization-identity strong {
+  display: block;
+  color: var(--nk-navy);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.nk-job-organization-identity a,
+.nk-job-organization-identity span {
+  display: inline-block;
+  margin-top: 0.22rem;
+  color: var(--nk-brand-hover);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.nk-job-organization-identity span {
+  color: var(--nk-text-muted);
+}
+
+.nk-job-back-link {
+  display: inline-block;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--nk-border);
+  font-size: 0.76rem;
+}
+
+.nk-job-guidance-panel h2,
+.nk-job-preview-topline h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1rem;
+  font-weight: 740;
+}
+
+.nk-job-guidance-panel ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.8rem 0 0;
+  padding-left: 1.15rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.nk-job-guidance-panel li::marker {
+  color: var(--nk-brand);
+}
+
+.nk-job-preview-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nk-job-preview-badge {
+  padding: 0.2rem 0.48rem;
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 99px;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand-hover);
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.nk-job-preview-card {
+  margin-top: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  background: #fbfcfe;
+}
+
+.nk-job-preview-company {
+  margin: 0 0 0.25rem;
+  color: var(--nk-text-muted);
+  font-size: 0.71rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.nk-job-preview-card h3 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nk-job-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.65rem 0 0.8rem;
+}
+
+.nk-job-preview-meta span {
+  padding: 0.2rem 0.42rem;
+  border: 1px solid var(--nk-border);
+  border-radius: 99px;
+  background: var(--nk-white);
+  color: var(--nk-text-secondary);
+  font-size: 0.65rem;
+  line-height: 1.3;
+}
+
+.nk-job-preview-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.nk-job-preview-salary {
+  margin: 0.7rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--nk-border);
+  color: var(--nk-navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.nk-job-preview-note {
+  margin: 0.65rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.nk-job-editor :focus-visible {
+  outline: 3px solid rgba(10, 102, 194, 0.35);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .nk-job-editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-job-editor-aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .nk-job-preview-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .nk-job-editor {
+    padding-top: 1rem;
+  }
+
+  .nk-job-editor-header {
+    align-items: flex-start;
+  }
+
+  .nk-job-editor-header > .nk-job-editor-secondary {
+    display: none;
+  }
+
+  .nk-job-editor-layout {
+    gap: 0.8rem;
+  }
+
+  .nk-job-form-section {
+    padding: 1.15rem 1rem 1.3rem;
+  }
+
+  .nk-job-fields,
+  .nk-job-editor-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-job-field-full,
+  .nk-job-preview-panel {
+    grid-column: auto;
+  }
+
+  .nk-job-form-actions {
+    padding: 1rem;
+  }
+
+  .nk-job-save-button,
+  .nk-job-cancel-button {
+    width: 100%;
+  }
+}

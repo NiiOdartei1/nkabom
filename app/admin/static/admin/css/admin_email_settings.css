@@ -1,0 +1,723 @@
+.email-config-page {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+}
+
+.email-config-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.email-config-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--admin-blue);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.email-config-header h1 {
+  margin: 0;
+  color: var(--admin-ink);
+  font-size: clamp(1.8rem, 3vw, 2.25rem);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+
+.email-config-header > div > p:last-child {
+  max-width: 46rem;
+  margin: 0.45rem 0 0;
+  color: var(--admin-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.email-config-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.email-config-button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 680;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.email-config-button-primary {
+  border-color: var(--admin-blue-dark);
+  background: var(--admin-blue-dark);
+  color: #fff;
+}
+
+.email-config-button-primary:hover:not(:disabled) {
+  border-color: #083656;
+  background: #083656;
+  color: #fff;
+}
+
+.email-config-button-secondary {
+  border-color: #bdcdd9;
+  background: #fff;
+  color: var(--admin-blue-dark);
+}
+
+.email-config-button-secondary:hover:not(:disabled) {
+  border-color: var(--admin-blue);
+  background: #f2f7fa;
+  color: var(--admin-blue-dark);
+}
+
+.email-config-button:focus-visible,
+.email-config-text-link:focus-visible {
+  outline: 3px solid #e3a73e;
+  outline-offset: 3px;
+}
+
+.email-config-button:disabled {
+  border-color: #a7b3bd;
+  background: #e5e9ec;
+  color: #657582;
+  cursor: not-allowed;
+}
+
+.email-config-status {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.78fr) minmax(0, 1.6fr);
+  gap: 1.4rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid #cbdbe8;
+  border-left: 4px solid var(--admin-blue);
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(18 94 150 / 7%), transparent 42%),
+    #edf5fa;
+}
+
+.email-config-status-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.email-config-status-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #c4d9e9;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: var(--admin-blue-dark);
+}
+
+.email-config-status-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.email-config-status-intro h2,
+.email-config-policy h2,
+.email-config-panel h2 {
+  margin: 0;
+  color: var(--admin-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.email-config-status-intro > div > p:last-child {
+  max-width: 28rem;
+  margin: 0.45rem 0 0;
+  color: #4e5e6b;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.email-config-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem 1.15rem;
+  margin: 0;
+}
+
+.email-config-status-grid > div {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.32rem;
+}
+
+.email-config-status-grid dt {
+  color: #586976;
+  font-size: 0.68rem;
+  font-weight: 680;
+  letter-spacing: 0.035em;
+}
+
+.email-config-status-grid dd {
+  margin: 0;
+  color: #263b4c;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.email-config-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.email-config-status-pill::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.email-config-status-pill.is-positive {
+  color: #17613c;
+}
+
+.email-config-status-pill.is-neutral {
+  color: #596c7c;
+}
+
+.email-config-status-pill.is-negative,
+.email-config-error-value {
+  color: #9a4037 !important;
+}
+
+.email-config-policy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--admin-line);
+  background: #fff;
+}
+
+.email-config-policy > div:first-child > p:last-child {
+  margin: 0.35rem 0 0;
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.email-config-policy-state {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.2rem 0.85rem;
+  border-left: 1px solid var(--admin-line);
+  border-right: 1px solid var(--admin-line);
+}
+
+.email-config-policy-state > span {
+  color: var(--admin-muted);
+  font-size: 0.7rem;
+}
+
+.email-config-policy-state strong {
+  color: var(--admin-ink);
+  font-size: 0.82rem;
+}
+
+.email-config-text-link {
+  color: var(--admin-blue-dark);
+  font-size: 0.78rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.email-config-text-link:hover {
+  color: var(--admin-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+
+.email-config-policy-warning,
+.email-config-managed-note,
+.email-config-validation {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-left: 3px solid #bf8737;
+  background: #fff8ec;
+  color: #694d26;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.email-config-policy-warning {
+  margin-top: 0;
+}
+
+.email-config-managed-note,
+.email-config-validation {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.email-config-validation {
+  border-left-color: #b44c42;
+  background: #fff1ef;
+  color: #74352f;
+}
+
+.email-config-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 0.8fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.email-config-panel {
+  min-width: 0;
+  padding: 1.3rem;
+  border: 1px solid var(--admin-line);
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(25 38 51 / 3%);
+}
+
+.email-config-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.email-config-provider-badge {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #d5e0e8;
+  border-radius: 99px;
+  background: #f7fafc;
+  color: #526371;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.email-config-panel-intro,
+.email-config-test-panel > p:not(.email-config-eyebrow) {
+  margin: 0.6rem 0 0;
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.email-config-form {
+  margin-top: 1.1rem;
+}
+
+.email-config-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+}
+
+.email-config-field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.email-config-field-wide {
+  grid-column: 1 / -1;
+}
+
+.email-config-field label,
+.email-config-test-form > label {
+  color: #334657;
+  font-size: 0.76rem;
+  font-weight: 680;
+}
+
+.email-config-field label span {
+  margin-left: 0.25rem;
+  color: var(--admin-muted);
+  font-size: 0.66rem;
+  font-weight: 550;
+}
+
+.email-config-field input,
+.email-config-test-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c7d2dc;
+  border-radius: 0.38rem;
+  background: #fff;
+  color: var(--admin-ink);
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.email-config-field input::placeholder,
+.email-config-test-form input::placeholder {
+  color: #7a8996;
+  opacity: 1;
+}
+
+.email-config-field input:focus,
+.email-config-test-form input:focus {
+  border-color: var(--admin-blue);
+  outline: 3px solid rgb(18 94 150 / 16%);
+  outline-offset: 1px;
+}
+
+.email-config-field small,
+.email-config-test-form small {
+  color: var(--admin-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.email-config-secret-status {
+  color: #17613c;
+  font-weight: 700;
+}
+
+.email-config-transport {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.1rem 0 0;
+  padding: 0.85rem 0 0;
+  border: 0;
+  border-top: 1px solid #e7ecf0;
+}
+
+.email-config-transport legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0 0 0.45rem;
+  color: #334657;
+  font-size: 0.76rem;
+  font-weight: 680;
+}
+
+.email-config-check {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem;
+  border: 1px solid #e2e8ed;
+  border-radius: 0.45rem;
+  background: #fbfcfd;
+  cursor: pointer;
+}
+
+.email-config-check input {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  margin: 0.15rem 0 0;
+  accent-color: var(--admin-blue-dark);
+}
+
+.email-config-check input:focus-visible,
+.email-config-delivery-toggle input:focus-visible {
+  outline: 3px solid #e3a73e;
+  outline-offset: 3px;
+}
+
+.email-config-check span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.email-config-check strong {
+  color: #293b4b;
+  font-size: 0.76rem;
+}
+
+.email-config-check small {
+  color: var(--admin-muted);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.email-config-delivery-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid #e7ecf0;
+  border-bottom: 1px solid #e7ecf0;
+}
+
+.email-config-delivery-toggle > div {
+  min-width: 0;
+}
+
+.email-config-delivery-toggle label {
+  color: #293b4b;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.email-config-delivery-toggle p {
+  max-width: 39rem;
+  margin: 0.25rem 0 0;
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.email-config-delivery-toggle input[role="switch"] {
+  position: relative;
+  width: 2.8rem;
+  height: 1.55rem;
+  flex: 0 0 auto;
+  margin: 0;
+  appearance: none;
+  border: 1px solid #8a9aa7;
+  border-radius: 99px;
+  background: #e3e8ec;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.email-config-delivery-toggle input[role="switch"]::before {
+  position: absolute;
+  top: 0.18rem;
+  left: 0.18rem;
+  width: 1.08rem;
+  height: 1.08rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(22 40 59 / 22%);
+  content: "";
+  transition: transform 140ms ease;
+}
+
+.email-config-delivery-toggle input[role="switch"]:checked {
+  border-color: var(--admin-blue-dark);
+  background: var(--admin-blue-dark);
+}
+
+.email-config-delivery-toggle input[role="switch"]:checked::before {
+  transform: translateX(1.23rem);
+}
+
+.email-config-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.email-config-form-footer p {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.email-config-form-footer button {
+  flex: 0 0 auto;
+}
+
+.email-config-aside {
+  display: grid;
+  gap: 1rem;
+}
+
+.email-config-test-panel h2 {
+  font-size: 1rem;
+}
+
+.email-config-test-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.email-config-test-form button {
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+.email-config-test-panel > .email-config-text-link {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.email-config-note-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 1rem;
+  border: 1px solid #d9e3eb;
+  background: #f2f7fa;
+}
+
+.email-config-note-icon {
+  display: grid;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #9cb8ce;
+  border-radius: 50%;
+  color: var(--admin-blue-dark);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.email-config-note-panel h2 {
+  margin: 0;
+  color: var(--admin-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.email-config-note-panel p {
+  margin: 0.35rem 0 0;
+  color: #536675;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .email-config-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .email-config-header-actions {
+    justify-content: flex-start;
+  }
+
+  .email-config-status {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .email-config-status-intro > div > p:last-child {
+    max-width: 44rem;
+  }
+
+  .email-config-policy {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .email-config-policy-state {
+    padding: 0.65rem 0;
+    border: 0;
+    border-top: 1px solid var(--admin-line);
+    border-bottom: 1px solid var(--admin-line);
+  }
+
+  .email-config-policy .email-config-text-link {
+    justify-self: start;
+  }
+
+  .email-config-policy-warning {
+    grid-column: auto;
+  }
+
+  .email-config-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .email-config-aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .email-config-header-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .email-config-header-actions .email-config-button {
+    width: 100%;
+  }
+
+  .email-config-status {
+    padding: 1rem;
+  }
+
+  .email-config-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .email-config-panel {
+    padding: 1rem;
+  }
+
+  .email-config-form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .email-config-form-footer button {
+    width: 100%;
+  }
+
+  .email-config-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .email-config-fields,
+  .email-config-transport {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .email-config-field-wide {
+    grid-column: auto;
+  }
+
+  .email-config-status-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email-config-button,
+  .email-config-delivery-toggle input[role="switch"],
+  .email-config-delivery-toggle input[role="switch"]::before {
+    transition: none;
+  }
+}

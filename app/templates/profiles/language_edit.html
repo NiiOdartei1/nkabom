@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Language - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/profile_languages.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro field_errors(field) %}
+  {% for error in field.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ error }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+<section class="container nk-languages-container py-4">
+  <header class="nk-languages-header">
+    <div>
+      <a class="nk-languages-back" href="{{ url_for('profiles.manage_languages') }}">← Back to Languages</a>
+      <h1 class="nk-languages-heading">Edit Language</h1>
+      <p class="nk-languages-intro">Update your language and proficiency details.</p>
+    </div>
+  </header>
+
+  <div class="nk-languages-layout">
+    <div class="nk-languages-main">
+      <section class="nk-languages-surface" aria-labelledby="edit-language-heading">
+        <div class="nk-languages-section-heading">
+          <div>
+            <h2 id="edit-language-heading">Language details</h2>
+            <p>Choose the proficiency level that best reflects your ability.</p>
+          </div>
+        </div>
+        <div class="nk-languages-form-body">
+          <form
+            id="language-form"
+            method="post"
+            action="{{ url_for('profiles.edit_languages', record_id=record_id) }}"
+          >
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-7">
+                <div class="nk-languages-label-row">
+                  {{ form.name.label(class="form-label") }}
+                  <span class="nk-languages-required">Required</span>
+                </div>
+                {{ form.name(class="form-control", maxlength="80", placeholder="e.g. Twi, English, French", required=true, autocomplete="off") }}
+                {{ field_errors(form.name) }}
+              </div>
+              <div class="col-md-5">
+                <div class="nk-languages-label-row">
+                  {{ form.proficiency.label(class="form-label") }}
+                  <span class="nk-languages-required">Required</span>
+                </div>
+                {{ form.proficiency(class="form-select", required=true, aria_describedby="language-edit-proficiency-help") }}
+                {{ field_errors(form.proficiency) }}
+                <p id="language-edit-proficiency-help" class="nk-languages-help mt-2 mb-0">Choose one of the available proficiency levels.</p>
+              </div>
+            </div>
+            <div class="nk-languages-form-actions nk-languages-edit-actions">
+              <a class="btn nk-btn-outline" href="{{ url_for('profiles.manage_languages') }}">Cancel</a>
+              <button id="language-submit" type="submit" class="btn nk-btn-primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="nk-languages-delete" aria-labelledby="delete-language-heading">
+        <div>
+          <h2 id="delete-language-heading">Delete language</h2>
+          <p>This removes this language from your profile. This action cannot be undone.</p>
+        </div>
+        <form
+          method="post"
+          action="{{ url_for('profiles.delete_record', section='languages', record_id=record_id) }}"
+          data-confirm="Delete this language from your profile? This action cannot be undone."
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger" type="submit">Delete Language</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="nk-languages-sidebar" aria-label="Profile completion and section navigation">
+      <div class="nk-languages-rail">
+        <section class="nk-languages-sidebar-surface" aria-labelledby="language-completion-heading">
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <h2 id="language-completion-heading" class="nk-languages-sidebar-title mb-0">Profile completion</h2>
+            <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+          </div>
+          <div
+            class="nk-languages-progress"
+            role="progressbar"
+            aria-valuenow="{{ completion.percentage }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Profile completion"
+          >
+            <span style="width: {{ completion.percentage }}%"></span>
+          </div>
+          {% if completion.missing %}
+            <p class="small text-secondary mb-2">Suggestions to strengthen your profile:</p>
+            <ul class="nk-languages-suggestions">
+              {% for suggestion in completion.missing %}
+                <li>{{ suggestion }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+          {% endif %}
+        </section>
+
+        <nav class="nk-languages-sidebar-surface" aria-labelledby="language-sections-heading">
+          <h2 id="language-sections-heading" class="nk-languages-sidebar-title">Manage your profile</h2>
+          <ul class="nk-languages-links">
+            <li><a href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a></li>
+            <li><a href="{{ url_for('profiles.manage_skills') }}">Skills</a></li>
+            <li><a href="{{ url_for('profiles.manage_employment') }}">Employment</a></li>
+            <li><a href="{{ url_for('profiles.manage_education') }}">Education</a></li>
+            <li><a href="{{ url_for('profiles.manage_certifications') }}">Certifications</a></li>
+            <li><a href="{{ url_for('profiles.manage_projects') }}">Projects</a></li>
+          </ul>
+          <a class="nk-languages-back-link" href="{{ url_for('profiles.manage_languages') }}">Back to Languages</a>
+        </nav>
+
+        <section class="nk-languages-sidebar-surface">
+          <h2 class="nk-languages-sidebar-title">Keep your profile accurate</h2>
+          <p class="small text-secondary mb-3">Choose the proficiency level that best reflects how comfortably you communicate in this language.</p>
+          <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+        </section>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile_education.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/profile_languages.js') }}" defer></script>
+{% endblock %}

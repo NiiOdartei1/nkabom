@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Members · {{ organization.name }} · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/organization_members.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="nk-org-members container py-4 py-lg-5">
+  {% if membership.role in ['owner', 'admin', 'recruiter'] %}
+    <a class="nk-org-members-back" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">
+      <span aria-hidden="true">←</span> Back to organization dashboard
+    </a>
+  {% endif %}
+
+  <header class="nk-org-members-header">
+    <div class="nk-org-members-identity">
+      <div class="nk-org-members-logo">
+        {% if organization.logo_key %}
+          <img
+            src="{{ url_for('companies.api_organization_media', organization_id=organization.id, slot='logo') }}"
+            alt=""
+          >
+        {% else %}
+          <span aria-hidden="true">{{ organization.name[:1]|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="nk-org-members-heading">
+        <p class="nk-org-members-eyebrow">{{ organization.name }}</p>
+        <h1>Members</h1>
+        <p class="nk-org-members-subtitle">Manage the people who have access to this organization workspace.</p>
+        <div class="nk-org-members-meta">
+          <span class="nk-org-members-role">{{ membership.role|replace('_', ' ')|title }}</span>
+          <span>{{ members_total }} active {{ 'member' if members_total == 1 else 'members' }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="nk-org-members-header-actions">
+      {% if organization.visibility == 'public' %}
+        <a class="btn nk-members-btn-outline" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">
+          View public profile
+        </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <nav class="nk-org-members-nav" aria-label="Organization workspace">
+    <div class="nk-org-members-nav-links">
+      {% if membership.role in ['owner', 'admin', 'recruiter'] %}
+        <a href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">Overview</a>
+      {% endif %}
+      {% if organization.visibility == 'public' %}
+        <a href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">Organization profile</a>
+      {% endif %}
+      {% if membership.role in ['owner', 'admin', 'recruiter'] %}
+        <a href="{{ url_for('jobs.organization_jobs', organization_id=organization.id) }}">Jobs</a>
+      {% endif %}
+      <a href="{{ url_for('companies.members_page', organization_id=organization.id) }}" aria-current="page">Members</a>
+    </div>
+  </nav>
+
+  <section class="nk-org-members-overview" aria-label="Active membership overview">
+    <article class="nk-org-members-metric nk-org-members-metric-total">
+      <span>Active members</span>
+      <strong data-role-count="total">{{ members_total }}</strong>
+      <small>People with current workspace access</small>
+    </article>
+    {% for role, label in [('owner', 'Owners'), ('admin', 'Administrators'), ('recruiter', 'Recruiters'), ('member', 'Members')] %}
+      <article class="nk-org-members-metric">
+        <span>{{ label }}</span>
+        <strong data-role-count="{{ role }}">{{ role_counts[role] }}</strong>
+        <small>Active {{ label|lower }}</small>
+      </article>
+    {% endfor %}
+  </section>
+
+  <div class="nk-org-members-layout">
+    <section class="nk-org-members-directory" aria-labelledby="member-directory-heading">
+      <div class="nk-org-members-section-heading">
+        <div>
+          <p class="nk-org-members-kicker">Workspace access</p>
+          <h2 id="member-directory-heading">People</h2>
+          <p>Active members and their organization roles.</p>
+        </div>
+        {% if members_total %}
+          <form class="nk-org-members-search" method="get" data-member-search-form>
+            <label for="member-search">Search members</label>
+            <div class="nk-org-members-search-controls">
+              <input
+                class="form-control"
+                id="member-search"
+                name="q"
+                type="search"
+                value="{{ search_query }}"
+                placeholder="Name, headline or role"
+                autocomplete="off"
+                aria-controls="organization-member-list"
+                data-member-search
+              >
+              <button class="btn nk-members-btn-outline" type="submit">Search</button>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+
+      {% if members %}
+        <p class="nk-org-members-results" role="status" aria-live="polite" data-member-results data-total="{{ members_total }}">
+          {% if search_query %}
+            Showing {{ members|length }} of {{ members_total }} members
+          {% else %}
+            Showing {{ members_total }} {{ 'member' if members_total == 1 else 'members' }}
+          {% endif %}
+        </p>
+        <div class="nk-org-members-list" id="organization-member-list" data-member-list>
+          {% for member in members %}
+            {% set member_profile = member_profiles.get(member.user_id) %}
+            <article
+              class="nk-org-member-row"
+              data-member-card
+              data-search="{{ (member.user.full_name ~ ' ' ~ (member_profile.headline if member_profile else '') ~ ' ' ~ member.role)|lower }}"
+            >
+              <div class="nk-org-member-person">
+                <div class="nk-org-member-avatar" data-member-avatar>
+                  {% if member_profile and member_profile.photo_url %}
+                    <img src="{{ member_profile.photo_url }}" alt="" loading="lazy" data-avatar-image>
+                    <span aria-hidden="true" hidden data-avatar-fallback>{{ member.user.full_name[:1]|upper }}</span>
+                  {% else %}
+                    <span aria-hidden="true">{{ member.user.full_name[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+                <div class="nk-org-member-copy">
+                  <div class="nk-org-member-name-line">
+                    <h3>{{ member.user.full_name }}</h3>
+                    {% if member.user_id == membership.user_id %}
+                      <span class="nk-org-member-you">You</span>
+                    {% endif %}
+                  </div>
+                  {% if member_profile and member_profile.headline %}
+                    <p class="nk-org-member-headline">{{ member_profile.headline }}</p>
+                  {% endif %}
+                  <div class="nk-org-member-details">
+                    <span class="nk-org-member-role nk-org-member-role-{{ member.role }}">{{ member.role|replace('_', ' ')|title }}</span>
+                    <span class="nk-org-member-status">Active</span>
+                    {% if member.created_at %}
+                      <span>Joined {{ member.created_at.strftime('%d %b %Y') }}</span>
+                    {% endif %}
+                  </div>
+                  {% if member_profile %}
+                    <a class="nk-org-member-profile-link" href="{{ member_profile.profile_url }}">View profile <span aria-hidden="true">→</span></a>
+                  {% endif %}
+                </div>
+              </div>
+
+              {% set can_remove_member = member.role != 'owner' and membership.role in ['owner', 'admin'] and (member.role != 'admin' or membership.role == 'owner') %}
+              {% if membership.role == 'owner' and member.role != 'owner' or can_remove_member %}
+                <div class="nk-org-member-actions">
+                  {% if membership.role == 'owner' and member.role != 'owner' %}
+                    <form
+                      class="nk-org-member-role-form"
+                      method="post"
+                      action="{{ url_for('companies.html_change_member_role', organization_id=organization.id, membership_id=member.id) }}"
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <label class="visually-hidden" for="member-role-{{ member.id }}">Role for {{ member.user.full_name }}</label>
+                      <select class="form-select form-select-sm" id="member-role-{{ member.id }}" name="role" aria-label="Role for {{ member.user.full_name }}">
+                        {% for role, label in [('admin', 'Administrator'), ('recruiter', 'Recruiter'), ('member', 'Member')] %}
+                          <option value="{{ role }}" {% if member.role == role %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                      <button class="btn nk-members-btn-outline" type="submit" data-role-change="{{ member.id }}">Update role</button>
+                    </form>
+                  {% endif %}
+                  {% if can_remove_member %}
+                    <form
+                      method="post"
+                      action="{{ url_for('companies.html_remove_member', organization_id=organization.id, membership_id=member.id) }}"
+                      data-member-remove-form
+                      data-confirm="Remove {{ member.user.full_name }} from this organization? They will lose workspace access."
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn nk-members-btn-danger" type="submit" data-member-remove="{{ member.id }}">Remove</button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+        <p class="nk-org-members-no-results" hidden data-member-no-results>
+          No members match your search.
+          <a href="{{ url_for('companies.members_page', organization_id=organization.id) }}">Clear search</a>
+        </p>
+
+        {% if not search_query and members_total == 1 and members[0].user_id == membership.user_id %}
+          <div class="nk-org-members-solo-state" role="status">
+            <span aria-hidden="true">✦</span>
+            <p>You’re the only active member. Add a colleague when you’re ready to share access to this workspace.</p>
+          </div>
+        {% endif %}
+      {% elif search_query %}
+        <p class="nk-org-members-results" role="status" aria-live="polite" data-member-results data-total="{{ members_total }}">
+          Showing 0 of {{ members_total }} members
+        </p>
+        <p class="nk-org-members-no-results">
+          No members match your search.
+          <a href="{{ url_for('companies.members_page', organization_id=organization.id) }}">Clear search</a>
+        </p>
+      {% else %}
+        <div class="nk-org-members-empty" role="status">
+          <span class="nk-org-members-empty-icon" aria-hidden="true">♧</span>
+          <h3>No active members found</h3>
+          <p>When active members are added, they will appear here.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="nk-org-members-sidebar" aria-label="Membership management">
+      {% if membership.role in ['owner', 'admin'] %}
+        <section class="nk-org-members-panel">
+          <div class="nk-org-members-panel-heading">
+            <span class="nk-org-members-panel-icon" aria-hidden="true">＋</span>
+            <div>
+              <p class="nk-org-members-kicker">Workspace access</p>
+              <h2>Add a member</h2>
+            </div>
+          </div>
+          <p class="nk-org-members-panel-copy">Add an existing active, verified Nkabom account by email.</p>
+          <form method="post" action="{{ url_for('companies.html_add_member', organization_id=organization.id) }}" class="nk-org-add-member-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+              <label for="member-email">Account email</label>
+              <input class="form-control" id="member-email" name="email" type="email" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="member-new-role">Organization role</label>
+              <select class="form-select" id="member-new-role" name="role">
+                {% if membership.role == 'owner' %}
+                  <option value="admin">Administrator</option>
+                {% endif %}
+                <option value="recruiter">Recruiter</option>
+                <option value="member" selected>Member</option>
+              </select>
+            </div>
+            <button class="btn nk-members-btn-primary" type="submit">Add to organization</button>
+          </form>
+        </section>
+        <section class="nk-org-members-panel nk-org-members-permissions">
+          <p class="nk-org-members-kicker">Roles and access</p>
+          <h2>Who can manage members?</h2>
+          <p>Owners can assign roles and manage membership. Administrators can add members and remove eligible non-administrators.</p>
+        </section>
+      {% else %}
+        <section class="nk-org-members-panel nk-org-members-permissions">
+          <p class="nk-org-members-kicker">Your access</p>
+          <h2>{{ membership.role|replace('_', ' ')|title }}</h2>
+          <p>You can view active members. Membership management controls are limited to authorized organization administrators.</p>
+        </section>
+      {% endif %}
+      {% if organization.visibility == 'public' %}
+        <a class="nk-org-members-public-link" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">
+          <span aria-hidden="true">↗</span>
+          <span><strong>Public organization profile</strong><small>See the information visible to visitors</small></span>
+        </a>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/organization_members.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs · {{ organization.name }} · Nkabom{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/organization_jobs.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-org-jobs-page">
+  <header class="nk-org-jobs-header">
+    <div class="nk-org-jobs-identity">
+      <div class="nk-org-jobs-logo" aria-hidden="true">
+        {% if organization.logo_key %}
+          <img
+            src="{{ url_for('companies.api_organization_media', organization_id=organization.id, slot='logo') }}"
+            alt=""
+            width="64"
+            height="64"
+          >
+        {% else %}
+          <span>{{ organization.name[:1]|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="nk-org-jobs-heading">
+        <p class="nk-org-jobs-eyebrow">Organization workspace</p>
+        <h1>{{ organization.name }}</h1>
+        <div class="nk-org-jobs-meta">
+          <span class="nk-org-jobs-role">{{ membership.role|replace('_', ' ')|title }}</span>
+          {% if organization.visibility == "public" %}
+            <a href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">Organization profile</a>
+          {% else %}
+            <span class="nk-org-jobs-private">Private organization</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% if can_manage %}
+      <a class="nk-org-jobs-primary" href="{{ url_for('jobs.new_job', organization_id=organization.id) }}">
+        <span aria-hidden="true">+</span> Post a Job
+      </a>
+    {% endif %}
+  </header>
+
+  <div class="nk-org-jobs-title-row">
+    <div>
+      <p class="nk-org-jobs-eyebrow">Recruitment</p>
+      <h2>Jobs</h2>
+      <p>
+        {% if can_manage %}
+          Create opportunities, track their status, and review applications from one workspace.
+        {% else %}
+          Explore currently published opportunities from your organization.
+        {% endif %}
+      </p>
+    </div>
+    {% if can_manage %}
+      <a class="nk-org-jobs-dashboard-link" href="{{ url_for('companies.dashboard', organization_id=organization.id) }}">
+        <span aria-hidden="true">←</span> Dashboard
+      </a>
+    {% endif %}
+  </div>
+
+  {% if can_manage and metrics %}
+    {% set total_jobs = metrics.jobs.published + metrics.jobs.draft + metrics.jobs.paused + metrics.jobs.closed + metrics.jobs.archived %}
+    <section class="nk-org-jobs-overview" aria-label="Job overview">
+      <article class="nk-org-jobs-metric nk-org-jobs-metric-total">
+        <span>Total jobs</span><strong>{{ total_jobs }}</strong>
+      </article>
+      <article class="nk-org-jobs-metric nk-org-jobs-metric-published">
+        <span>Published</span><strong>{{ metrics.jobs.published - expired_jobs_count }}</strong>
+      </article>
+      <article class="nk-org-jobs-metric">
+        <span>Draft</span><strong>{{ metrics.jobs.draft }}</strong>
+      </article>
+      <article class="nk-org-jobs-metric nk-org-jobs-metric-paused">
+        <span>Paused</span><strong>{{ metrics.jobs.paused }}</strong>
+      </article>
+      <article class="nk-org-jobs-metric nk-org-jobs-metric-closed">
+        <span>Closed / expired</span><strong>{{ metrics.jobs.closed + expired_jobs_count }}</strong>
+      </article>
+      <article class="nk-org-jobs-metric">
+        <span>Archived</span><strong>{{ metrics.jobs.archived }}</strong>
+      </article>
+    </section>
+  {% endif %}
+
+  <section class="nk-org-jobs-list-section" aria-labelledby="org-jobs-list-heading">
+    <div class="nk-org-jobs-list-heading">
+      <div>
+        <h2 id="org-jobs-list-heading">{% if can_manage %}All job listings{% else %}Published opportunities{% endif %}</h2>
+        <p>
+          {% if can_manage %}
+            {{ jobs.total }} job{{ '' if jobs.total == 1 else 's' }} in this organization
+          {% else %}
+            {{ jobs.total }} published opportunit{{ 'y' if jobs.total == 1 else 'ies' }}
+          {% endif %}
+        </p>
+      </div>
+      {% if jobs.pages > 1 %}
+        <span class="nk-org-jobs-page-count">Page {{ jobs.page }} of {{ jobs.pages }}</span>
+      {% endif %}
+    </div>
+
+    {% if jobs.items %}
+      <div class="nk-org-jobs-table-wrap">
+        <table class="nk-org-jobs-table">
+          <thead>
+            <tr>
+              <th scope="col">Job title</th>
+              <th scope="col">Status</th>
+              <th scope="col">Location</th>
+              <th scope="col">Employment</th>
+              <th scope="col">Dates</th>
+              {% if can_manage %}<th scope="col">Applications</th>{% endif %}
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs.items %}
+              {% set status = effective_job_statuses.get(job.id, job.status) %}
+              <tr>
+                <td data-label="Job title">
+                  <div class="nk-org-job-title">
+                    <strong>{{ job.title }}</strong>
+                    {% if can_manage and job.description %}
+                      <span>{{ job.description|striptags|truncate(105, true, '…') }}</span>
+                    {% endif %}
+                  </div>
+                </td>
+                <td data-label="Status">
+                  <span class="nk-org-job-status nk-org-job-status-{{ status }}">
+                    <span aria-hidden="true"></span>{{ status|replace('_', ' ')|title }}
+                  </span>
+                </td>
+                <td data-label="Location">{{ job.location or "—" }}</td>
+                <td data-label="Employment">{{ job.employment_type|replace('_', ' ')|title }}</td>
+                <td data-label="Dates">
+                  <div class="nk-org-job-dates">
+                    {% if job.published_at %}
+                      <span>Published {{ job.published_at.strftime('%d %b %Y') }}</span>
+                    {% else %}
+                      <span>Created {{ job.created_at.strftime('%d %b %Y') if job.created_at else "—" }}</span>
+                    {% endif %}
+                    {% if job.updated_at and job.updated_at != job.created_at %}
+                      <span>Updated {{ job.updated_at.strftime('%d %b %Y') }}</span>
+                    {% endif %}
+                  </div>
+                </td>
+                {% if can_manage %}
+                  <td data-label="Applications">
+                    {{ application_counts.get(job.id, 0) }}
+                    application{{ '' if application_counts.get(job.id, 0) == 1 else 's' }}
+                  </td>
+                {% endif %}
+                <td data-label="Actions">
+                  <div class="nk-org-job-actions">
+                    {% if organization.visibility == "public" and status == "published" %}
+                      <a class="nk-org-job-action-link" href="{{ url_for('jobs.detail', job_id=job.id) }}">View Job</a>
+                    {% endif %}
+                    {% if can_manage %}
+                      <a class="nk-org-job-action-link" href="{{ url_for('jobs.edit_job', job_id=job.id) }}">Edit Job</a>
+                      <a class="nk-org-job-action-link" href="{{ url_for('applications.employer_applications', organization_id=organization.id, job_id=job.id) }}">Applications</a>
+                      {% if actions_by_job.get(job.id) %}
+                        <details class="nk-org-job-status-menu">
+                          <summary>Change status</summary>
+                          <div class="nk-org-job-status-options">
+                            {% for target_status in actions_by_job.get(job.id, []) %}
+                              <form
+                                method="post"
+                                action="{{ url_for('jobs.html_change_status', job_id=job.id, status=target_status) }}"
+                                {% if target_status in ['closed', 'archived'] %}
+                                  data-confirm="Are you sure you want to {{ target_status }} this job?"
+                                {% endif %}
+                              >
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button
+                                  class="nk-org-job-action-button{% if target_status in ['closed', 'archived'] %} nk-org-job-action-caution{% endif %}"
+                                  type="submit"
+                                >{{ target_status|replace('_', ' ')|title }}</button>
+                              </form>
+                            {% endfor %}
+                          </div>
+                        </details>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if jobs.pages > 1 %}
+        <nav class="nk-org-jobs-pagination" aria-label="Job listing pages">
+          {% if jobs.has_prev %}
+            <a href="{{ url_for('jobs.organization_jobs', organization_id=organization.id, page=jobs.prev_num, per_page=jobs.per_page) }}">← Previous</a>
+          {% else %}
+            <span aria-disabled="true">← Previous</span>
+          {% endif %}
+          <div class="nk-org-jobs-page-numbers">
+            {% for page_number in jobs.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+              {% if page_number %}
+                {% if page_number == jobs.page %}
+                  <span aria-current="page">{{ page_number }}</span>
+                {% else %}
+                  <a href="{{ url_for('jobs.organization_jobs', organization_id=organization.id, page=page_number, per_page=jobs.per_page) }}" aria-label="Page {{ page_number }}">{{ page_number }}</a>
+                {% endif %}
+              {% else %}
+                <span aria-hidden="true">…</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% if jobs.has_next %}
+            <a href="{{ url_for('jobs.organization_jobs', organization_id=organization.id, page=jobs.next_num, per_page=jobs.per_page) }}">Next →</a>
+          {% else %}
+            <span aria-disabled="true">Next →</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% elif can_manage %}
+      <div class="nk-org-jobs-empty">
+        <div class="nk-org-jobs-empty-mark" aria-hidden="true">＋</div>
+        <h3>No jobs have been created yet</h3>
+        <p>Post your first opportunity to introduce your organization to qualified candidates.</p>
+        <a class="nk-org-jobs-primary" href="{{ url_for('jobs.new_job', organization_id=organization.id) }}">Post a Job</a>
+      </div>
+    {% else %}
+      <div class="nk-org-jobs-empty nk-org-jobs-empty-member">
+        <div class="nk-org-jobs-empty-mark" aria-hidden="true">⌕</div>
+        <h3>No published jobs available</h3>
+        <p>There are no currently published opportunities to display.</p>
+        {% if organization.visibility == "public" %}
+          <a class="nk-org-jobs-secondary" href="{{ url_for('companies.organization_profile', slug=organization.slug) }}">View organization profile</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/organization_jobs.js') }}" defer></script>
+{% endblock %}

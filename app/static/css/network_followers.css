@@ -1,0 +1,437 @@
+.nk-followers-page {
+  max-width: 1160px;
+}
+
+.nk-followers-page [hidden] {
+  display: none !important;
+}
+
+.nk-followers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.nk-followers-eyebrow {
+  margin: 0 0 0.15rem;
+  color: var(--nk-brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.nk-followers-title {
+  margin: 0 0 0.3rem;
+  color: var(--nk-navy);
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.nk-followers-intro {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.94rem;
+}
+
+.nk-followers-profile-link {
+  flex: 0 0 auto;
+}
+
+.nk-followers-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(250px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-followers-main,
+.nk-followers-sidebar,
+.nk-followers-surface {
+  min-width: 0;
+}
+
+.nk-followers-surface,
+.nk-followers-sidebar-surface {
+  margin-bottom: 1rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-followers-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1.35rem 1rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-followers-section-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.nk-followers-section-heading p {
+  margin: 0.18rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+}
+
+.nk-followers-count {
+  color: var(--nk-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.nk-followers-search {
+  padding: 1rem 1.35rem 0;
+}
+
+.nk-followers-search .form-control {
+  min-height: 42px;
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.91rem;
+}
+
+.nk-followers-search .form-control:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-followers-search-help {
+  margin: 0.35rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.76rem;
+}
+
+.nk-follower-list {
+  padding: 0 1.35rem;
+}
+
+.nk-follower-record {
+  display: flex;
+  gap: 1rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-follower-record:last-child {
+  border-bottom: 0;
+}
+
+.nk-follower-avatar {
+  display: flex;
+  flex: 0 0 3.35rem;
+  align-items: center;
+  justify-content: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  overflow: hidden;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-follower-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-follower-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.nk-follower-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.nk-follower-identity {
+  min-width: 0;
+}
+
+.nk-follower-name {
+  display: inline-block;
+  color: var(--nk-navy);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.nk-follower-name:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-follower-private {
+  display: block;
+  margin-top: 0.18rem;
+  color: var(--nk-text-muted);
+  font-size: 0.76rem;
+}
+
+.nk-follower-headline {
+  margin: 0.2rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.87rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nk-follower-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  margin-top: 0.38rem;
+  color: var(--nk-text-muted);
+  font-size: 0.78rem;
+}
+
+.nk-follower-meta span + span::before {
+  margin-right: 0.7rem;
+  color: var(--nk-border-strong);
+  content: "·";
+}
+
+.nk-follower-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.nk-follower-actions form {
+  margin: 0;
+}
+
+.nk-follower-actions .btn {
+  white-space: nowrap;
+}
+
+.nk-followers-filter-empty {
+  margin: 0;
+  padding: 1.3rem 1.35rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.nk-followers-empty {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 2.3rem;
+  text-align: center;
+}
+
+.nk-followers-empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin-bottom: 0.8rem;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.nk-followers-empty h3 {
+  margin: 0 0 0.4rem;
+  color: var(--nk-navy);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.nk-followers-empty p {
+  margin: 0 auto 1.15rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.88rem;
+}
+
+.nk-followers-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.nk-followers-pagination {
+  padding: 0 1.35rem 1.15rem;
+}
+
+.nk-followers-pagination .page-link {
+  color: var(--nk-brand);
+  border-color: var(--nk-border);
+}
+
+.nk-followers-sidebar-surface {
+  padding: 1.1rem 1.2rem;
+}
+
+.nk-followers-sidebar-title {
+  margin: 0 0 0.7rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-followers-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-followers-nav a {
+  display: block;
+  padding: 0.48rem 0.6rem;
+  color: var(--nk-text-secondary);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nk-followers-nav a:hover,
+.nk-followers-nav a:focus-visible {
+  color: var(--nk-navy);
+  background: var(--nk-surface);
+}
+
+.nk-followers-nav a.is-active {
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  font-weight: 700;
+}
+
+.nk-followers-sidebar-copy {
+  margin: 0 0 0.85rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+}
+
+.nk-followers-profile-shortcut {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--nk-brand);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.nk-followers-profile-shortcut:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-followers-pagination .pagination {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 991.98px) {
+  .nk-followers-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-followers-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .nk-followers-sidebar-surface {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .nk-follower-heading {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .nk-follower-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-followers-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-followers-profile-link {
+    width: 100%;
+  }
+
+  .nk-followers-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-followers-section-heading,
+  .nk-followers-search {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-follower-list {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-follower-record {
+    gap: 0.75rem;
+  }
+
+  .nk-follower-avatar {
+    flex-basis: 2.85rem;
+    width: 2.85rem;
+    height: 2.85rem;
+  }
+
+  .nk-follower-actions {
+    width: 100%;
+  }
+
+  .nk-follower-actions > *,
+  .nk-follower-actions form,
+  .nk-follower-actions .btn {
+    max-width: 100%;
+  }
+
+  .nk-followers-pagination {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}

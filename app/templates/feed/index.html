@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}Professional feed - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/feed.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro avatar(name, photo_url=None, size_class='nk-avatar-md') %}
+  {% if photo_url %}
+    <img src="{{ photo_url }}" alt="{{ name }}" class="nk-avatar {{ size_class }}">
+  {% else %}
+    <span class="nk-avatar {{ size_class }}" aria-hidden="true">{{ (name or 'U')[:1]|upper }}</span>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<section class="container nk-feed-container py-4">
+  {% if current_user.is_authenticated and sidebar %}
+    <h1 class="visually-hidden">Professional feed</h1>
+    <div class="nk-feed-grid">
+      <!-- Left Column — Profile & Navigation (~23%) -->
+      <aside class="nk-feed-left" aria-label="Your profile and shortcuts">
+        <div class="nk-feed-rail-sticky">
+          <div class="nk-feed-card">
+            <div class="nk-profile-banner" aria-hidden="true"></div>
+            <div class="nk-profile-identity">
+              <a href="{{ url_for('profiles.my_profile') }}" class="d-inline-block text-decoration-none">
+                {{ avatar(current_user.full_name, sidebar.profile_photo_url, 'nk-avatar-xl') }}
+              </a>
+              <a class="nk-profile-name" href="{{ url_for('profiles.my_profile') }}">{{ current_user.full_name }}</a>
+              {% if sidebar.headline %}
+                <div class="nk-profile-headline">{{ sidebar.headline }}</div>
+              {% endif %}
+              {% if sidebar.location %}
+                <div class="nk-profile-location">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span>{{ sidebar.location }}</span>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if sidebar.completion is not none %}
+              <div class="nk-profile-section">
+                <div class="d-flex justify-content-between align-items-center small">
+                  <span class="fw-semibold text-dark">Profile completion</span>
+                  <span class="fw-bold text-primary">{{ sidebar.completion.percentage }}%</span>
+                </div>
+                <div
+                  class="nk-completion-track"
+                  role="progressbar"
+                  aria-valuenow="{{ sidebar.completion.percentage }}"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-label="Profile completion percentage"
+                >
+                  <div class="nk-completion-bar" style="width: {{ sidebar.completion.percentage }}%"></div>
+                </div>
+                {% if not sidebar.completion.complete and sidebar.completion.missing %}
+                  <div class="text-muted small">{{ sidebar.completion.missing[0] }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="nk-profile-section">
+              <a class="nk-stat-link" href="{{ url_for('network.connections') }}">
+                <span>Connections</span>
+                <span class="nk-stat-count">{{ sidebar.connection_count }}</span>
+              </a>
+              <a class="nk-stat-link" href="{{ url_for('network.incoming_requests') }}">
+                <span>Pending requests</span>
+                <span class="nk-stat-count">{{ sidebar.pending_request_count }}</span>
+              </a>
+              <a class="nk-stat-link" href="{{ url_for('notifications.index') }}">
+                <span>Unread notifications</span>
+                <span class="nk-stat-count">{{ sidebar.unread_notifications }}</span>
+              </a>
+            </div>
+
+            <div class="nk-profile-section d-grid gap-2">
+              <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+              <a class="btn btn-link btn-sm text-decoration-none p-0" href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a>
+            </div>
+          </div>
+
+          <nav class="nk-feed-card p-2" aria-label="Workspace shortcuts">
+            <ul class="nk-shortcut-list">
+              <li>
+                <a class="nk-shortcut-link" href="{{ url_for('network.connections') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                  <span>My Network</span>
+                </a>
+              </li>
+              <li>
+                <a class="nk-shortcut-link" href="{{ url_for('jobs.saved') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>Saved Jobs</span>
+                </a>
+              </li>
+              <li>
+                <a class="nk-shortcut-link" href="{{ url_for('applications.index') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  <span>My Applications</span>
+                </a>
+              </li>
+              <li>
+                <a class="nk-shortcut-link" href="{{ url_for('companies.my_organizations') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 21h18"></path>
+                    <path d="M5 21V7l8-4v18"></path>
+                    <path d="M19 21V11l-6-4"></path>
+                  </svg>
+                  <span>Organizations</span>
+                </a>
+              </li>
+              <li>
+                <a class="nk-shortcut-link" href="{{ url_for('messaging.index') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>Messaging</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Centre Column — Post Composer & Feed (~52%) -->
+      <div class="nk-feed-center">
+        <div class="nk-feed-card nk-composer-card mb-3">
+          <div class="nk-composer-top">
+            {{ avatar(current_user.full_name, sidebar.profile_photo_url, 'nk-avatar-md') }}
+            <a
+              class="nk-composer-trigger"
+              href="{{ url_for('feed.new_post') }}"
+              data-feed-open-composer="text"
+            >
+              Share a professional update...
+            </a>
+          </div>
+          <div class="nk-composer-toolbar">
+            <div class="d-flex flex-wrap gap-1">
+              <a
+                class="nk-composer-tool nk-composer-tool-photo"
+                href="{{ url_for('feed.new_post') }}"
+                data-feed-open-composer="photo"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Photo</span>
+              </a>
+              <a
+                class="nk-composer-tool nk-composer-tool-video"
+                href="{{ url_for('feed.new_post') }}"
+                data-feed-open-composer="video"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+                <span>Video</span>
+              </a>
+            </div>
+            <a
+              class="btn nk-btn-primary btn-sm"
+              href="{{ url_for('feed.new_post') }}"
+              data-feed-open-composer="text"
+            >Create a post</a>
+          </div>
+
+          <form
+            id="feed-composer-form"
+            class="nk-composer-form"
+            method="post"
+            action="{{ url_for('feed.new_post') }}"
+            enctype="multipart/form-data"
+            hidden
+          >
+            {{ post_form.hidden_tag() }}
+            <div class="mb-2">
+              <label class="visually-hidden" for="feed-composer-content">Share a professional update</label>
+              <textarea
+                id="feed-composer-content"
+                name="content"
+                class="form-control nk-composer-textarea"
+                rows="4"
+                maxlength="5000"
+                placeholder="What would you like to share with your network?"
+              ></textarea>
+            </div>
+            <div class="mb-2">
+              <input
+                id="feed-composer-media"
+                name="media"
+                type="file"
+                class="visually-hidden"
+                accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                aria-label="Attach an image or video"
+              >
+              <div id="feed-composer-file-chip" class="nk-file-chip" hidden>
+                <span id="feed-composer-file-name" class="text-truncate"></span>
+                <button type="button" class="btn-close btn-sm" id="feed-composer-file-clear" aria-label="Remove attachment"></button>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <label class="small text-secondary mb-0" for="feed-composer-audience">Audience</label>
+                <select id="feed-composer-audience" name="audience" class="form-select form-select-sm w-auto">
+                  <option value="public">Public</option>
+                  <option value="connections">Connections</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn nk-btn-outline btn-sm" data-feed-close-composer>Cancel</button>
+                <button type="submit" class="btn nk-btn-primary btn-sm">Start a post</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {% include "feed/_post_list.html" %}
+      </div>
+
+      <!-- Right Column — Discovery & Opportunities (~25%) -->
+      <aside class="nk-feed-right" aria-label="Suggested professionals, jobs, and organizations">
+        <div class="nk-feed-rail-sticky">
+          <div class="nk-feed-card nk-rail-card">
+            <h2 class="nk-rail-heading">Suggested professionals</h2>
+            {% if sidebar.suggested_professionals %}
+              {% for person in sidebar.suggested_professionals %}
+                <div class="nk-suggestion-row">
+                  <div class="d-flex align-items-start gap-2 min-w-0">
+                    <a href="{{ person.profile_url }}" class="text-decoration-none flex-shrink-0">
+                      {{ avatar(person.full_name, person.profile_photo_url, 'nk-avatar-sm') }}
+                    </a>
+                    <div class="min-w-0">
+                      <a class="nk-rail-item-title text-decoration-none text-truncate" href="{{ person.profile_url }}">{{ person.full_name }}</a>
+                      {% if person.headline %}
+                        <span class="nk-rail-item-meta text-truncate">{{ person.headline }}</span>
+                      {% elif person.location %}
+                        <span class="nk-rail-item-meta text-truncate">{{ person.location }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <form method="post" action="{{ url_for('network.html_send_request', user_id=person.id) }}" class="flex-shrink-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn nk-btn-outline nk-connect-btn" type="submit">Connect</button>
+                  </form>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="small text-muted mb-0">No new suggestions right now.</p>
+            {% endif %}
+            <a class="nk-rail-footer-link" href="{{ url_for('search.people') }}">Discover Professionals →</a>
+          </div>
+
+          <div class="nk-feed-card nk-rail-card">
+            <h2 class="nk-rail-heading">Recommended jobs</h2>
+            {% if sidebar.relevant_jobs %}
+              {% for job in sidebar.relevant_jobs %}
+                <a class="nk-rail-item" href="{{ url_for('jobs.detail', job_id=job.id) }}">
+                  <span class="nk-rail-item-title">{{ job.title }}</span>
+                  <span class="nk-rail-item-meta">
+                    {{ job.organization.name }}{% if job.region %} · {{ job.region.name }}{% endif %}
+                  </span>
+                </a>
+              {% endfor %}
+            {% else %}
+              <p class="small text-muted mb-0">No open jobs posted yet.</p>
+            {% endif %}
+            <a class="nk-rail-footer-link" href="{{ url_for('jobs.index') }}">View all jobs →</a>
+          </div>
+
+          {% if sidebar.discover_organizations %}
+            <div class="nk-feed-card nk-rail-card">
+              <h2 class="nk-rail-heading">Discover organizations</h2>
+              {% for org in sidebar.discover_organizations %}
+                <a class="nk-rail-item" href="{{ url_for('companies.organization_profile', slug=org.slug) }}">
+                  <span class="nk-rail-item-title">{{ org.name }}</span>
+                  <span class="nk-rail-item-meta">
+                    {% if org.industry %}{{ org.industry.name }}{% endif %}{% if org.industry and org.region %} · {% endif %}{% if org.region %}{{ org.region.name }}{% endif %}{% if not org.industry and not org.region %}{{ org.organization_type|replace('_', ' ')|title }}{% endif %}
+                  </span>
+                </a>
+              {% endfor %}
+              <a class="nk-rail-footer-link" href="{{ url_for('companies.public_organizations') }}">Explore organizations →</a>
+            </div>
+          {% endif %}
+
+          <div class="nk-feed-card nk-rail-card">
+            <h2 class="nk-rail-heading">Recent notifications</h2>
+            {% if sidebar.recent_activity %}
+              {% for item in sidebar.recent_activity %}
+                <a class="nk-rail-item" href="{{ item.href or url_for('notifications.index') }}">
+                  <span class="nk-rail-item-title {% if not item.read %}fw-bold{% endif %}">{{ item.message }}</span>
+                  <span class="nk-rail-item-meta">
+                    {{ item.category|title }}{% if item.created_at %} · {{ item.created_at[:10] }}{% endif %}
+                  </span>
+                </a>
+              {% endfor %}
+            {% else %}
+              <p class="small text-muted mb-0">You are all caught up.</p>
+            {% endif %}
+            <a class="nk-rail-footer-link" href="{{ url_for('notifications.index') }}">See all notifications →</a>
+          </div>
+
+          <div class="nk-useful-links" aria-label="Useful Nkabom links">
+            <a href="{{ url_for('search.people') }}">People</a>
+            <a href="{{ url_for('jobs.index') }}">Jobs</a>
+            <a href="{{ url_for('companies.public_organizations') }}">Organizations</a>
+            <a href="{{ url_for('notifications.preferences') }}">Preferences</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  {% else %}
+    <div class="nk-feed-grid-single">
+      <div class="mb-4">
+        <h1 class="h3 fw-bold text-dark mb-1">Professional feed</h1>
+        <p class="text-secondary mb-0">Public updates from the Nkabom professional community. <a href="{{ url_for('auth.login') }}">Sign in</a> to post, react, and connect.</p>
+      </div>
+      {% include "feed/_post_list.html" %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/feed.js') }}" defer></script>
+{% endblock %}

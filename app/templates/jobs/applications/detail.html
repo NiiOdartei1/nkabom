@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if job_public or recruiter %}Application · {{ application.job.title }} · Nkabom{% else %}Application details · Nkabom{% endif %}
+{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/application_detail.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-application-detail-page">
+  <a
+    class="nk-application-detail-back"
+    href="{{ url_for('applications.index') if not recruiter else url_for('applications.employer_applications', organization_id=application.job.organization_id, job_id=application.job_id) }}"
+  >
+    <span aria-hidden="true">←</span>
+    {{ 'My Applications' if not recruiter else 'Applications' }}
+  </a>
+
+  <header class="nk-application-detail-header">
+    <div class="nk-application-detail-identity">
+      {% if job_public or recruiter %}
+        <div class="nk-application-detail-logo" aria-hidden="true">
+          {% if application.job.organization.logo_key and application.job.organization.visibility == 'public' %}
+            <img
+              src="{{ url_for('companies.public_organization_media', slug=application.job.organization.slug, slot='logo') }}"
+              alt=""
+              width="56"
+              height="56"
+            >
+          {% else %}
+            <span>{{ application.job.organization.name[:1]|upper }}</span>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="nk-application-detail-logo nk-application-detail-logo-muted" aria-hidden="true">—</div>
+      {% endif %}
+
+      <div class="nk-application-detail-title">
+        <p class="nk-application-detail-eyebrow">Application details</p>
+        <h1>
+          {% if job_public or recruiter %}{{ application.job.title }}{% else %}Opportunity no longer available{% endif %}
+        </h1>
+        {% if job_public or recruiter %}
+          {% if application.job.organization.visibility == 'public' %}
+            <a class="nk-application-detail-organization" href="{{ url_for('companies.organization_profile', slug=application.job.organization.slug) }}">
+              {{ application.job.organization.name }}
+            </a>
+          {% else %}
+            <span class="nk-application-detail-organization">{{ application.job.organization.name }}</span>
+          {% endif %}
+        {% else %}
+          <p class="nk-application-detail-organization">Job details are no longer public.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% set current_status = status_presentation.get(application.status) %}
+    <span class="nk-application-detail-status{% if current_status %} nk-application-detail-status-{{ current_status.class }}{% else %} nk-application-detail-status-unknown{% endif %}">
+      <span class="nk-application-detail-status-dot" aria-hidden="true"></span>
+      {% if current_status %}{{ current_status.label }}{% else %}{{ application.status|replace('_', ' ')|title }}{% endif %}
+    </span>
+  </header>
+
+  <div class="nk-application-detail-meta" aria-label="Application summary">
+    {% if application.submitted_at %}
+      <div><span>Submitted</span><strong><time datetime="{{ application.submitted_at.isoformat() }}">{{ application.submitted_at.strftime('%d %b %Y at %H:%M') }}</time></strong></div>
+    {% endif %}
+  </div>
+
+  <div class="nk-application-detail-layout">
+    <main class="nk-application-detail-main">
+      {% if not recruiter and not job_public %}
+        <div class="nk-application-unavailable-notice" role="status">
+          <span aria-hidden="true">i</span>
+          <p>This opportunity is no longer publicly available. Your application record and submitted information remain available below.</p>
+        </div>
+      {% endif %}
+
+      <article class="nk-application-detail-panel" aria-labelledby="submitted-info-heading">
+        <div class="nk-application-detail-panel-heading">
+          <span class="nk-application-detail-step" aria-hidden="true">01</span>
+          <div>
+            <p class="nk-application-detail-eyebrow">{{ 'Candidate submission' if recruiter else 'Your submission' }}</p>
+            <h2 id="submitted-info-heading">{{ 'Application information' if recruiter else 'What you submitted' }}</h2>
+          </div>
+        </div>
+
+        {% if recruiter %}
+          <p class="nk-application-submitted-at">
+            Submitted{% if application.submitted_at %} <time datetime="{{ application.submitted_at.isoformat() }}">{{ application.submitted_at.strftime('%d %b %Y at %H:%M') }}</time>{% endif %}
+          </p>
+          <p><a href="{{ summary.applicant.profile_url }}">{{ summary.applicant.full_name }}'s professional profile</a></p>
+        {% endif %}
+
+        {% if application.cover_letter %}
+          <section class="nk-application-submission-block" aria-labelledby="cover-letter-heading">
+            <h3 id="cover-letter-heading">{{ 'Cover letter' if recruiter else 'Your application message' }}</h3>
+            <div class="nk-application-submitted-text">{{ application.cover_letter }}</div>
+          </section>
+        {% endif %}
+
+        <section class="nk-application-submission-block nk-application-documents" aria-labelledby="documents-heading">
+          <div class="nk-application-subsection-heading">
+            <div>
+              <h3 id="documents-heading">Submitted documents</h3>
+              <p>These are the files attached when you submitted this application.</p>
+            </div>
+            {% if application.documents %}
+              <span class="nk-application-document-count">{{ application.documents|length }}</span>
+            {% endif %}
+          </div>
+          {% if application.documents %}
+            <ul>
+              {% for document in application.documents %}
+                <li>
+                  <span class="nk-application-document-icon" aria-hidden="true">↗</span>
+                  <div class="nk-application-document-info">
+                    <a href="{{ url_for('applications.html_document', application_id=application.id, document_id=document.id) }}">{{ document.original_name }}</a>
+                    <span>{{ document.document_type }}</span>
+                  </div>
+                  <a class="nk-application-document-open" href="{{ url_for('applications.html_document', application_id=application.id, document_id=document.id) }}" aria-label="Download {{ document.original_name }}">Download</a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="nk-application-no-documents">No documents were submitted with this application.</p>
+          {% endif %}
+        </section>
+      </article>
+
+      {% if recruiter %}
+        <article class="nk-application-detail-panel nk-application-recruiter-panel" aria-labelledby="review-heading">
+          <div class="nk-application-detail-panel-heading">
+            <span class="nk-application-detail-step" aria-hidden="true">02</span>
+            <div>
+              <p class="nk-application-detail-eyebrow">Recruiter workspace</p>
+              <h2 id="review-heading">Update application</h2>
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('applications.html_update_status', application_id=application.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="nk-application-recruiter-fields">
+              <div>
+                <label for="status">Next status</label>
+                <select id="status" name="status" required>
+                  {% for item in ['under_review', 'shortlisted', 'interview', 'offered', 'hired', 'rejected'] %}
+                    <option value="{{ item }}">{{ item|replace('_', ' ')|title }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label for="internal_note">Internal note <span>(not shared with applicant)</span></label>
+                <textarea id="internal_note" name="internal_note" rows="3" maxlength="4000"></textarea>
+              </div>
+            </div>
+            <button class="nk-application-detail-primary" type="submit">Save review</button>
+          </form>
+        </article>
+
+        <article class="nk-application-detail-panel" aria-labelledby="internal-notes-heading">
+          <div class="nk-application-detail-panel-heading">
+            <span class="nk-application-detail-step" aria-hidden="true">03</span>
+            <div>
+              <p class="nk-application-detail-eyebrow">Private to your organization</p>
+              <h2 id="internal-notes-heading">Internal recruitment notes</h2>
+            </div>
+          </div>
+          {% for note in summary.internal_notes %}
+            <div class="nk-application-internal-note">
+              <p>{{ note.content }}</p>
+              <span>{{ note.author }} · {{ note.created_at[:10] }}</span>
+            </div>
+          {% else %}
+            <p class="nk-application-no-documents">No internal notes yet.</p>
+          {% endfor %}
+        </article>
+      {% endif %}
+
+      {% if not recruiter and can_withdraw %}
+        <section class="nk-application-withdraw-panel" aria-labelledby="withdraw-heading">
+          <div>
+            <h2 id="withdraw-heading">Change your mind?</h2>
+            <p>Withdrawing will update this application’s status. You cannot undo this action here.</p>
+          </div>
+          <form method="post" action="{{ url_for('applications.html_withdraw', application_id=application.id) }}" onsubmit="return confirm('Withdraw this application? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nk-application-detail-danger" type="submit">Withdraw application</button>
+          </form>
+        </section>
+      {% endif %}
+    </main>
+
+    <aside class="nk-application-detail-sidebar" aria-label="Application status and job information">
+      <section class="nk-application-detail-panel nk-application-timeline-panel" aria-labelledby="timeline-heading">
+        <div class="nk-application-sidebar-heading">
+          <p class="nk-application-detail-eyebrow">Progress</p>
+          <h2 id="timeline-heading">Status history</h2>
+        </div>
+        {% if status_history %}
+          <ol class="nk-application-timeline">
+            {% for entry in status_history %}
+              {% set entry_status = status_presentation.get(entry.new_status) %}
+              <li{% if loop.last %} class="nk-application-timeline-current"{% endif %}>
+                <span class="nk-application-timeline-marker" aria-hidden="true"></span>
+                <div>
+                  <h3>{% if entry_status %}{{ entry_status.label }}{% else %}{{ entry.new_status|replace('_', ' ')|title }}{% endif %}</h3>
+                  {% if entry_status %}<p>{{ entry_status.description }}</p>{% endif %}
+                  {% if entry.created_at %}
+                    <time datetime="{{ entry.created_at.isoformat() }}">{{ entry.created_at.strftime('%d %b %Y at %H:%M') }}</time>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="nk-application-history-unavailable">No status history is available. The current status is <strong>{{ application.status|replace('_', ' ')|title }}</strong>.</p>
+        {% endif %}
+      </section>
+
+      <section class="nk-application-detail-panel nk-application-job-panel" aria-labelledby="job-info-heading">
+        <div class="nk-application-sidebar-heading">
+          <p class="nk-application-detail-eyebrow">Opportunity</p>
+          <h2 id="job-info-heading">Job information</h2>
+        </div>
+        {% if job_public or recruiter %}
+          <h3>{{ application.job.title }}</h3>
+          {% if application.job.organization.visibility == 'public' %}
+            <a class="nk-application-detail-company-link" href="{{ url_for('companies.organization_profile', slug=application.job.organization.slug) }}">{{ application.job.organization.name }}</a>
+          {% else %}
+            <p class="nk-application-detail-company-link">{{ application.job.organization.name }}</p>
+          {% endif %}
+          <dl class="nk-application-job-facts">
+            {% if application.job.location %}
+              <div><dt>Location</dt><dd>{{ application.job.location }}</dd></div>
+            {% endif %}
+            {% if application.job.employment_type %}
+              <div><dt>Employment</dt><dd>{{ application.job.employment_type|replace('_', ' ')|title }}</dd></div>
+            {% endif %}
+            {% if application.job.work_arrangement %}
+              <div><dt>Work arrangement</dt><dd>{{ application.job.work_arrangement|replace('_', ' ')|title }}</dd></div>
+            {% endif %}
+            {% if application.job.published_at %}
+              <div><dt>Posted</dt><dd><time datetime="{{ application.job.published_at.isoformat() }}">{{ application.job.published_at.strftime('%d %b %Y') }}</time></dd></div>
+            {% endif %}
+            {% if application.job.application_deadline %}
+              <div><dt>Deadline</dt><dd><time datetime="{{ application.job.application_deadline.isoformat() }}">{{ application.job.application_deadline.strftime('%d %b %Y') }}</time></dd></div>
+            {% endif %}
+          </dl>
+          {% if job_public %}
+            <a class="nk-application-job-link" href="{{ url_for('jobs.detail', job_id=application.job_id) }}">View public job details <span aria-hidden="true">→</span></a>
+          {% else %}
+            <p class="nk-application-job-unavailable">This job is no longer publicly available.</p>
+          {% endif %}
+        {% else %}
+          <p class="nk-application-job-unavailable">The job and organization details are no longer public. Your submitted application remains available.</p>
+        {% endif %}
+      </section>
+
+      {% if not recruiter %}
+        <a class="nk-application-back-to-list" href="{{ url_for('applications.index') }}">← Back to My Applications</a>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

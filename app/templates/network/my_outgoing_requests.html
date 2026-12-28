@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Sent Invitations - My Network - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/network_incoming_requests.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/network_outgoing_requests.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-incoming-page nk-outgoing-page py-4">
+  <header class="nk-incoming-header">
+    <div>
+      <p class="nk-incoming-eyebrow">My Network</p>
+      <h1 class="nk-incoming-title">Sent Invitations</h1>
+      <p class="nk-incoming-intro">Connection invitations you have sent are waiting for a response.</p>
+    </div>
+    <a class="btn nk-btn-primary nk-incoming-discover" href="{{ url_for('search.people') }}">Discover Professionals</a>
+  </header>
+
+  <div class="nk-incoming-layout">
+    <section class="nk-incoming-main" aria-labelledby="outgoing-list-heading">
+      <div class="nk-incoming-surface">
+        <div class="nk-incoming-section-heading">
+          <div>
+            <h2 id="outgoing-list-heading">Invitations you sent</h2>
+            <p>{{ pagination.total }} pending invitation{{ '' if pagination.total == 1 else 's' }} awaiting a response</p>
+          </div>
+          {% if requests %}
+            <span class="nk-incoming-count">{{ pagination.total }} total</span>
+          {% endif %}
+        </div>
+
+        {% if requests %}
+          <div class="nk-invitation-list">
+            {% for invitation in requests %}
+              {% set person = invitation.person %}
+              <article class="nk-invitation nk-outgoing-invitation" aria-label="Sent invitation to {{ person.full_name }}">
+                <div class="nk-invitation-avatar" aria-hidden="true">
+                  {% if person.profile_photo_url %}
+                    <img src="{{ person.profile_photo_url }}" alt="">
+                  {% else %}
+                    <span>{{ (person.full_name or 'P')[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+
+                <div class="nk-invitation-content">
+                  <div class="nk-invitation-heading">
+                    <div class="nk-invitation-identity">
+                      <div class="nk-outgoing-recipient-heading">
+                        {% if person.profile_is_public %}
+                          <a class="nk-invitation-name" href="{{ person.profile_url }}">{{ person.full_name }}</a>
+                        {% else %}
+                          <span class="nk-invitation-name">{{ person.full_name }}</span>
+                          <span class="nk-invitation-private">Profile is private</span>
+                        {% endif %}
+                        {% if invitation.status == "pending" %}
+                          <span class="nk-outgoing-status">Pending</span>
+                        {% else %}
+                          <span class="nk-outgoing-status">{{ invitation.status|capitalize }}</span>
+                        {% endif %}
+                      </div>
+                      {% if person.headline %}
+                        <p class="nk-invitation-headline">{{ person.headline }}</p>
+                      {% endif %}
+                      <div class="nk-invitation-meta">
+                        {% if person.location %}<span>{{ person.location }}</span>{% endif %}
+                        {% if invitation.sent_at %}
+                          <span>Sent {{ invitation.sent_at.strftime("%b %d, %Y") }}</span>
+                        {% endif %}
+                      </div>
+                    </div>
+
+                    <div class="nk-invitation-actions" aria-label="Sent invitation actions">
+                      {% if person.profile_is_public %}
+                        <a class="btn nk-btn-outline btn-sm" href="{{ person.profile_url }}">View Profile</a>
+                      {% endif %}
+                      {% if invitation.status == "pending" %}
+                        <form
+                          method="post"
+                          action="{{ url_for('network.html_request_action', request_id=invitation.id, action='withdraw') }}"
+                          data-request-action
+                          data-confirm="Withdraw the connection invitation sent to {{ person.full_name }}?"
+                        >
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="next" value="{{ url_for('network.outgoing_requests') }}">
+                          <button class="btn nk-outgoing-withdraw btn-sm" type="submit">Withdraw Invitation</button>
+                        </form>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="nk-incoming-empty">
+            <span class="nk-incoming-empty-mark" aria-hidden="true">N</span>
+            <h3>No pending invitations sent</h3>
+            <p>Invitations you send to other professionals will appear here while you wait for a response.</p>
+            <div class="nk-incoming-empty-actions">
+              <a class="btn nk-btn-primary" href="{{ url_for('search.people') }}">Discover Professionals</a>
+              <a class="btn nk-btn-outline" href="{{ url_for('network.connections') }}">View Connections</a>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if pagination.pages > 1 %}
+          <nav class="nk-incoming-pagination" aria-label="Sent invitation pages">
+            <ul class="pagination mb-0">
+              {% if pagination.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('network.outgoing_requests', page=pagination.prev_num) }}">Previous</a></li>
+              {% endif %}
+              <li class="page-item disabled"><span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span></li>
+              {% if pagination.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('network.outgoing_requests', page=pagination.next_num) }}">Next</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside class="nk-incoming-sidebar" aria-label="Network navigation">
+      <section class="nk-incoming-sidebar-surface">
+        <h2 class="nk-incoming-sidebar-title">Your network</h2>
+        <nav aria-label="Network sections">
+          <ul class="nk-incoming-nav">
+            <li><a href="{{ url_for('network.connections') }}">Connections</a></li>
+            <li><a href="{{ url_for('network.incoming_requests') }}">Incoming requests</a></li>
+            <li><a class="is-active" href="{{ url_for('network.outgoing_requests') }}" aria-current="page">Sent requests</a></li>
+            <li><a href="{{ url_for('network.followers', user_id=current_user.id) }}">Followers</a></li>
+            <li><a href="{{ url_for('network.following', user_id=current_user.id) }}">Following</a></li>
+          </ul>
+        </nav>
+      </section>
+
+      <section class="nk-incoming-sidebar-surface">
+        <h2 class="nk-incoming-sidebar-title">Discover professionals</h2>
+        <p class="nk-incoming-sidebar-copy">Find people whose experience and interests connect with your work.</p>
+        <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('search.people') }}">Discover Professionals</a>
+        <a class="nk-incoming-profile-link" href="{{ url_for('profiles.my_profile') }}">View My Profile</a>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/network_request_actions.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/network_outgoing_requests.js') }}" defer></script>
+{% endblock %}

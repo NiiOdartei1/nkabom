@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Licenses &amp; Certifications - Nkabom{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/profile_certifications.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% macro field_errors(field) %}
+  {% for error in field.errors %}
+    <div class="text-danger small mt-1" role="alert">{{ error }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% block content %}
+<section class="container nk-certifications-container py-4">
+  <header class="nk-certifications-header">
+    <div>
+      <a class="nk-certifications-back" href="{{ url_for('profiles.my_profile') }}">← Back to Profile</a>
+      <h1 class="nk-certifications-heading">Licenses &amp; Certifications</h1>
+      <p class="nk-certifications-intro">Share professional licenses and qualifications that demonstrate your training and expertise.</p>
+    </div>
+    <a class="btn nk-btn-primary nk-certifications-add" href="#add-certification">Add Certification</a>
+  </header>
+
+  <div class="nk-certifications-layout">
+    <div class="nk-certifications-main">
+      <section id="add-certification" class="nk-certifications-surface" aria-labelledby="add-certification-heading">
+        <div class="nk-certifications-section-heading">
+          <div>
+            <h2 id="add-certification-heading">Add a certification</h2>
+            <p>Enter the details as they appear on your credential.</p>
+          </div>
+        </div>
+        <div class="nk-certifications-form-body">
+          <form id="certification-form" method="post" action="{{ url_for('profiles.manage_certifications') }}">
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-control", maxlength="160", placeholder="e.g. Project Management Professional", required=true) }}
+                {{ field_errors(form.name) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.issuer.label(class="form-label") }}
+                {{ form.issuer(class="form-control", maxlength="160", placeholder="e.g. Ghana Institution of Engineering", required=true) }}
+                {{ field_errors(form.issuer) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.issue_date.label(class="form-label") }}
+                {{ form.issue_date(class="form-control", type="date", aria_describedby="certification-date-help") }}
+                {{ field_errors(form.issue_date) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.expiry_date.label(class="form-label") }}
+                {{ form.expiry_date(class="form-control", type="date", aria_describedby="certification-date-help") }}
+                {{ field_errors(form.expiry_date) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.credential_id.label(class="form-label") }}
+                {{ form.credential_id(class="form-control", maxlength="120", placeholder="Credential or license ID") }}
+                {{ field_errors(form.credential_id) }}
+              </div>
+              <div class="col-md-6">
+                {{ form.credential_url.label(class="form-label") }}
+                {{ form.credential_url(class="form-control", type="url", maxlength="500", placeholder="https://example.com/credential") }}
+                {{ field_errors(form.credential_url) }}
+              </div>
+            </div>
+            <p id="certification-date-help" class="nk-certifications-help mt-3 mb-0">If provided, the expiry date cannot be before the issue date.</p>
+            <div class="nk-certifications-form-actions">
+              <button id="certification-submit" type="submit" class="btn nk-btn-primary">Save Certification</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="nk-certifications-surface nk-certifications-history" aria-labelledby="certifications-history-heading">
+        <div class="nk-certifications-section-heading">
+          <div>
+            <h2 id="certifications-history-heading">Your licenses &amp; certifications</h2>
+            <p>Your most recently issued credentials appear first.</p>
+          </div>
+          {% if records %}
+            <span class="nk-certifications-count">{{ records|length }} credential{{ '' if records|length == 1 else 's' }}</span>
+          {% endif %}
+        </div>
+        <div class="nk-certifications-history-body">
+          {% if records %}
+            <div class="nk-certification-list">
+              {% for item in records %}
+                <article class="nk-certification-record" aria-labelledby="certification-title-{{ item.id }}">
+                  <div class="nk-certification-mark" aria-hidden="true">C</div>
+                  <div class="nk-certification-content">
+                    <div class="nk-certification-record-heading">
+                      <div class="min-w-0">
+                        <h3 id="certification-title-{{ item.id }}">{{ item.name }}</h3>
+                        <p class="nk-certification-issuer">{{ item.issuer }}</p>
+                      </div>
+                      <div class="nk-certification-actions">
+                        <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.edit_certifications', record_id=item.id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('profiles.delete_record', section='certifications', record_id=item.id) }}" data-confirm="Remove this certification from your profile?">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                        </form>
+                      </div>
+                    </div>
+
+                    <div class="nk-certification-meta">
+                      {% if item.issue_date %}
+                        <span>Issued {{ item.issue_date.strftime("%b %Y") }}</span>
+                      {% endif %}
+                      {% if item.expiry_date %}
+                        <span>Expires {{ item.expiry_date.strftime("%b %Y") }}</span>
+                      {% endif %}
+                    </div>
+
+                    {% if item.credential_id %}
+                      <p class="nk-certification-id"><span>Credential ID:</span> {{ item.credential_id }}</p>
+                    {% endif %}
+                    {% if item.credential_url %}
+                      <a class="nk-certification-link" href="{{ item.credential_url }}">View credential details</a>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="nk-certifications-empty">
+              <span class="nk-certifications-empty-mark" aria-hidden="true">+</span>
+              <h3>No licenses or certifications yet</h3>
+              <p>Add a professional license or qualification to show the training and expertise you have earned.</p>
+              <a class="btn nk-btn-outline btn-sm" href="#add-certification">Add your first certification</a>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="nk-certifications-sidebar" aria-label="Profile completion and certification guidance">
+      <div class="nk-certifications-rail">
+        <section class="nk-certifications-sidebar-surface" aria-labelledby="certification-completion-heading">
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <h2 id="certification-completion-heading" class="nk-certifications-sidebar-title mb-0">Profile completion</h2>
+            <span class="fw-bold text-primary">{{ completion.percentage }}%</span>
+          </div>
+          <div
+            class="nk-certifications-progress"
+            role="progressbar"
+            aria-valuenow="{{ completion.percentage }}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Profile completion"
+          >
+            <span style="width: {{ completion.percentage }}%"></span>
+          </div>
+          {% if completion.missing %}
+            <p class="small text-secondary mb-2">Suggestions to strengthen your profile:</p>
+            <ul class="nk-certifications-suggestions">
+              {% for suggestion in completion.missing %}
+                <li>{{ suggestion }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-success fw-semibold mb-0">Your profile essentials are complete.</p>
+          {% endif %}
+        </section>
+
+        <nav class="nk-certifications-sidebar-surface" aria-labelledby="certifications-navigation-heading">
+          <h2 id="certifications-navigation-heading" class="nk-certifications-sidebar-title">Manage your profile</h2>
+          <ul class="nk-certifications-links">
+            <li><a href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a></li>
+            <li><a href="{{ url_for('profiles.manage_skills') }}">Skills</a></li>
+            <li><a href="{{ url_for('profiles.manage_employment') }}">Employment</a></li>
+            <li><a href="{{ url_for('profiles.manage_education') }}">Education</a></li>
+            <li><a href="{{ url_for('profiles.manage_projects') }}">Projects</a></li>
+            <li><a href="{{ url_for('profiles.manage_languages') }}">Languages</a></li>
+          </ul>
+        </nav>
+
+        <section class="nk-certifications-sidebar-surface">
+          <h2 class="nk-certifications-sidebar-title">Share credible credentials</h2>
+          <p class="small text-secondary mb-3">Use the name and issuer shown on your credential. Add accurate dates and a credential ID or link when available.</p>
+          <a class="btn nk-btn-outline btn-sm w-100" href="{{ url_for('profiles.my_profile') }}">View Profile</a>
+        </section>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile_education.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/profile_certifications.js') }}" defer></script>
+{% endblock %}

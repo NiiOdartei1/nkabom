@@ -1,0 +1,457 @@
+.nk-connections-page {
+  max-width: 1160px;
+}
+
+.nk-connections-page [hidden] {
+  display: none !important;
+}
+
+.nk-connections-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.nk-connections-eyebrow {
+  margin: 0 0 0.15rem;
+  color: var(--nk-brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nk-connections-title {
+  margin: 0 0 0.3rem;
+  color: var(--nk-navy);
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.nk-connections-intro {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.94rem;
+}
+
+.nk-connections-discover {
+  flex: 0 0 auto;
+}
+
+.nk-connections-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(250px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-connections-surface,
+.nk-connections-sidebar-surface {
+  margin-bottom: 1rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-connections-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1.35rem 1rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-connections-section-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-connections-section-heading p {
+  margin: 0.18rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+}
+
+.nk-connections-count {
+  color: var(--nk-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.nk-connections-search {
+  padding: 1rem 1.35rem 0;
+}
+
+.nk-connections-search .form-control {
+  min-height: 42px;
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.91rem;
+}
+
+.nk-connections-search .form-control:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-connections-search-help {
+  margin: 0.35rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.76rem;
+}
+
+.nk-connection-list {
+  padding: 0 1.35rem;
+}
+
+.nk-connection-record {
+  display: flex;
+  gap: 1rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-connection-record:last-child {
+  border-bottom: 0;
+}
+
+.nk-connection-avatar {
+  display: flex;
+  flex: 0 0 3.35rem;
+  align-items: center;
+  justify-content: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  overflow: hidden;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-connection-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-connection-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.nk-connection-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.nk-connection-identity {
+  min-width: 0;
+}
+
+.nk-connection-name {
+  display: inline-block;
+  color: var(--nk-navy);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.nk-connection-name:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-connection-headline {
+  margin: 0.2rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.87rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nk-connection-private {
+  display: block;
+  margin-top: 0.18rem;
+  color: var(--nk-text-muted);
+  font-size: 0.76rem;
+}
+
+.nk-connection-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  margin-top: 0.38rem;
+  color: var(--nk-text-muted);
+  font-size: 0.78rem;
+}
+
+.nk-connection-meta span + span::before {
+  margin-right: 0.7rem;
+  color: var(--nk-border-strong);
+  content: "·";
+}
+
+.nk-connection-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.nk-connection-actions form {
+  margin: 0;
+}
+
+.nk-connection-actions .btn {
+  white-space: nowrap;
+}
+
+.nk-btn-danger-outline {
+  color: #9f2d2d;
+  background: var(--nk-white);
+  border: 1px solid #e4bcbc;
+  border-radius: var(--nk-radius-sm);
+  font-weight: 600;
+}
+
+.nk-btn-danger-outline:hover,
+.nk-btn-danger-outline:focus-visible {
+  color: #7e2020;
+  background: #fff5f5;
+  border-color: #c96b6b;
+}
+
+.nk-connections-filter-empty {
+  margin: 0;
+  padding: 1.3rem 1.35rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.nk-connections-empty {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 2.3rem;
+  text-align: center;
+}
+
+.nk-connections-empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin-bottom: 0.8rem;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.nk-connections-empty h3 {
+  margin: 0 0 0.4rem;
+  color: var(--nk-navy);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.nk-connections-empty p {
+  margin: 0 auto 1.15rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.88rem;
+}
+
+.nk-connections-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.nk-connections-pagination {
+  padding: 0 1.35rem 1.15rem;
+}
+
+.nk-connections-pagination .page-link {
+  color: var(--nk-brand);
+  border-color: var(--nk-border);
+}
+
+.nk-connections-sidebar-surface {
+  padding: 1.1rem 1.2rem;
+}
+
+.nk-connections-sidebar-title {
+  margin: 0 0 0.7rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-connections-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-connections-nav a {
+  display: block;
+  padding: 0.48rem 0.6rem;
+  color: var(--nk-text-secondary);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nk-connections-nav a:hover,
+.nk-connections-nav a:focus-visible {
+  color: var(--nk-navy);
+  background: var(--nk-surface);
+}
+
+.nk-connections-nav a.is-active {
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  font-weight: 700;
+}
+
+.nk-connections-sidebar-copy {
+  margin: 0 0 0.85rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+}
+
+.nk-connections-profile-link {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--nk-brand);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.nk-connections-profile-link:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-connections-pagination .pagination {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 991.98px) {
+  .nk-connections-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-connections-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .nk-connections-sidebar-surface {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .nk-connection-heading {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .nk-connection-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-connections-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-connections-discover {
+    width: 100%;
+  }
+
+  .nk-connections-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-connections-section-heading,
+  .nk-connections-search {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-connection-list {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-connection-record {
+    gap: 0.75rem;
+  }
+
+  .nk-connection-avatar {
+    flex-basis: 2.85rem;
+    width: 2.85rem;
+    height: 2.85rem;
+  }
+
+  .nk-connection-actions {
+    width: 100%;
+  }
+
+  .nk-connection-actions form,
+  .nk-connection-actions a,
+  .nk-connection-actions button {
+    flex: 1;
+  }
+
+  .nk-connection-actions .btn {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .nk-connections-empty-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-connections-empty-actions .btn {
+    width: 100%;
+  }
+
+  .nk-connections-pagination {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}

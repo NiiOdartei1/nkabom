@@ -1,0 +1,198 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ account.full_name }} | User Management{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('admin.static', filename='admin/css/admin_users.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="user-management user-detail-page">
+  <header class="users-intro users-detail-intro">
+    <div>
+      <p class="users-eyebrow">Account record</p>
+      <h1>{{ account.full_name }}</h1>
+      <p>Review account status, access history, and relevant organization memberships.</p>
+    </div>
+    <div class="users-detail-links">
+      <a class="users-dashboard-link" href="{{ return_url }}">
+        <span aria-hidden="true">&larr;</span> User Management
+      </a>
+      <a class="users-dashboard-link" href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+    </div>
+  </header>
+
+  <section class="users-detail-card" aria-labelledby="account-overview-title">
+    <div class="users-detail-identity">
+      <span class="users-avatar users-avatar-large" aria-hidden="true">
+        {{ account.full_name.split()[:2]|map('first')|join|upper }}
+      </span>
+      <div>
+        <p class="users-eyebrow">{{ "Administrator account" if account.account_type == "administrator" else "Member account" }}</p>
+        <h2 id="account-overview-title">{{ account.full_name }}</h2>
+        <a class="users-account-email" href="mailto:{{ account.email }}">{{ account.email }}</a>
+      </div>
+      <div class="users-detail-badges">
+        <span class="users-status users-status-{{ account.status }}">{{ account.status|replace("_", " ")|title }}</span>
+        {% if account.account_type == "administrator" %}
+          <span class="users-role-badge">{{ account.role|replace("_", " ")|title }}</span>
+          <span class="users-verification users-verification-na">Email verification not applicable</span>
+        {% else %}
+          <span class="users-verification users-verification-{{ account.verification_status }}">
+            {% if account.verification_status == "verified" %}
+              Email verified
+            {% elif account.verification_status == "not_required" %}
+              Email verification not required
+            {% else %}
+              Email unverified
+            {% endif %}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <dl class="users-detail-facts">
+      <div>
+        <dt>Registered</dt>
+        <dd><time datetime="{{ account.created_at.isoformat() }}">{{ account.created_at.strftime("%B %d, %Y at %H:%M UTC") }}</time></dd>
+      </div>
+      <div>
+        <dt>Account type</dt>
+        <dd>{{ "Administrator" if account.account_type == "administrator" else "Member" }}</dd>
+      </div>
+      {% if account.suspended_at %}
+        <div>
+          <dt>Suspended</dt>
+          <dd><time datetime="{{ account.suspended_at.isoformat() }}">{{ account.suspended_at.strftime("%B %d, %Y at %H:%M UTC") }}</time></dd>
+        </div>
+      {% endif %}
+      {% if account.account_type == "member" %}
+        <div>
+          <dt>Email verification</dt>
+          <dd>{{ account.verification_status|replace("_", " ")|title }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  </section>
+
+  {% if account.can_suspend or account.can_reactivate %}
+    <section class="users-action-panel" aria-labelledby="account-actions-title">
+      <div>
+        <p class="users-eyebrow">Access control</p>
+        <h2 id="account-actions-title">Account actions</h2>
+        <p>
+          {% if account.can_suspend %}
+            Suspension signs the account out and invalidates existing sessions.
+          {% else %}
+            Reactivation restores account access; previous sessions remain signed out.
+          {% endif %}
+        </p>
+      </div>
+      <form
+        class="users-action-form"
+        method="post"
+        action="{{ url_for('admin.update_user_account', account_type=account.account_type, account_id=account.id, action='suspend' if account.can_suspend else 'reactivate', **return_params) }}"
+        data-account-confirmation
+        data-action-label="{{ 'suspend' if account.can_suspend else 'reactivate' }}"
+        data-account-name="{{ account.full_name }}"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="account-action-reason">Reason for this change</label>
+        <textarea
+          id="account-action-reason"
+          name="reason"
+          rows="3"
+          minlength="8"
+          maxlength="500"
+          required
+          placeholder="Record the reason for the account action"
+        ></textarea>
+        <button
+          class="users-action-button {{ 'users-action-danger' if account.can_suspend else 'users-action-primary' }}"
+          type="submit"
+        >
+          {{ "Suspend account" if account.can_suspend else "Reactivate account" }}
+        </button>
+      </form>
+    </section>
+  {% elif account.is_self %}
+    <p class="users-security-note">You cannot change your own administrator account from this page.</p>
+  {% elif account.status == "inactive" %}
+    <p class="users-security-note">This account is inactive and is not eligible for reactivation here.</p>
+  {% endif %}
+
+  {% if account.account_type == "administrator" %}
+    <p class="users-security-note">
+      Administrator roles are managed only through the secure provisioning workflow.
+    </p>
+  {% endif %}
+
+  {% if account.account_type == "member" %}
+    <section class="users-detail-card" aria-labelledby="memberships-title">
+      <div class="users-section-heading">
+        <div>
+          <p class="users-eyebrow">Organization access</p>
+          <h2 id="memberships-title">Organization memberships</h2>
+        </div>
+        <span class="users-result-count">{{ detail.memberships|length }}</span>
+      </div>
+      {% if detail.memberships %}
+        <div class="users-membership-list">
+          {% for membership in detail.memberships %}
+            <article class="users-membership">
+              <div>
+                <h3>{{ membership.name }}</h3>
+                <span>{{ membership.role|title }} · {{ "Active" if membership.active else "Inactive" }}</span>
+              </div>
+              <time datetime="{{ membership.created_at.isoformat() }}">{{ membership.created_at.strftime("%b %d, %Y") }}</time>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="users-section-empty">No organization memberships are recorded for this account.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <section class="users-detail-card" aria-labelledby="account-history-title">
+    <div class="users-section-heading">
+      <div>
+        <p class="users-eyebrow">Security record</p>
+        <h2 id="account-history-title">Authentication and account history</h2>
+      </div>
+      <span class="users-result-count">{{ detail.authentication_events|length }}</span>
+    </div>
+    {% if detail.authentication_events %}
+      <ol class="users-history-list">
+        {% for event in detail.authentication_events %}
+          <li class="users-history-item">
+            <span class="users-history-marker" aria-hidden="true"></span>
+            <div class="users-history-copy">
+              <strong>{{ event.label }}</strong>
+              <span>{{ event.category }}{% if event.actor_name %} · by {{ event.actor_name }}{% endif %}</span>
+              {% if event.details and event.details.reason %}
+                <p>Reason: {{ event.details.reason }}</p>
+              {% endif %}
+            </div>
+            <time datetime="{{ event.occurred_at.isoformat() }}">{{ event.occurred_at.strftime("%b %d, %Y at %H:%M UTC") }}</time>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="users-section-empty">No authentication or account-administration events are recorded.</p>
+    {% endif %}
+  </section>
+</div>
+
+<dialog class="users-confirm-dialog" id="account-confirm-dialog" aria-labelledby="account-confirm-title">
+  <div class="users-confirm-content">
+    <p class="users-eyebrow">Confirm account change</p>
+    <h2 id="account-confirm-title">Confirm action</h2>
+    <p id="account-confirm-message"></p>
+    <div class="users-confirm-actions">
+      <button class="users-confirm-cancel" type="button" data-confirm-cancel>Cancel</button>
+      <button class="users-action-button users-action-danger" type="button" data-confirm-submit>Confirm</button>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('admin.static', filename='admin/js/admin_users.js') }}" defer></script>
+{% endblock %}

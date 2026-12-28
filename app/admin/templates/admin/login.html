@@ -1,0 +1,85 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Administrator Sign In | Nkabom{% endblock %}
+{% block body_class %} admin-login-body{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('admin.static', filename='admin/css/admin_login.css') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="admin-login-page">
+    <section class="admin-login-intro" aria-labelledby="admin-login-heading">
+      <p class="admin-login-eyebrow">NKABOM ADMINISTRATION</p>
+      <h1 id="admin-login-heading">Administrator Sign In</h1>
+      <p class="admin-login-summary">
+        Sign in to manage Nkabom operations. This workspace is restricted to authorized administrators.
+      </p>
+      <div class="admin-login-restriction">
+        <span class="admin-login-restriction-mark" aria-hidden="true">!</span>
+        <p>Administrator accounts are provisioned through Nkabom’s secure operations workflow.</p>
+      </div>
+    </section>
+
+    <section class="admin-login-card" aria-label="Administrator credentials">
+      <div class="admin-login-card-heading">
+        <p class="admin-login-card-eyebrow">SECURE ACCESS</p>
+        <h2>Sign in to your account</h2>
+        <p>Use your administrator email and password.</p>
+      </div>
+
+      <form method="post" data-admin-login-form>
+        {{ form.hidden_tag() }}
+
+        <div class="admin-login-field">
+          {{ form.email.label(class="form-label", for="admin-email") }}
+          {{ form.email(class="form-control admin-login-control", id="admin-email", type="email", autocomplete="username", maxlength="254", required=true, aria_describedby="admin-email-error" if form.email.errors else "admin-email-hint") }}
+          <p class="admin-login-hint" id="admin-email-hint">Enter the email address associated with your administrator account.</p>
+          {% if form.email.errors %}
+            <ul class="admin-login-errors" id="admin-email-error" role="alert">
+              {% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        <div class="admin-login-field">
+          {{ form.password.label(class="form-label", for="admin-password") }}
+          <div class="admin-password-control">
+            {{ form.password(class="form-control admin-login-control", id="admin-password", autocomplete="current-password", maxlength="128", required=true, aria_describedby="admin-password-error" if form.password.errors else "admin-password-hint") }}
+            <button
+              class="admin-password-toggle"
+              type="button"
+              aria-label="Show password"
+              aria-controls="admin-password"
+              aria-pressed="false"
+              data-password-toggle
+            >Show</button>
+          </div>
+          <p class="admin-login-hint" id="admin-password-hint">Your password stays hidden unless you choose to show it.</p>
+          {% if form.password.errors %}
+            <ul class="admin-login-errors" id="admin-password-error" role="alert">
+              {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        <div class="admin-login-remember">
+          {{ form.remember(class="form-check-input", id="admin-remember") }}
+          {{ form.remember.label(class="form-check-label", for="admin-remember") }}
+        </div>
+
+        {{ form.submit(class="admin-login-submit", value="Sign in", data_loading_label="Signing in...") }}
+        <p class="admin-login-submit-status" data-login-status aria-live="polite"></p>
+      </form>
+
+      <div class="admin-login-divider" aria-hidden="true"></div>
+      <p class="admin-login-user-link">
+        Not an administrator? <a href="{{ url_for('auth.login') }}">Sign in as a regular Nkabom user</a>.
+      </p>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('admin.static', filename='admin/js/admin_login.js') }}" defer></script>
+{% endblock %}

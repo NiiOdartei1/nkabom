@@ -1,0 +1,484 @@
+.nk-organizations-page {
+  max-width: 1180px;
+}
+
+.nk-organizations-page [hidden] {
+  display: none !important;
+}
+
+.nk-organizations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+
+.nk-organizations-eyebrow {
+  margin: 0 0 0.2rem;
+  color: var(--nk-brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nk-organizations-header h1 {
+  margin: 0 0 0.35rem;
+  color: var(--nk-navy);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.nk-organizations-intro {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--nk-text-secondary);
+}
+
+.nk-organizations-header-action {
+  flex: 0 0 auto;
+}
+
+.nk-organizations-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(245px, 0.95fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.nk-organizations-main,
+.nk-organizations-sidebar {
+  min-width: 0;
+}
+
+.nk-organizations-surface,
+.nk-organizations-results,
+.nk-organizations-sidebar-surface {
+  margin-bottom: 1rem;
+  overflow: hidden;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-organizations-section-heading,
+.nk-organizations-results-heading {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-organizations-section-heading h2,
+.nk-organizations-results-heading h2,
+.nk-organizations-sidebar h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.nk-organizations-section-heading p,
+.nk-organizations-results-heading p {
+  margin: 0.2rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+}
+
+.nk-organizations-filters {
+  padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.nk-organizations-filters label {
+  display: block;
+  margin-bottom: 0.38rem;
+  color: var(--nk-navy);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.nk-organizations-keyword {
+  margin-bottom: 0.9rem;
+}
+
+.nk-organizations-query-control {
+  position: relative;
+}
+
+.nk-organizations-filters .form-control,
+.nk-organizations-filters .form-select {
+  min-height: 43px;
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  color: var(--nk-text);
+  font-size: 0.9rem;
+}
+
+.nk-organizations-filters .form-control:focus,
+.nk-organizations-filters .form-select:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-organizations-query-control .form-control {
+  padding-right: 4.75rem;
+}
+
+.nk-organizations-clear-search {
+  position: absolute;
+  top: 50%;
+  right: 0.7rem;
+  padding: 0.2rem 0.35rem;
+  transform: translateY(-50%);
+  color: var(--nk-brand-hover);
+  background: transparent;
+  border: 0;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.nk-organizations-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.nk-organizations-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.nk-organizations-filter-actions .btn,
+.nk-organizations-pagination .btn {
+  min-height: 40px;
+  padding: 0.48rem 0.85rem;
+  font-size: 0.86rem;
+}
+
+.nk-organizations-results-heading {
+  padding-top: 1.05rem;
+}
+
+.nk-organization-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+.nk-organization-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nk-organization-card:hover {
+  border-color: var(--nk-brand-border);
+  box-shadow: var(--nk-shadow-sm);
+}
+
+.nk-organization-card-main {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.nk-organization-logo {
+  display: flex;
+  flex: 0 0 3.5rem;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: var(--nk-radius-md);
+  font-size: 1.2rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.nk-organization-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nk-organization-card-copy {
+  min-width: 0;
+  padding-top: 0.08rem;
+}
+
+.nk-organization-card-copy h3 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nk-organization-card-copy h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nk-organization-card-copy h3 a:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.nk-organization-type,
+.nk-organization-location {
+  margin: 0.28rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.nk-organization-location {
+  margin-top: 0.75rem;
+  color: var(--nk-text-muted);
+}
+
+.nk-organization-description {
+  display: -webkit-box;
+  min-width: 0;
+  margin: 0.6rem 0 0.9rem;
+  overflow: hidden;
+  color: var(--nk-text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.nk-organization-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-organization-website {
+  min-width: 0;
+  color: var(--nk-brand-hover);
+  font-size: 0.8rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.nk-organization-website:hover {
+  text-decoration: underline;
+}
+
+.nk-organization-view {
+  flex: 0 0 auto;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.nk-organizations-empty {
+  padding: 3rem 1.25rem;
+  color: var(--nk-text-secondary);
+  text-align: center;
+}
+
+.nk-organizations-empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  margin-bottom: 0.85rem;
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.nk-organizations-empty h3 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-organizations-empty p {
+  max-width: 34rem;
+  margin: 0.45rem auto 1rem;
+  font-size: 0.9rem;
+}
+
+.nk-organizations-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--nk-border);
+  color: var(--nk-text-secondary);
+  font-size: 0.84rem;
+}
+
+.nk-organizations-pagination > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.nk-organizations-sidebar {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.nk-organizations-sidebar-surface {
+  padding: 1.1rem;
+}
+
+.nk-organizations-sidebar-surface h2 {
+  margin-bottom: 0.85rem;
+}
+
+.nk-organizations-sidebar-action {
+  display: block;
+  margin-bottom: 0.7rem;
+  text-align: center;
+}
+
+.nk-organizations-sidebar-link {
+  display: block;
+  padding: 0.65rem 0.7rem;
+  color: var(--nk-navy);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nk-organizations-sidebar-link:hover {
+  color: var(--nk-brand-hover);
+  background: var(--nk-surface);
+}
+
+.nk-organizations-sidebar-link.is-active {
+  color: var(--nk-brand-hover);
+  background: var(--nk-brand-soft);
+  box-shadow: inset 3px 0 var(--nk-brand);
+}
+
+.nk-organizations-sidebar-copy,
+.nk-organizations-guidance p {
+  margin: 0 0 0.7rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.86rem;
+}
+
+.nk-organizations-guidance a {
+  color: var(--nk-brand-hover);
+  font-size: 0.87rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.nk-organizations-guidance a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 991.98px) {
+  .nk-organizations-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-organizations-sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .nk-organizations-page {
+    padding-top: 1.25rem !important;
+  }
+
+  .nk-organizations-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .nk-organizations-header-action {
+    width: 100%;
+  }
+
+  .nk-organizations-filter-grid,
+  .nk-organization-grid,
+  .nk-organizations-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-organizations-section-heading,
+  .nk-organizations-results-heading,
+  .nk-organizations-filters {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-organizations-filter-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-organizations-filter-actions .btn {
+    width: 100%;
+  }
+
+  .nk-organization-grid {
+    padding: 0.75rem;
+  }
+
+  .nk-organization-card {
+    padding: 0.9rem;
+  }
+
+  .nk-organization-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nk-organization-card-footer > * {
+    max-width: 100%;
+  }
+
+  .nk-organization-view {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .nk-organizations-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

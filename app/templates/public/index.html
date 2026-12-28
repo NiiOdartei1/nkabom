@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}Nkabom - Connect. Discover. Grow.{% endblock %}
+
+{% block meta_description %}
+<meta name="description" content="Connect with professionals, discover opportunities, build your reputation and grow your career or business across Ghana on Nkabom.">
+{% endblock %}
+
+{% block body_class %}nkabom-surface-white{% endblock %}
+
+{% block styles %}
+<link href="{{ url_for('static', filename='css/landing.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="nk-hero" aria-labelledby="hero-heading">
+  <div class="container nk-landing-container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="nk-hero-eyebrow">
+          <span class="nk-ghana-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>Connect. Discover. Grow.</span>
+        </div>
+
+        <h1 id="hero-heading" class="nk-hero-title">
+          Your Professional Journey Starts Here.
+        </h1>
+
+        <p class="nk-hero-copy">
+          Connect with professionals, discover opportunities, build your reputation and grow your career or business across Ghana.
+        </p>
+
+        <div class="nk-hero-actions">
+          <a class="btn nk-btn-primary" href="{{ url_for('auth.register') }}">Join Nkabom</a>
+          <a class="btn nk-btn-outline" href="{{ url_for('search.people') }}">Explore Professionals</a>
+        </div>
+
+        <ul class="nk-hero-assurances" aria-label="Platform highlights">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>Open to every profession &amp; trade</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Discovery across all 16 regions</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            <span>Jobs &amp; organizations in one place</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="nk-hero-media-frame">
+          <div class="nk-hero-image-wrap">
+            <img
+              src="{{ url_for('static', filename='images/hero-collaboration.jpg') }}"
+              alt="Ghanaian professionals collaborating around a table with architectural drawings, fabric samples, and a laptop in a bright modern workspace"
+              class="nk-hero-image"
+              width="1152"
+              height="864"
+              loading="eager"
+              decoding="async"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Platform Capabilities -->
+<section id="capabilities" class="nk-section" aria-labelledby="capabilities-heading">
+  <div class="container nk-landing-container">
+    <div class="mb-5">
+      <div class="nk-section-kicker">Platform Capabilities</div>
+      <h2 id="capabilities-heading" class="nk-section-title">Everything you need to build a credible presence</h2>
+      <p class="nk-section-subtitle mb-0">
+        Designed to help individuals showcase real capability and help employers, businesses, and institutions connect with the right talent.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <article class="nk-capability-card">
+          <div class="nk-capability-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h3 class="nk-capability-title">Professional Networking</h3>
+          <p class="nk-capability-text">
+            Connect with people, build meaningful professional relationships and grow your network.
+          </p>
+          <a class="nk-capability-link" href="{{ url_for('search.people') }}">
+            <span>Discover professionals</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </article>
+      </div>
+
+      <div class="col-md-6">
+        <article class="nk-capability-card">
+          <div class="nk-capability-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              <path d="M2 13h20"></path>
+            </svg>
+          </div>
+          <h3 class="nk-capability-title">Career Opportunities</h3>
+          <p class="nk-capability-text">
+            Discover jobs, apply for opportunities and manage applications.
+          </p>
+          <a class="nk-capability-link" href="{{ url_for('jobs.index') }}">
+            <span>Browse open jobs</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </article>
+      </div>
+
+      <div class="col-md-6">
+        <article class="nk-capability-card">
+          <div class="nk-capability-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"></path>
+              <path d="M5 21V7l8-4v18"></path>
+              <path d="M19 21V11l-6-4"></path>
+              <path d="M9 9v.01"></path>
+              <path d="M9 12v.01"></path>
+              <path d="M9 15v.01"></path>
+              <path d="M9 18v.01"></path>
+            </svg>
+          </div>
+          <h3 class="nk-capability-title">Business and Organization Discovery</h3>
+          <p class="nk-capability-text">
+            Discover organizations, companies, institutions and professional communities.
+          </p>
+          <a class="nk-capability-link" href="{{ url_for('companies.public_organizations') }}">
+            <span>Explore organizations</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </article>
+      </div>
+
+      <div class="col-md-6">
+        <article class="nk-capability-card">
+          <div class="nk-capability-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <h3 class="nk-capability-title">Professional Identity</h3>
+          <p class="nk-capability-text">
+            Build a profile showcasing experience, education, skills, certifications and projects.
+          </p>
+          <a class="nk-capability-link" href="{{ url_for('auth.register') }}">
+            <span>Create your profile</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How Nkabom Works -->
+<section id="how-it-works" class="nk-section nk-section-surface" aria-labelledby="how-heading">
+  <div class="container nk-landing-container">
+    <div class="text-center mx-auto mb-5">
+      <div class="nk-section-kicker justify-content-center">How Nkabom Works</div>
+      <h2 id="how-heading" class="nk-section-title">Start in three clear steps</h2>
+      <p class="nk-section-subtitle mx-auto mb-0">
+        A straightforward path from building your profile to finding opportunities and lasting connections.
+      </p>
+    </div>
+
+    <div class="row g-4 nk-steps-grid">
+      <div class="col-lg-4">
+        <div class="nk-step-card">
+          <div class="nk-step-number" aria-hidden="true">1</div>
+          <h3 class="nk-step-title">Create your professional profile.</h3>
+          <p class="nk-step-text">
+            Present your work history, education, skills, certifications, languages, and projects so people and employers understand what you bring.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="nk-step-card">
+          <div class="nk-step-number" aria-hidden="true">2</div>
+          <h3 class="nk-step-title">Connect with people and organizations.</h3>
+          <p class="nk-step-text">
+            Find peers, mentors, businesses, and institutions by industry, skill, or location, and grow a trusted network.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="nk-step-card">
+          <div class="nk-step-number" aria-hidden="true">3</div>
+          <h3 class="nk-step-title">Discover opportunities and grow.</h3>
+          <p class="nk-step-text">
+            Explore open roles, submit and manage applications, and build momentum in your career or business across Ghana.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ghana-Focused Identity -->
+<section id="about" class="nk-section" aria-labelledby="ghana-heading">
+  <div class="container nk-landing-container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="nk-ecosystem-image-wrap">
+          <img
+            src="{{ url_for('static', filename='images/ghana-ecosystem.jpg') }}"
+            alt="An experienced Ghanaian woodworker in an apron reviewing a handcrafted piece with a young entrepreneur holding a tablet inside a sunlit workshop"
+            class="nk-ecosystem-image"
+            width="1280"
+            height="720"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
+
+        <div class="nk-ecosystem-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <div>
+            <strong class="text-dark">Built around Ghana's geography.</strong> Search people and opportunities by region, district, and locality — from Accra and Kumasi to Tamale, Takoradi, Cape Coast, and beyond.
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="nk-section-kicker">
+          <span class="nk-ghana-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>Made for Ghana</span>
+        </div>
+        <h2 id="ghana-heading" class="nk-section-title">
+          One network for every corner of Ghana's economy
+        </h2>
+        <p class="nk-section-subtitle mb-0">
+          <em>Nkabom</em> reflects the spirit of coming together. Whether you work in a studio, workshop, campus, market, field, or office, your skills and reputation belong here.
+        </p>
+
+        <ul class="nk-audience-grid list-unstyled" aria-label="Who Nkabom serves">
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+            <span>Students</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+            <span>Graduates</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Job seekers</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            <span>Experienced professionals</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            <span>Artisans &amp; skilled workers</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            <span>Entrepreneurs</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Small &amp; medium businesses</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+            <span>Employers &amp; recruiters</span>
+          </li>
+          <li class="nk-audience-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 12h6"></path></svg>
+            <span>Institutions &amp; organizations</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Closing Call to Action -->
+<section class="nk-cta-section" aria-labelledby="cta-heading">
+  <div class="container nk-landing-container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h2 id="cta-heading" class="nk-cta-title">
+          Ready to build your presence on Nkabom?
+        </h2>
+        <p class="nk-cta-copy">
+          Join Ghana's professional community to showcase your work, connect with people and organizations, and discover your next opportunity.
+        </p>
+      </div>
+      <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-3">
+        <a class="btn nk-btn-cta-light" href="{{ url_for('auth.register') }}">Join Nkabom</a>
+        <a class="btn nk-btn-cta-outline" href="{{ url_for('auth.login') }}">Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

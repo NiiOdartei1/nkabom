@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ section|replace("_", " ")|title }} - Nkabom{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h2 mb-0">Manage {{ section|replace("_", " ")|title }}</h1>
+    <a href="{{ url_for('profiles.my_profile') }}">Back to profile</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card"><div class="card-body">
+        <h2 class="h5">Add to {{ section|replace("_", " ") }}</h2>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          {% if section == "employment" %}
+            {% for field in [form.title, form.organization, form.employment_type, form.location, form.description, form.start_date, form.end_date] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+            <div class="form-check mb-3">{{ form.currently_working(class="form-check-input") }}{{ form.currently_working.label(class="form-check-label") }}</div>
+          {% elif section == "education" %}
+            {% for field in [form.institution, form.qualification, form.field_of_study, form.description, form.start_date, form.end_date] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+          {% elif section == "certifications" %}
+            {% for field in [form.name, form.issuer, form.issue_date, form.expiry_date, form.credential_url, form.credential_id] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+          {% elif section == "projects" %}
+            {% for field in [form.title, form.role, form.description, form.project_url, form.start_date, form.end_date] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+            <div class="form-check mb-3">{{ form.featured(class="form-check-input") }}{{ form.featured.label(class="form-check-label") }}</div>
+          {% else %}
+            {% for field in [form.name, form.proficiency] %}
+              <div class="mb-3">{{ field.label(class="form-label") }}{{ field(class="form-select" if field.name == "proficiency" else "form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+            {% endfor %}
+          {% endif %}
+          {{ form.submit(class="btn btn-primary") }}
+        </form>
+      </div></div>
+    </div>
+    <div class="col-lg-7">
+      <h2 class="h5">Your saved information</h2>
+      {% for item in records %}
+        <article class="border rounded p-3 mb-3">
+          {% if section == "employment" %}
+            <h3 class="h6">{{ item.title }} — {{ item.organization }}</h3>
+            <p class="mb-0">{{ item.description or "" }}</p>
+          {% elif section == "education" %}
+            <h3 class="h6">{{ item.qualification or item.institution }}</h3>
+            <p class="mb-0">{{ item.institution }}{% if item.field_of_study %} · {{ item.field_of_study }}{% endif %}</p>
+          {% elif section == "certifications" %}
+            <h3 class="h6">{{ item.name }} — {{ item.issuer }}</h3>
+          {% elif section == "projects" %}
+            <h3 class="h6">{{ item.title }}</h3>
+            <p class="mb-0">{{ item.description or "" }}</p>
+          {% else %}
+            <h3 class="h6">{{ item.language.name }} — {{ item.proficiency|title }}</h3>
+          {% endif %}
+          <div class="d-flex gap-3 mt-2">
+            <a href="{{ url_for('profiles.edit_' ~ section, record_id=item.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('profiles.delete_record', section=section, record_id=item.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-link text-danger p-0" type="submit">Remove</button>
+            </form>
+          </div>
+        </article>
+      {% else %}
+        <p class="text-muted">You have not added any {{ section|replace("_", " ") }} yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

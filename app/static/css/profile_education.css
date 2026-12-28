@@ -1,0 +1,459 @@
+.nk-education-container {
+  max-width: 1140px;
+}
+
+.nk-education-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.nk-education-back {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  color: var(--nk-brand);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nk-education-back:hover {
+  color: var(--nk-brand-hover);
+  text-decoration: underline;
+}
+
+.nk-education-heading {
+  margin: 0 0 0.3rem;
+  color: var(--nk-navy);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.nk-education-intro {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.94rem;
+}
+
+.nk-education-add {
+  flex-shrink: 0;
+}
+
+.nk-education-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.nk-education-rail {
+  position: sticky;
+  top: 76px;
+}
+
+.nk-education-surface,
+.nk-education-sidebar-surface {
+  margin-bottom: 1rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  box-shadow: var(--nk-shadow-xs);
+}
+
+.nk-education-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.1rem 1.35rem 0.9rem;
+  border-bottom: 1px solid var(--nk-border);
+}
+
+.nk-education-section-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-education-section-heading p {
+  margin: 0.15rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.85rem;
+}
+
+.nk-education-form-body,
+.nk-education-history-body {
+  padding: 1.2rem 1.35rem;
+}
+
+.nk-education-container .form-label {
+  margin-bottom: 0.35rem;
+  color: var(--nk-navy);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.nk-education-container .form-control {
+  min-height: 42px;
+  border-color: var(--nk-border-strong);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.93rem;
+}
+
+.nk-education-container textarea.form-control {
+  min-height: 108px;
+}
+
+.nk-education-container .form-control:focus {
+  border-color: var(--nk-brand);
+  box-shadow: 0 0 0 0.18rem rgba(10, 102, 194, 0.12);
+}
+
+.nk-education-help {
+  color: var(--nk-text-muted);
+  font-size: 0.8rem;
+}
+
+.nk-education-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-education-edit-actions {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.nk-education-delete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.25rem 0 1rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--nk-white);
+  border: 1px solid var(--nk-border);
+  border-left: 3px solid var(--bs-danger);
+  border-radius: var(--nk-radius-md);
+}
+
+.nk-education-delete h2 {
+  margin: 0 0 0.25rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-education-delete p {
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.83rem;
+}
+
+.nk-education-delete form {
+  flex: 0 0 auto;
+}
+
+.nk-education-count {
+  color: var(--nk-text-muted);
+  font-size: 0.83rem;
+}
+
+.nk-education-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-education-entry {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 0 0 1.3rem;
+}
+
+.nk-education-entry:not(:last-child)::before {
+  position: absolute;
+  top: 1.2rem;
+  bottom: 0;
+  left: 0.4rem;
+  width: 1px;
+  background: var(--nk-border);
+  content: "";
+}
+
+.nk-education-entry:last-child {
+  padding-bottom: 0;
+}
+
+.nk-education-marker {
+  z-index: 1;
+  flex: 0 0 0.85rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-top: 0.3rem;
+  background: var(--nk-brand-soft);
+  border: 2px solid var(--nk-brand);
+  border-radius: 50%;
+}
+
+.nk-education-record {
+  min-width: 0;
+  flex: 1;
+}
+
+.nk-education-record-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.nk-education-record h3 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nk-education-qualification {
+  margin: 0.15rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nk-education-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.45rem;
+}
+
+.nk-education-actions form {
+  margin: 0;
+}
+
+.nk-education-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.7rem;
+  margin-top: 0.42rem;
+  color: var(--nk-text-muted);
+  font-size: 0.82rem;
+}
+
+.nk-education-meta span + span::before {
+  margin-right: 0.7rem;
+  color: var(--nk-border-strong);
+  content: "·";
+}
+
+.nk-education-description {
+  margin: 0.65rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.89rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.nk-education-empty {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+}
+
+.nk-education-empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--nk-brand);
+  background: var(--nk-brand-soft);
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.nk-education-empty h3 {
+  margin: 0 0 0.35rem;
+  color: var(--nk-navy);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nk-education-empty p {
+  margin: 0 0 1rem;
+  color: var(--nk-text-secondary);
+  font-size: 0.88rem;
+}
+
+.nk-education-sidebar-surface {
+  padding: 1.1rem 1.2rem;
+}
+
+.nk-education-sidebar-title {
+  margin: 0 0 0.7rem;
+  color: var(--nk-navy);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.nk-education-progress {
+  height: 7px;
+  overflow: hidden;
+  margin: 0.5rem 0 0.75rem;
+  background: var(--nk-surface);
+  border: 1px solid var(--nk-border);
+  border-radius: 999px;
+}
+
+.nk-education-progress span {
+  display: block;
+  height: 100%;
+  background: var(--nk-brand);
+  border-radius: inherit;
+}
+
+.nk-education-suggestions,
+.nk-education-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nk-education-suggestions {
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+}
+
+.nk-education-suggestions li {
+  position: relative;
+  padding-left: 0.8rem;
+}
+
+.nk-education-suggestions li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0.08rem;
+  width: 0.34rem;
+  height: 0.34rem;
+  background: var(--nk-gold);
+  border-radius: 50%;
+  content: "";
+}
+
+.nk-education-links a {
+  display: block;
+  padding: 0.42rem 0.5rem;
+  color: var(--nk-text-secondary);
+  border-radius: var(--nk-radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nk-education-links a:hover,
+.nk-education-links a:focus-visible {
+  color: var(--nk-navy);
+  background: var(--nk-surface);
+}
+
+@media (max-width: 991.98px) {
+  .nk-education-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-education-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .nk-education-sidebar-surface {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nk-education-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-education-add {
+    width: 100%;
+  }
+
+  .nk-education-edit-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .nk-education-edit-actions .btn {
+    width: 100%;
+  }
+
+  .nk-education-delete {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .nk-education-delete .btn {
+    width: 100%;
+  }
+
+  .nk-education-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-education-section-heading,
+  .nk-education-form-body,
+  .nk-education-history-body {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .nk-education-record-heading {
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .nk-education-actions {
+    width: 100%;
+  }
+
+  .nk-education-actions form,
+  .nk-education-actions .btn {
+    flex: 1;
+  }
+
+  .nk-education-actions .btn,
+  .nk-education-form-actions .btn {
+    width: 100%;
+  }
+
+  .nk-education-form-actions {
+    justify-content: flex-start;
+  }
+}

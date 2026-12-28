@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Conversation with {{ display_name }} · Nkabom{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/messaging_conversation.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-conversation-page" aria-label="Conversation">
+  <header class="nk-conversation-header">
+    <div class="nk-conversation-identity">
+      <a class="nk-conversation-back" href="{{ url_for('messaging.index') }}">
+        <span aria-hidden="true">←</span> Messages
+      </a>
+      <div class="nk-conversation-person">
+        <span class="nk-conversation-avatar" aria-hidden="true">
+          {% if public_profile and public_profile.profile_photo_key %}
+            <img
+              src="{{ url_for('profiles.profile_media', user_id=other_user.id, slot='profile', filename=public_profile.profile_photo_key.rsplit('/', 1)[-1]) }}"
+              alt=""
+              width="56"
+              height="56"
+            >
+          {% else %}
+            <span>{{ display_name[:1]|upper }}</span>
+          {% endif %}
+        </span>
+        <div class="nk-conversation-person-copy">
+          <h1>{{ display_name }}</h1>
+          {% if public_profile and public_profile.headline %}
+            <p>{{ public_profile.headline }}</p>
+          {% else %}
+            <p class="nk-conversation-private-note">Nkabom member</p>
+          {% endif %}
+          {% if public_profile %}
+            <a href="{{ url_for('profiles.public_profile', user_id=other_user.id) }}">View profile</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="nk-conversation-actions">
+      {% if archived %}
+        <span class="nk-conversation-archived-badge">Archived</span>
+        <form
+          method="post"
+          action="{{ url_for('messaging.restore', conversation_id=conversation.id) }}"
+          data-message-restore-form
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="nk-conversation-secondary-button">Move to inbox</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('messaging.archive', conversation_id=conversation.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="nk-conversation-secondary-button">Archive</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if archived %}
+    <p class="nk-conversation-archived-note" role="status">
+      This conversation is archived. Sending a reply will reopen it.
+    </p>
+  {% endif %}
+
+  <section class="nk-conversation-panel" aria-label="Message thread">
+    {% if messages.has_prev or messages.has_next %}
+      <nav class="nk-conversation-pagination" aria-label="Message history pages">
+        {% if messages.has_prev %}
+          <a href="{{ url_for('messaging.conversation', conversation_id=conversation.id, page=messages.prev_num) }}">
+            Newer messages
+          </a>
+        {% else %}
+          <span aria-disabled="true">Newer messages</span>
+        {% endif %}
+        <span>Page {{ messages.page }} of {{ messages.pages }}</span>
+        {% if messages.has_next %}
+          <a href="{{ url_for('messaging.conversation', conversation_id=conversation.id, page=messages.next_num) }}">
+            Load older messages
+          </a>
+        {% else %}
+          <span aria-disabled="true">Load older messages</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+    {% if messages.items %}
+      {% set date_state = namespace(value=None) %}
+      <ol class="nk-conversation-history" aria-label="Message history">
+        {% for message in messages.items %}
+          {% set message_date = message.created_at.date() %}
+          {% if message_date != date_state.value %}
+            <li class="nk-conversation-date-divider">
+              <time datetime="{{ message_date.isoformat() }}">
+                {{ message.created_at.strftime("%A, %d %B %Y") }}
+              </time>
+            </li>
+            {% set date_state.value = message_date %}
+          {% endif %}
+          {% set is_mine = message.sender_id == current_user.id %}
+          <li class="nk-conversation-message-row{% if is_mine %} nk-conversation-message-mine{% endif %}">
+            <article id="message-{{ message.id }}" class="nk-conversation-message">
+              <p class="nk-conversation-message-body">{{ message.body }}</p>
+              <footer class="nk-conversation-message-meta">
+                <span>{{ "You" if is_mine else display_name }}</span>
+                <time datetime="{{ message.created_at.isoformat() }}" title="{{ message.created_at.strftime('%Y-%m-%d %H:%M:%S') }}">
+                  {{ message.created_at.strftime("%H:%M") }}
+                </time>
+                <form
+                  method="post"
+                  action="{{ url_for('messaging.html_hide_message', conversation_id=conversation.id, message_id=message.id) }}"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="nk-conversation-hide-button" aria-label="Hide this message for you">
+                    Hide
+                  </button>
+                </form>
+              </footer>
+            </article>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <div class="nk-conversation-empty" role="status">
+        <span class="nk-conversation-empty-icon" aria-hidden="true">✉</span>
+        <h2>No messages yet</h2>
+        <p>Start the conversation with a thoughtful message.</p>
+      </div>
+    {% endif %}
+
+    <form
+      id="message-form"
+      class="nk-conversation-composer"
+      method="post"
+      action="{{ url_for('messaging.conversation', conversation_id=conversation.id) }}"
+      data-message-composer
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="client_message_id" value="{{ client_message_id }}">
+      <label for="message-body">Write a message</label>
+      <textarea
+        id="message-body"
+        name="body"
+        rows="4"
+        maxlength="{{ message_max_length }}"
+        required
+        aria-describedby="message-guidance message-error"
+        {% if composer_error %}aria-invalid="true"{% endif %}
+      >{{ message_body }}</textarea>
+      <p id="message-guidance" class="nk-conversation-guidance">
+        Your message is private to this conversation. Up to {{ "{:,}".format(message_max_length) }} characters.
+      </p>
+      <div
+        id="message-error"
+        class="nk-conversation-error"
+        role="alert"
+        aria-live="assertive"
+        {% if not composer_error %}hidden{% endif %}
+      >{{ composer_error or "" }}</div>
+      <div class="nk-conversation-composer-footer">
+        <span id="message-status" class="nk-conversation-status" role="status" aria-live="polite"></span>
+        <button class="nk-conversation-send-button" type="submit">Send message</button>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/messaging.js') }}" defer></script>
+{% endblock %}

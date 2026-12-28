@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Apply · {{ job.title }} · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/job_application.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<section class="container nk-application-page">
+  <a class="nk-application-back" href="{{ url_for('jobs.detail', job_id=job.id) }}">
+    <span aria-hidden="true">←</span> Back to job description
+  </a>
+
+  <header class="nk-application-heading">
+    <p class="nk-application-eyebrow">Your next opportunity</p>
+    <h1>Apply for {{ job.title }}</h1>
+    <p>Share a little about yourself and submit the information requested by {{ job.organization.name }}.</p>
+  </header>
+
+  {% if error %}
+    <div class="nk-application-alert" role="alert" aria-live="assertive">
+      <span class="nk-application-alert-mark" aria-hidden="true">!</span>
+      <p>{{ error }}</p>
+    </div>
+  {% endif %}
+
+  {% if application %}
+    <section class="nk-application-state" aria-labelledby="already-applied-heading">
+      <div class="nk-application-state-icon" aria-hidden="true">✓</div>
+      <div>
+        <p class="nk-application-eyebrow">Application status</p>
+        <h2 id="already-applied-heading">You’ve already submitted an application</h2>
+        <p>Your application for {{ job.title }} at {{ job.organization.name }} is recorded. You can review its current status at any time.</p>
+        <div class="nk-application-actions">
+          <a class="nk-application-primary" href="{{ url_for('applications.detail', application_id=application.id) }}">View your application</a>
+          <a class="nk-application-secondary" href="{{ url_for('jobs.detail', job_id=job.id) }}">Return to job description</a>
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <div class="nk-application-layout">
+      <main class="nk-application-main">
+        <form
+          id="application-form"
+          class="nk-application-form"
+          method="post"
+          enctype="multipart/form-data"
+          data-max-file-bytes="{{ max_document_bytes }}"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" id="application-confirmed" name="confirmed" value="1">
+
+          <div id="application-fields">
+            <section class="nk-application-section" aria-labelledby="applicant-heading">
+              <div class="nk-application-section-heading">
+                <span class="nk-application-step" aria-hidden="true">01</span>
+                <div>
+                  <h2 id="applicant-heading">Applicant information</h2>
+                  <p>We’ll attach this application to your Nkabom account.</p>
+                </div>
+              </div>
+              <div class="nk-applicant-summary">
+                <div class="nk-applicant-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</div>
+                <div class="nk-applicant-identity">
+                  <strong>{{ current_user.full_name }}</strong>
+                  <span>{{ current_user.email }}</span>
+                  {% if applicant_profile and applicant_profile.headline %}
+                    <span>{{ applicant_profile.headline }}</span>
+                  {% endif %}
+                </div>
+                <a class="nk-application-inline-link" href="{{ url_for('profiles.my_profile') }}">View your profile</a>
+              </div>
+              <p class="nk-application-hint">Applicant details are taken from your account and can’t be changed on behalf of another person.</p>
+            </section>
+
+            <section class="nk-application-section" aria-labelledby="questions-heading">
+              <div class="nk-application-section-heading">
+                <span class="nk-application-step" aria-hidden="true">02</span>
+                <div>
+                  <h2 id="questions-heading">Application questions</h2>
+                  <p>There are no additional questions for this role.</p>
+                </div>
+              </div>
+              <div class="nk-application-field">
+                <label for="cover_letter">Cover letter <span class="nk-application-optional">Optional</span></label>
+                <textarea
+                  id="cover_letter"
+                  name="cover_letter"
+                  rows="7"
+                  maxlength="10000"
+                  aria-describedby="cover-letter-help{% if field_errors.get('cover_letter') %} cover-letter-error{% endif %}"
+                  {% if field_errors.get('cover_letter') %}aria-invalid="true"{% endif %}
+                >{{ cover_letter }}</textarea>
+                <p class="nk-application-hint" id="cover-letter-help">Introduce yourself and explain why this opportunity interests you. Maximum 10,000 characters.</p>
+                {% if field_errors.get('cover_letter') %}
+                  <p class="nk-application-field-error" id="cover-letter-error">{{ field_errors.get('cover_letter') }}</p>
+                {% endif %}
+              </div>
+            </section>
+
+            <section class="nk-application-section" aria-labelledby="documents-heading">
+              <div class="nk-application-section-heading">
+                <span class="nk-application-step" aria-hidden="true">03</span>
+                <div>
+                  <h2 id="documents-heading">Supporting documents</h2>
+                  <p>Upload the documents requested for this role.</p>
+                </div>
+              </div>
+
+              {% if job.required_documents %}
+                <div class="nk-application-document-list">
+                  {% for document in job.required_documents %}
+                    {% set field_name = 'required_document_' ~ document.id %}
+                    {% set field_error = field_errors.get(field_name) %}
+                    <div class="nk-application-field nk-document-field">
+                      <label for="document-{{ document.id }}">
+                        {{ document.name }}
+                        <span class="{{ 'nk-application-required' if document.required else 'nk-application-optional' }}">
+                          {{ 'Required' if document.required else 'Optional' }}
+                        </span>
+                      </label>
+                      <input
+                        class="nk-file-input application-document"
+                        type="file"
+                        id="document-{{ document.id }}"
+                        name="{{ field_name }}"
+                        accept=".pdf,.docx"
+                        data-file-label="{{ document.name }}"
+                        aria-describedby="document-help-{{ document.id }}{% if field_error %} document-error-{{ document.id }}{% endif %}"
+                        {% if document.required %}required aria-required="true"{% endif %}
+                        {% if field_error %}aria-invalid="true"{% endif %}
+                      >
+                      <p class="nk-application-hint" id="document-help-{{ document.id }}">PDF or DOCX · Up to {{ (max_document_bytes / 1048576)|round|int }} MB</p>
+                      {% if field_error %}
+                        <p class="nk-application-field-error" id="document-error-{{ document.id }}">{{ field_error }}</p>
+                      {% endif %}
+                      {% if upload_error %}
+                        <p class="nk-application-field-error">This file could not be accepted. Choose a valid PDF or DOCX and try again.</p>
+                      {% endif %}
+                      <ul class="nk-selected-files" data-selected-files-for="document-{{ document.id }}" aria-live="polite"></ul>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              <div class="nk-application-field nk-document-field">
+                <label for="supporting_documents">
+                  Additional supporting documents <span class="nk-application-optional">Optional</span>
+                </label>
+                <input
+                  class="nk-file-input application-document"
+                  type="file"
+                  id="supporting_documents"
+                  name="supporting_documents"
+                  accept=".pdf,.docx"
+                  multiple
+                  aria-describedby="supporting-documents-help"
+                  data-file-label="Additional supporting documents"
+                >
+                <p class="nk-application-hint" id="supporting-documents-help">PDF or DOCX · Up to {{ (max_document_bytes / 1048576)|round|int }} MB each. You may submit up to 10 documents in total.</p>
+                <ul class="nk-selected-files" data-selected-files-for="supporting_documents" aria-live="polite"></ul>
+              </div>
+
+              {% if upload_error %}
+                <p class="nk-application-upload-note" role="status">For your privacy, selected files are not retained after an upload error. Please select your documents again.</p>
+              {% else %}
+                <p class="nk-application-privacy-note"><span aria-hidden="true">▣</span> Documents are stored privately and shared only with recruiters authorized for this role.</p>
+              {% endif %}
+            </section>
+
+            <div class="nk-application-submit-row">
+              <p>By submitting, you confirm that the information above is accurate.</p>
+              <button class="nk-application-primary" id="review-application" type="submit">Submit application</button>
+            </div>
+          </div>
+
+          <section class="nk-application-review" id="application-review" hidden aria-labelledby="review-heading" tabindex="-1">
+            <p class="nk-application-eyebrow">Final review</p>
+            <h2 id="review-heading">Review your application</h2>
+            <p>Check your application and selected documents before sending them to {{ job.organization.name }}.</p>
+            <dl class="nk-application-review-details" id="application-review-details"></dl>
+            <div class="nk-application-actions">
+              <button class="nk-application-secondary" id="edit-application" type="button">Edit application</button>
+              <button class="nk-application-primary" id="submit-application" type="button">Submit application</button>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <aside class="nk-application-sidebar" aria-label="Job summary">
+        <section class="nk-application-job-card" aria-labelledby="job-summary-heading">
+          <p class="nk-application-eyebrow">You’re applying for</p>
+          <div class="nk-application-company">
+            <a
+              class="nk-application-logo"
+              href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}"
+              aria-label="View {{ job.organization.name }} organization profile"
+            >
+              {% if job.organization.logo_key %}
+                <img
+                  src="{{ url_for('companies.public_organization_media', slug=job.organization.slug, slot='logo') }}"
+                  alt="{{ job.organization.name }} logo"
+                  width="56"
+                  height="56"
+                >
+              {% else %}
+                <span aria-hidden="true">{{ job.organization.name[:1]|upper }}</span>
+              {% endif %}
+            </a>
+            <div>
+              <h2 id="job-summary-heading">{{ job.title }}</h2>
+              <a class="nk-application-company-link" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}">{{ job.organization.name }}</a>
+            </div>
+          </div>
+
+          <dl class="nk-application-job-facts">
+            {% if job.location or job.district or job.region %}
+              <div>
+                <dt>Location</dt>
+                <dd>
+                  {% if job.location %}{{ job.location }}{% endif %}
+                  {% if job.district %}{% if job.location %}, {% endif %}{{ job.district.name }}{% endif %}
+                  {% if job.region %}{% if job.location or job.district %}, {% endif %}{{ job.region.name }}{% endif %}
+                </dd>
+              </div>
+            {% endif %}
+            <div><dt>Employment type</dt><dd>{{ job.employment_type|replace('_', ' ')|title }}</dd></div>
+            <div><dt>Work arrangement</dt><dd>{{ job.work_arrangement|replace('_', ' ')|title }}</dd></div>
+            {% if job.application_deadline %}
+              <div><dt>Apply by</dt><dd>{{ job.application_deadline.strftime('%d %b %Y') }}</dd></div>
+            {% endif %}
+          </dl>
+          <a class="nk-application-job-link" href="{{ url_for('jobs.detail', job_id=job.id) }}">Review full job description <span aria-hidden="true">→</span></a>
+        </section>
+
+        <p class="nk-application-sidebar-note">Your application and documents are visible only to you and authorized recruiters for this job.</p>
+      </aside>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/job_application.js') }}" defer></script>
+{% endblock %}

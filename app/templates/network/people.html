@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Find Professionals | Nkabom{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/search_people.css') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="nk-people-search-page">
+    <header class="nk-people-search-header">
+      <p class="nk-people-search-eyebrow">PROFESSIONAL NETWORK</p>
+      <h1>Find Professionals</h1>
+      <p>Discover people, skills, and experience across Ghana.</p>
+    </header>
+
+    <section class="nk-people-search-panel" aria-label="Search professionals">
+      <form class="nk-people-search-form" method="get" action="{{ url_for('search.people') }}" data-people-search-form>
+        <div class="nk-search-primary">
+          <label for="q">Name or professional headline</label>
+          <div class="nk-search-input-row">
+            <input
+              id="q"
+              name="q"
+              type="search"
+              value="{{ filters.q }}"
+              maxlength="120"
+              placeholder="Try a name, role, or specialty"
+              autocomplete="off"
+            >
+            <button class="nk-search-submit" type="submit" data-search-label="Search professionals">Search</button>
+          </div>
+        </div>
+
+        <details class="nk-advanced-filters" {% if filters.name or filters.headline or filters.skill or filters.industry or filters.location or filters.region or filters.district or filters.locality %}open{% endif %}>
+          <summary>Refine your search</summary>
+          <div class="nk-search-filter-grid">
+            {% for key, label, placeholder in [
+              ("name", "Name", "Search by full name"),
+              ("headline", "Headline", "Search professional headlines"),
+              ("skill", "Skill", "e.g. Carpentry"),
+              ("industry", "Industry", "e.g. Construction"),
+              ("location", "Location", "Region, district, locality, or country code"),
+              ("region", "Ghana region", "e.g. Ashanti"),
+              ("district", "District", "District name"),
+              ("locality", "Locality", "Town or locality")
+            ] %}
+              <div class="nk-search-filter">
+                <label for="{{ key }}">{{ label }}</label>
+                <input
+                  id="{{ key }}"
+                  name="{{ key }}"
+                  type="search"
+                  value="{{ filters[key] }}"
+                  maxlength="120"
+                  placeholder="{{ placeholder }}"
+                >
+              </div>
+            {% endfor %}
+          </div>
+        </details>
+
+        <p class="nk-search-live-status" data-search-status aria-live="polite"></p>
+      </form>
+    </section>
+
+    {% if error %}
+      <div class="nk-people-search-error" role="alert">{{ error }}</div>
+    {% elif results %}
+      <section class="nk-people-results" aria-labelledby="people-results-heading">
+        <div class="nk-people-results-heading">
+          <div>
+            <h2 id="people-results-heading">
+              {% if has_filters %}Search results{% else %}Browse professionals{% endif %}
+            </h2>
+            <p>
+              {{ results.total }} public professional{{ "" if results.total == 1 else "s" }}
+              {% if has_filters %}match your search{% else %}on Nkabom{% endif %}
+            </p>
+          </div>
+          {% if has_filters %}
+            <a class="nk-search-reset" href="{{ url_for('search.people') }}">Clear filters</a>
+          {% endif %}
+        </div>
+
+        {% if people %}
+          <div class="nk-people-grid">
+            {% for person in people %}
+              <article class="nk-person-card">
+                <div class="nk-person-avatar" aria-hidden="true">
+                  {% if person.profile_photo_url %}
+                    <img src="{{ person.profile_photo_url }}" alt="" loading="lazy">
+                  {% else %}
+                    <span>{{ (person.full_name or "P")[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+
+                <div class="nk-person-main">
+                  <h3><a href="{{ person.profile_url }}">{{ person.full_name }}</a></h3>
+                  {% if person.headline %}
+                    <p class="nk-person-headline">{{ person.headline }}</p>
+                  {% endif %}
+                  {% if person.location %}
+                    <p class="nk-person-location">{{ person.location }}</p>
+                  {% endif %}
+
+                  {% if person.skills %}
+                    <ul class="nk-person-skills" aria-label="Public skills">
+                      {% for skill in person.skills[:4] %}
+                        <li>{{ skill }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+
+                  <div class="nk-person-relationship">
+                    {% if person.is_connected %}
+                      <span class="nk-relationship-badge">Connected</span>
+                    {% elif person.request_pending and person.pending_request_is_incoming %}
+                      <span class="nk-relationship-badge is-pending">Connection request received</span>
+                    {% elif person.request_pending %}
+                      <span class="nk-relationship-badge is-pending">Request sent</span>
+                    {% endif %}
+                    {% if person.is_following %}
+                      <span class="nk-relationship-badge">Following</span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="nk-person-actions" aria-label="Actions for {{ person.full_name }}">
+                  <a class="nk-person-action nk-person-action-secondary" href="{{ person.profile_url }}">View Profile</a>
+
+                  {% if current_user.is_authenticated %}
+                    {% if person.request_pending and person.pending_request_is_incoming %}
+                      <form method="post" action="{{ url_for('network.html_request_action', request_id=person.pending_request_id, action='accept') }}" data-person-action data-pending-label="Accepting...">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <button class="nk-person-action nk-person-action-primary" type="submit">Accept</button>
+                      </form>
+                      <form method="post" action="{{ url_for('network.html_request_action', request_id=person.pending_request_id, action='reject') }}" data-person-action data-pending-label="Ignoring...">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <button class="nk-person-action nk-person-action-secondary" type="submit">Ignore</button>
+                      </form>
+                    {% elif person.request_pending %}
+                      <form method="post" action="{{ url_for('network.html_request_action', request_id=person.pending_request_id, action='withdraw') }}" data-person-action data-pending-label="Canceling...">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <button class="nk-person-action nk-person-action-secondary" type="submit">Cancel Request</button>
+                      </form>
+                    {% elif person.can_connect %}
+                      <form method="post" action="{{ url_for('network.html_send_request', user_id=person.id) }}" data-person-action data-pending-label="Sending...">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <button class="nk-person-action nk-person-action-primary" type="submit">Connect</button>
+                      </form>
+                    {% endif %}
+
+                    {% if person.can_follow %}
+                      {% if person.is_following %}
+                        <form method="post" action="{{ url_for('network.html_unfollow', user_id=person.id) }}" data-person-action data-pending-label="Unfollowing...">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="next" value="{{ request.full_path }}">
+                          <button class="nk-person-action nk-person-action-secondary" type="submit">Unfollow</button>
+                        </form>
+                      {% else %}
+                        <form method="post" action="{{ url_for('network.html_follow', user_id=person.id) }}" data-person-action data-pending-label="Following...">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="next" value="{{ request.full_path }}">
+                          <button class="nk-person-action nk-person-action-secondary" type="submit">Follow</button>
+                        </form>
+                      {% endif %}
+                    {% endif %}
+
+                    {% if person.can_message %}
+                      <form method="post" action="{{ url_for('messaging.start', user_id=person.id) }}" data-person-action data-pending-label="Opening...">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <button class="nk-person-action nk-person-action-secondary" type="submit">Message</button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="nk-people-empty">
+            <h3>No matching public profiles</h3>
+            <p>Try a broader name, skill, industry, or location, or remove one of your filters.</p>
+            <a class="nk-person-action nk-person-action-secondary" href="{{ url_for('search.people') }}">Clear filters</a>
+          </div>
+        {% endif %}
+
+        {% if results.pages > 1 %}
+          <nav class="nk-people-pagination" aria-label="Search result pages">
+            <span>Page {{ results.page }} of {{ results.pages }}</span>
+            <div>
+              {% if page_urls.previous %}
+                <a class="nk-person-action nk-person-action-secondary" href="{{ page_urls.previous }}">Previous</a>
+              {% endif %}
+              {% if page_urls.next %}
+                <a class="nk-person-action nk-person-action-primary" href="{{ page_urls.next }}">Next</a>
+              {% endif %}
+            </div>
+          </nav>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/search_people.js') }}" defer></script>
+{% endblock %}

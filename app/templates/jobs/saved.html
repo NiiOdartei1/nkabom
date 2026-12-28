@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Jobs · Nkabom{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/saved_jobs.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="container nk-saved-jobs-page">
+  <header class="nk-saved-jobs-header">
+    <div>
+      <a class="nk-saved-back" href="{{ url_for('jobs.index') }}">
+        <span aria-hidden="true">←</span> Jobs Directory
+      </a>
+      <p class="nk-saved-eyebrow">Your career workspace</p>
+      <h1>Saved Jobs</h1>
+      <p class="nk-saved-intro">Keep promising opportunities close and come back when you are ready to take the next step.</p>
+    </div>
+    <a class="nk-saved-browse" href="{{ url_for('jobs.index') }}">Browse jobs <span aria-hidden="true">→</span></a>
+  </header>
+
+  <div class="nk-saved-layout">
+    <main class="nk-saved-main" aria-labelledby="saved-list-heading">
+      <div class="nk-saved-list-heading">
+        <div>
+          <h2 id="saved-list-heading">Your shortlist</h2>
+          <p>
+            {{ jobs.total }} saved job{{ '' if jobs.total == 1 else 's' }}
+            {% if jobs.pages > 1 %}<span aria-hidden="true">·</span> Page {{ jobs.page }} of {{ jobs.pages }}{% endif %}
+          </p>
+        </div>
+        {% if jobs.total %}
+          <span class="nk-saved-count" aria-label="{{ jobs.total }} saved jobs">{{ jobs.total }}</span>
+        {% endif %}
+      </div>
+
+      {% if jobs.items %}
+        <div class="nk-saved-list">
+          {% for job in jobs.items %}
+            {% set is_visible = job.id in visible_job_ids %}
+            <article class="nk-saved-job{% if not is_visible %} nk-saved-job-unavailable{% endif %}">
+              {% if is_visible %}
+                <div class="nk-saved-logo" aria-hidden="true">
+                  {% if job.organization.logo_key %}
+                    <img
+                      src="{{ url_for('companies.public_organization_media', slug=job.organization.slug, slot='logo') }}"
+                      alt=""
+                      width="52"
+                      height="52"
+                    >
+                  {% else %}
+                    <span>{{ job.organization.name[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+                <div class="nk-saved-job-content">
+                  <div class="nk-saved-job-heading">
+                    <div class="min-w-0">
+                      <h3><a href="{{ url_for('jobs.detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+                      <a class="nk-saved-company" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}">
+                        {{ job.organization.name }}
+                      </a>
+                    </div>
+                    <span class="nk-saved-status nk-saved-status-open">
+                      <span aria-hidden="true"></span> Accepting applications
+                    </span>
+                  </div>
+
+                  <ul class="nk-saved-facts" aria-label="Job details">
+                    {% if job.location or job.district or job.region %}
+                      <li>
+                        <span class="nk-saved-fact-icon" aria-hidden="true">⌖</span>
+                        {% if job.location %}{{ job.location }}{% endif %}
+                        {% if job.district %}{% if job.location %}, {% endif %}{{ job.district.name }}{% endif %}
+                        {% if job.region %}{% if job.location or job.district %}, {% endif %}{{ job.region.name }}{% endif %}
+                      </li>
+                    {% endif %}
+                    <li>{{ job.employment_type|replace('_', ' ')|title }}</li>
+                    <li>{{ job.work_arrangement|replace('_', ' ')|title }}</li>
+                    {% if job.salary_visible and (job.salary_min is not none or job.salary_max is not none) %}
+                      <li>
+                        {% if job.salary_min is not none and job.salary_max is not none %}
+                          GH₵ {{ '{:,.2f}'.format(job.salary_min) }} – {{ '{:,.2f}'.format(job.salary_max) }}
+                        {% elif job.salary_min is not none %}
+                          From GH₵ {{ '{:,.2f}'.format(job.salary_min) }}
+                        {% else %}
+                          Up to GH₵ {{ '{:,.2f}'.format(job.salary_max) }}
+                        {% endif %}
+                      </li>
+                    {% endif %}
+                  </ul>
+
+                  <div class="nk-saved-dates">
+                    {% if job.published_at %}<span>Posted {{ job.published_at.strftime('%d %b %Y') }}</span>{% endif %}
+                    {% if saved_at_by_job.get(job.id) %}
+                      <span>Saved on {{ saved_at_by_job.get(job.id).strftime('%d %b %Y') }}</span>
+                    {% endif %}
+                  </div>
+
+                  <div class="nk-saved-actions">
+                    <a class="nk-saved-view" href="{{ url_for('jobs.detail', job_id=job.id) }}">View job</a>
+                    {% if job.id in applied_job_ids %}
+                      <span class="nk-saved-applied" role="status">Already applied</span>
+                    {% else %}
+                      <a class="nk-saved-apply" href="{{ url_for('jobs.apply', job_id=job.id) }}">Apply</a>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('jobs.html_unsave_job', job_id=job.id) }}" data-saved-remove>
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ url_for('jobs.saved', page=jobs.page, per_page=jobs.per_page) }}">
+                      <button class="nk-saved-remove" type="submit">Remove saved job</button>
+                    </form>
+                  </div>
+                </div>
+              {% else %}
+                <div class="nk-saved-unavailable-mark" aria-hidden="true">—</div>
+                <div class="nk-saved-job-content">
+                  <div class="nk-saved-job-heading">
+                    <div>
+                      <h3>This saved opportunity is no longer available</h3>
+                      <span class="nk-saved-company">Job details are no longer public.</span>
+                    </div>
+                    <span class="nk-saved-status nk-saved-status-closed">{{ unavailable_states.get(job.id, 'Unavailable') }}</span>
+                  </div>
+                  {% if saved_at_by_job.get(job.id) %}
+                    <div class="nk-saved-dates"><span>Saved on {{ saved_at_by_job.get(job.id).strftime('%d %b %Y') }}</span></div>
+                  {% endif %}
+                  <div class="nk-saved-actions">
+                    <span class="nk-saved-not-accepting">This job is no longer accepting applications</span>
+                    <form method="post" action="{{ url_for('jobs.html_unsave_job', job_id=job.id) }}" data-saved-remove>
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ url_for('jobs.saved', page=jobs.page, per_page=jobs.per_page) }}">
+                      <button class="nk-saved-remove" type="submit">Remove saved job</button>
+                    </form>
+                  </div>
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if jobs.pages > 1 %}
+          <nav class="nk-saved-pagination" aria-label="Saved jobs pages">
+            {% if jobs.has_prev %}
+              <a href="{{ url_for('jobs.saved', page=jobs.prev_num, per_page=jobs.per_page) }}" aria-label="Previous page">← Previous</a>
+            {% else %}
+              <span class="nk-saved-page-disabled" aria-disabled="true">← Previous</span>
+            {% endif %}
+            <div class="nk-saved-page-numbers">
+              {% for page_number in jobs.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+                {% if page_number %}
+                  {% if page_number == jobs.page %}
+                    <span class="nk-saved-page-current" aria-current="page">{{ page_number }}</span>
+                  {% else %}
+                    <a href="{{ url_for('jobs.saved', page=page_number, per_page=jobs.per_page) }}" aria-label="Page {{ page_number }}">{{ page_number }}</a>
+                  {% endif %}
+                {% else %}
+                  <span aria-hidden="true">…</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {% if jobs.has_next %}
+              <a href="{{ url_for('jobs.saved', page=jobs.next_num, per_page=jobs.per_page) }}" aria-label="Next page">Next →</a>
+            {% else %}
+              <span class="nk-saved-page-disabled" aria-disabled="true">Next →</span>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <section class="nk-saved-empty" aria-labelledby="saved-empty-heading">
+          <div class="nk-saved-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 8h20a3 3 0 0 1 3 3v30l-13-8-13 8V11a3 3 0 0 1 3-3Z"></path>
+              <path d="M19 17h10"></path>
+            </svg>
+          </div>
+          <h2 id="saved-empty-heading">Your saved jobs will appear here</h2>
+          <p>Save opportunities that interest you so you can compare them and return when you are ready.</p>
+          <a class="nk-saved-apply" href="{{ url_for('jobs.index') }}">Browse Jobs</a>
+        </section>
+      {% endif %}
+    </main>
+
+    <aside class="nk-saved-sidebar" aria-label="Profile progress and shortcuts">
+      <section class="nk-saved-side-panel" aria-labelledby="saved-profile-heading">
+        <div class="nk-saved-side-heading">
+          <div>
+            <p class="nk-saved-eyebrow">Stand out to employers</p>
+            <h2 id="saved-profile-heading">Profile completion</h2>
+          </div>
+          <span>{{ completion.percentage }}%</span>
+        </div>
+        <div class="nk-saved-progress" role="progressbar" aria-valuenow="{{ completion.percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="Profile completion">
+          <div style="width: {{ completion.percentage }}%"></div>
+        </div>
+        {% if completion.missing %}
+          <h3 class="nk-saved-suggestions-title">Suggested next steps</h3>
+          <ul class="nk-saved-suggestions">
+            {% for suggestion in completion.missing[:3] %}<li>{{ suggestion }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="nk-saved-profile-complete">Your profile essentials are complete.</p>
+        {% endif %}
+      </section>
+
+      <nav class="nk-saved-side-panel nk-saved-shortcuts" aria-labelledby="saved-shortcuts-heading">
+        <h2 id="saved-shortcuts-heading">Profile shortcuts</h2>
+        <a href="{{ url_for('profiles.edit_profile') }}">Edit Profile <span aria-hidden="true">→</span></a>
+        <a href="{{ url_for('profiles.manage_skills') }}">Skills <span aria-hidden="true">→</span></a>
+        <a href="{{ url_for('profiles.manage_education') }}">Education <span aria-hidden="true">→</span></a>
+        <a href="{{ url_for('profiles.manage_certifications') }}">Certifications <span aria-hidden="true">→</span></a>
+        <a href="{{ url_for('profiles.manage_projects') }}">Projects <span aria-hidden="true">→</span></a>
+        <a href="{{ url_for('profiles.manage_languages') }}">Languages <span aria-hidden="true">→</span></a>
+        <a href="{{ url_for('profiles.my_profile') }}">View Profile <span aria-hidden="true">→</span></a>
+      </nav>
+
+      <section class="nk-saved-side-prompt">
+        <span class="nk-saved-prompt-mark" aria-hidden="true">↗</span>
+        <h2>Ready for something new?</h2>
+        <p>Explore more roles that match your experience and interests.</p>
+        <a href="{{ url_for('jobs.index') }}">Discover jobs <span aria-hidden="true">→</span></a>
+      </section>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/saved_jobs.js') }}" defer></script>
+{% endblock %}
