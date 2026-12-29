@@ -1,0 +1,66 @@
+import unittest
+
+from app import create_app
+from app.config import normalize_database_uri
+
+
+class DeploymentConfigurationTests(unittest.TestCase):
+    def test_postgres_database_urls_support_psycopg_and_tls_query_parameters(self):
+        native = "postgresql://user:password@host:5432/nkabom?sslmode=require"
+        legacy = "postgres://user:password@host:5432/nkabom?sslmode=require"
+
+        native_normalized = normalize_database_uri(native)
+        legacy_normalized = normalize_database_uri(legacy)
+
+        self.assertTrue(native_normalized.startswith("postgresql+psycopg://"))
+        self.assertIn("sslmode=require", native_normalized)
+        self.assertTrue(legacy_normalized.startswith("postgresql+psycopg://"))
+        self.assertIn("sslmode=require", legacy_normalized)
+
+    def test_production_config_rejects_sqlite_and_short_secret(self):
+        with self.assertRaisesRegex(RuntimeError, "PostgreSQL"):
+            create_app(
+                {
+                    "ENV": "production",
+                    "SQLALCHEMY_DATABASE_URI": "sqlite://",
+                    "SECRET_KEY": "short",
+                    "PUBLIC_BASE_URL": "https://staging.example.com",
+                }
+            )
+
+        with self.assertRaisesRegex(RuntimeError, "strong production"):
+            create_app(
+                {
+                    "ENV": "production",
+                    "SQLALCHEMY_DATABASE_URI": "postgresql+psycopg://user:pass@host/nkabom",
+                    "SECRET_KEY": "short",
+                    "PUBLIC_BASE_URL": "https://staging.example.com",
+                }
+            )
+
+    def test_production_app_has_trusted_proxy_and_deployment_headers(self):
+        app = create_app(
+            {
+                "ENV": "production",
+                "SQLALCHEMY_DATABASE_URI": "postgresql+psycopg://user:pass@host/nkabom",
+                "SECRET_KEY": "a-production-secret-that-is-at-least-32-characters",
+                "PUBLIC_BASE_URL": "https://staging.example.com",
+            }
+        )
+
+        self.assertEqual("ProxyFix", type(app.wsgi_app).__name__)
+        response = app.test_client().get(
+            "/health",
+            environ_overrides={
+                "REMOTE_ADDR": "10.0.0.10",
+                "HTTP_X_FORWARDED_FOR": "203.0.113.10",
+                "HTTP_X_FORWARDED_PROTO": "https",
+            },
+        )
+        self.assertIn(response.status_code, (200, 503))
+        self.assertEqual("nosniff", response.headers["X-Content-Type-Options"])
+        self.assertIn("Strict-Transport-Security", response.headers)
+
+
+if __name__ == "__main__":
+    unittest.main()

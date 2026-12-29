@@ -179,3 +179,25 @@ class NotificationPreference(db.Model):
     )
 
     user = db.relationship("User")
+
+
+class UserDashboardPreference(db.Model):
+    __tablename__ = "user_dashboard_preferences"
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    show_professionals = db.Column(db.Boolean, nullable=False, default=True, server_default="true")
+    show_jobs = db.Column(db.Boolean, nullable=False, default=True, server_default="true")
+    show_development = db.Column(db.Boolean, nullable=False, default=True, server_default="true")
+    show_networking = db.Column(db.Boolean, nullable=False, default=True, server_default="true")
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=db.func.now(),
+        onupdate=db.func.now(),
+    )
+
+    user = db.relationship("User")

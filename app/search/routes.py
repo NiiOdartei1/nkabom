@@ -4,6 +4,7 @@ from flask_login import current_user
 from app.network.services import network_relationship_summaries, user_summary
 from app.search import search_bp
 from app.search.services import SearchError, search_people
+from app.recommendations.network_services import recommend_network
 
 
 FILTERS = ("q", "name", "headline", "skill", "industry", "location", "region", "district", "locality")
@@ -93,6 +94,27 @@ def people():
         viewer_id,
         [profile.user_id for profile in results.items],
     )
+    network_recommendations = []
+    if current_user.is_authenticated:
+        network_recommendations = recommend_network(
+            current_user.id,
+            page=1,
+            per_page=6,
+        ).items
+        if network_recommendations:
+            recommendation_relationships = network_relationship_summaries(
+                viewer_id,
+                [person["id"] for person in network_recommendations],
+            )
+            for person in network_recommendations:
+                person.update(recommendation_relationships[person["id"]])
+                person.update(
+                    can_follow=True,
+                    can_connect=(
+                        not recommendation_relationships[person["id"]]["is_connected"]
+                        and not recommendation_relationships[person["id"]]["request_pending"]
+                    ),
+                )
     page_urls = {
         "previous": (
             _pagination_url(results.prev_num, results.per_page, filters)
@@ -114,6 +136,7 @@ def people():
         ],
         filters=filters,
         has_filters=any(filters.values()),
+        network_recommendations=network_recommendations,
         page_urls=page_urls,
         error=None,
     )

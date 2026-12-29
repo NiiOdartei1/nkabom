@@ -725,6 +725,54 @@
   min-height: 2.55rem;
 }
 
+.nk-jobs-recommended {
+  margin: 1.25rem 0 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--nk-brand-border);
+  border-radius: var(--nk-radius-lg);
+  background: linear-gradient(135deg, #f7fbff, #ffffff);
+}
+
+.nk-jobs-recommended-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.2rem;
+  font-weight: 740;
+}
+
+.nk-jobs-recommended-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.nk-job-recommended-card {
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  box-shadow: none;
+}
+
+.nk-job-recommended-card .nk-job-card-heading {
+  padding: 0;
+}
+
+.nk-job-recommended-card .nk-job-facts {
+  margin-top: 0.55rem;
+}
+
+.nk-jobs-match-explanation {
+  margin: 0.65rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.nk-job-recommended-card .nk-job-card-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+}
+
 @media (max-width: 800px) {
   .nk-jobs-hero {
     padding-top: 2rem;
@@ -750,6 +798,10 @@
 }
 
 @media (max-width: 560px) {
+  .nk-jobs-recommended-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nk-jobs-shell {
     width: min(100% - 1.5rem, 1200px);
   }

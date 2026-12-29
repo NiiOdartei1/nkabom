@@ -86,6 +86,25 @@
     </div>
   {% endif %}
 
+  {% if candidate_recommendations %}
+    <section class="nk-org-candidate-recommendations" aria-labelledby="candidate-recommendations-heading">
+      <div class="nk-org-candidate-recommendations-heading">
+        <p class="nk-org-applications-eyebrow">Public profile matches</p>
+        <h2 id="candidate-recommendations-heading">Suggested candidates</h2>
+      </div>
+      <div class="nk-org-candidate-grid">
+        {% for candidate in candidate_recommendations %}
+          <article class="nk-org-candidate-card">
+            <a class="nk-org-candidate-name" href="{{ candidate.profile_url }}">{{ candidate.full_name }}</a>
+            {% if candidate.headline %}<p class="nk-org-candidate-headline">{{ candidate.headline }}</p>{% endif %}
+            {% if candidate.location %}<p class="nk-org-candidate-location">{{ candidate.location }}</p>{% endif %}
+            <p class="nk-org-candidate-explanation">{{ candidate.explanation }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
   <section class="nk-org-applications-main" aria-labelledby="applicants-heading">
     <div class="nk-org-applications-list-heading">
       <div>

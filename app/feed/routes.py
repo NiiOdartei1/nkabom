@@ -1,7 +1,6 @@
-from datetime import date
-
 from flask import (
     abort,
+    current_app,
     flash,
     jsonify,
     redirect,
@@ -11,18 +10,15 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
-from sqlalchemy import and_, case, exists, func, not_, or_, select
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.feed import feed_bp
-from app.feed.forms import CommentForm, PostForm, ReportForm
+from app.feed.dashboard import dashboard_data, save_dashboard_preferences
+from app.feed.forms import CommentForm, DashboardPreferencesForm, PostForm, ReportForm
 from app.models.identity import User
-from app.models.networking import Connection, ConnectionRequest, UserBlock
-from app.models.organizations import Organization
-from app.models.professional import ProfessionalProfile
-from app.models.recruitment import Job
-from app.network.services import user_summary
-from app.profiles.services import profile_completion
+from app.models.networking import Connection, ConnectionRequest
 from app.services.notification_service import (
     list_notifications,
     notification_summary,
@@ -91,6 +87,14 @@ def _safe_next(default):
     return redirect(default)
 
 
+def _optional_uploaded_file(field):
+    uploaded = field.data
+    if uploaded is None:
+        return None
+    filename = getattr(uploaded, "filename", "")
+    return uploaded if isinstance(filename, str) and filename.strip() else None
+
+
 def _feed_json(page):
     return jsonify(
         items=page.items,
@@ -135,10 +139,8 @@ def _profile_photo_for(user_id, profile):
 
 
 def _feed_sidebar_context(viewer):
-    profile = db.session.scalar(
-        select(ProfessionalProfile).where(ProfessionalProfile.user_id == viewer.id)
-    )
-    completion = profile_completion(profile) if profile is not None else None
+    dashboard = dashboard_data(viewer)
+    profile = dashboard["profile"]
     connection_count = db.session.scalar(
         select(func.count(Connection.id)).where(
             or_(Connection.user_low_id == viewer.id, Connection.user_high_id == viewer.id)
@@ -157,120 +159,21 @@ def _feed_sidebar_context(viewer):
         for item in recent_notifications.items
     ]
 
-    blocked_exists = exists(
-        select(UserBlock.id).where(
-            or_(
-                and_(
-                    UserBlock.blocker_id == viewer.id,
-                    UserBlock.blocked_id == ProfessionalProfile.user_id,
-                ),
-                and_(
-                    UserBlock.blocker_id == ProfessionalProfile.user_id,
-                    UserBlock.blocked_id == viewer.id,
-                ),
-            )
-        )
-    )
-    connected_exists = exists(
-        select(Connection.id).where(
-            or_(
-                and_(
-                    Connection.user_low_id == viewer.id,
-                    Connection.user_high_id == ProfessionalProfile.user_id,
-                ),
-                and_(
-                    Connection.user_low_id == ProfessionalProfile.user_id,
-                    Connection.user_high_id == viewer.id,
-                ),
-            )
-        )
-    )
-    pending_exists = exists(
-        select(ConnectionRequest.id).where(
-            ConnectionRequest.status == "pending",
-            or_(
-                and_(
-                    ConnectionRequest.requester_id == viewer.id,
-                    ConnectionRequest.recipient_id == ProfessionalProfile.user_id,
-                ),
-                and_(
-                    ConnectionRequest.recipient_id == viewer.id,
-                    ConnectionRequest.requester_id == ProfessionalProfile.user_id,
-                ),
-            ),
-        )
-    )
-    suggested_query = (
-        select(ProfessionalProfile)
-        .join(User, ProfessionalProfile.user_id == User.id)
-        .where(
-            ProfessionalProfile.visibility == "public",
-            ProfessionalProfile.user_id != viewer.id,
-            User.account_active.is_(True),
-            User.email_verified_at.is_not(None),
-            User.suspended_at.is_(None),
-            not_(blocked_exists),
-            not_(connected_exists),
-            not_(pending_exists),
-        )
-    )
-    order_clauses = []
-    if profile is not None and profile.industry_id is not None:
-        order_clauses.append(
-            case((ProfessionalProfile.industry_id == profile.industry_id, 0), else_=1)
-        )
-    if profile is not None and profile.region_id is not None:
-        order_clauses.append(
-            case((ProfessionalProfile.region_id == profile.region_id, 0), else_=1)
-        )
-    order_clauses.extend([ProfessionalProfile.updated_at.desc(), ProfessionalProfile.id.desc()])
-    suggested_profiles = db.session.scalars(
-        suggested_query.order_by(*order_clauses).limit(4)
-    ).all()
-    suggested_professionals = []
-    for item in suggested_profiles:
-        summary = user_summary(item.user)
-        summary["profile_photo_url"] = _profile_photo_for(item.user_id, item)
-        summary["location"] = _format_profile_location(item)
-        suggested_professionals.append(summary)
-
-    today = date.today()
-    job_query = (
-        select(Job)
-        .join(Organization, Job.organization_id == Organization.id)
-        .where(
-            Job.status == "published",
-            Organization.visibility == "public",
-            or_(Job.application_deadline.is_(None), Job.application_deadline >= today),
-        )
-    )
-    job_order = []
-    if profile is not None and profile.industry_id is not None:
-        job_order.append(case((Job.industry_id == profile.industry_id, 0), else_=1))
-    if profile is not None and profile.region_id is not None:
-        job_order.append(case((Job.region_id == profile.region_id, 0), else_=1))
-    job_order.extend([Job.created_at.desc(), Job.id.desc()])
-    relevant_jobs = db.session.scalars(job_query.order_by(*job_order).limit(4)).all()
-
-    discover_organizations = db.session.scalars(
-        select(Organization)
-        .where(Organization.visibility == "public")
-        .order_by(Organization.updated_at.desc(), Organization.name.asc())
-        .limit(3)
-    ).all()
-
     return {
         "profile_photo_url": _profile_photo_for(viewer.id, profile),
         "headline": profile.headline if profile else None,
         "location": _format_profile_location(profile, force_show=True),
-        "completion": completion,
+        "completion": dashboard["completion"],
+        "development_suggestions": dashboard["development_suggestions"],
+        "preferences": dashboard["preferences"],
+        "professionals": dashboard["professionals"],
+        "networking": dashboard["networking"],
+        "jobs": dashboard["jobs"],
         "connection_count": connection_count,
         "pending_request_count": pending_request_count,
         "unread_notifications": unread_notifications,
         "recent_activity": recent_activity,
-        "suggested_professionals": suggested_professionals,
-        "relevant_jobs": relevant_jobs,
-        "discover_organizations": discover_organizations,
+        "discover_organizations": dashboard["discover_organizations"],
     }
 
 
@@ -287,8 +190,39 @@ def timeline():
         post_form=PostForm(),
         comment_form=CommentForm(),
         report_form=ReportForm(),
+        dashboard_preferences_form=DashboardPreferencesForm(
+            data=sidebar["preferences"] if sidebar else None
+        ),
         sidebar=sidebar,
     )
+
+
+@feed_bp.post("/feed/preferences")
+@login_required
+def update_dashboard_preferences():
+    form = DashboardPreferencesForm()
+    if not form.validate_on_submit():
+        abort(400)
+    preferences = {
+        "show_professionals": form.show_professionals.data,
+        "show_jobs": form.show_jobs.data,
+        "show_development": form.show_development.data,
+        "show_networking": form.show_networking.data,
+    }
+    try:
+        save_dashboard_preferences(current_user.id, preferences)
+    except ValueError:
+        abort(400)
+    except SQLAlchemyError as error:
+        db.session.rollback()
+        current_app.logger.warning(
+            "Dashboard preference update failed error_type=%s",
+            type(error).__name__,
+        )
+        flash("Dashboard preferences could not be saved. Please try again.", "danger")
+    else:
+        flash("Dashboard preferences saved.", "success")
+    return redirect(url_for("feed.timeline") + "#dashboard-preferences")
 
 
 @feed_bp.route("/feed/posts/new", methods=["GET", "POST"])
@@ -301,7 +235,7 @@ def new_post():
                 current_user,
                 form.content.data,
                 form.audience.data,
-                form.media.data,
+                _optional_uploaded_file(form.media),
             )
         except FeedError as error:
             flash(str(error), "danger")
@@ -326,7 +260,7 @@ def edit_post(post_id):
                 post.id,
                 form.content.data,
                 form.audience.data,
-                form.media.data,
+                _optional_uploaded_file(form.media),
             )
         except FeedError as error:
             flash(str(error), "danger")

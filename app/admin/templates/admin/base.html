@@ -58,6 +58,12 @@
             <a class="admin-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
               Dashboard
             </a>
+            <a class="admin-nav-link {% if request.endpoint == 'admin.intelligence_dashboard' %}active{% endif %}" href="{{ url_for('admin.intelligence_dashboard') }}">
+              Unified intelligence
+            </a>
+            <a class="admin-nav-link {% if request.endpoint == 'admin.engagement_dashboard' %}active{% endif %}" href="{{ url_for('admin.engagement_dashboard') }}">
+              Engagement intelligence
+            </a>
             <a
               class="admin-nav-link {% if request.endpoint in ['admin.user_management', 'admin.user_detail', 'admin.update_user_account'] %}active{% endif %}"
               href="{{ url_for('admin.user_management') }}"

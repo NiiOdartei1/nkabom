@@ -119,6 +119,15 @@
                 </a>
               </li>
               <li>
+                <a class="nk-shortcut-link" href="{{ url_for('recommendations.my_content_analytics') }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18"></path>
+                    <path d="m19 9-5 5-4-4-4 4"></path>
+                  </svg>
+                  <span>My Content Analytics</span>
+                </a>
+              </li>
+              <li>
                 <a class="nk-shortcut-link" href="{{ url_for('companies.my_organizations') }}">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 21h18"></path>
@@ -143,6 +152,22 @@
 
       <!-- Centre Column — Post Composer & Feed (~52%) -->
       <div class="nk-feed-center">
+        <section class="nk-feed-card nk-welcome-card mb-3" aria-labelledby="dashboard-welcome">
+          <div>
+            <p class="nk-welcome-eyebrow mb-1">Your professional space</p>
+            <h1 id="dashboard-welcome" class="nk-welcome-title">
+              Welcome back, {{ current_user.full_name.split()[0] or current_user.full_name }}
+            </h1>
+            <p class="nk-welcome-copy mb-0">
+              {% if sidebar.headline %}{{ sidebar.headline }}{% else %}Build your professional presence and stay connected.{% endif %}
+            </p>
+          </div>
+          <div class="nk-welcome-actions">
+            <a class="btn nk-btn-outline btn-sm" href="{{ url_for('profiles.edit_profile') }}">Edit profile</a>
+            <a class="btn nk-btn-primary btn-sm" href="{{ url_for('jobs.index') }}">Explore jobs</a>
+          </div>
+        </section>
+
         <div class="nk-feed-card nk-composer-card mb-3">
           <div class="nk-composer-top">
             {{ avatar(current_user.full_name, sidebar.profile_photo_url, 'nk-avatar-md') }}
@@ -241,12 +266,16 @@
       </div>
 
       <!-- Right Column — Discovery & Opportunities (~25%) -->
-      <aside class="nk-feed-right" aria-label="Suggested professionals, jobs, and organizations">
+      <aside class="nk-feed-right" aria-label="Professional recommendations and opportunities">
         <div class="nk-feed-rail-sticky">
-          <div class="nk-feed-card nk-rail-card">
-            <h2 class="nk-rail-heading">Suggested professionals</h2>
-            {% if sidebar.suggested_professionals %}
-              {% for person in sidebar.suggested_professionals %}
+          {% if sidebar.preferences.show_professionals and sidebar.professionals.status != 'disabled' %}
+            <div class="nk-feed-card nk-rail-card">
+              <h2 class="nk-rail-heading">Recommended professionals</h2>
+              {% if sidebar.professionals.status == 'unavailable' %}
+                <p class="small text-muted mb-2" role="status">Recommendations are temporarily unavailable.</p>
+                <a class="nk-rail-footer-link" href="{{ url_for('feed.timeline') }}">Retry</a>
+              {% elif sidebar.professionals['items'] %}
+                {% for person in sidebar.professionals['items'] %}
                 <div class="nk-suggestion-row">
                   <div class="d-flex align-items-start gap-2 min-w-0">
                     <a href="{{ person.profile_url }}" class="text-decoration-none flex-shrink-0">
@@ -256,9 +285,14 @@
                       <a class="nk-rail-item-title text-decoration-none text-truncate" href="{{ person.profile_url }}">{{ person.full_name }}</a>
                       {% if person.headline %}
                         <span class="nk-rail-item-meta text-truncate">{{ person.headline }}</span>
-                      {% elif person.location %}
+                      {% endif %}
+                      {% if person.industry %}
+                        <span class="nk-rail-item-meta text-truncate">{{ person.industry }}</span>
+                      {% endif %}
+                      {% if person.location %}
                         <span class="nk-rail-item-meta text-truncate">{{ person.location }}</span>
                       {% endif %}
+                      <span class="nk-rail-item-meta text-truncate">{{ person.explanation }}</span>
                     </div>
                   </div>
                   <form method="post" action="{{ url_for('network.html_send_request', user_id=person.id) }}" class="flex-shrink-0">
@@ -268,28 +302,79 @@
                   </form>
                 </div>
               {% endfor %}
-            {% else %}
-              <p class="small text-muted mb-0">No new suggestions right now.</p>
-            {% endif %}
-            <a class="nk-rail-footer-link" href="{{ url_for('search.people') }}">Discover Professionals →</a>
-          </div>
+              {% elif sidebar.professionals.status != 'disabled' %}
+                <p class="small text-muted mb-0">No new suggestions right now.</p>
+              {% endif %}
+              <a class="nk-rail-footer-link" href="{{ url_for('search.people') }}">Discover professionals</a>
+            </div>
+          {% endif %}
 
-          <div class="nk-feed-card nk-rail-card">
-            <h2 class="nk-rail-heading">Recommended jobs</h2>
-            {% if sidebar.relevant_jobs %}
-              {% for job in sidebar.relevant_jobs %}
-                <a class="nk-rail-item" href="{{ url_for('jobs.detail', job_id=job.id) }}">
+          {% if sidebar.preferences.show_networking and sidebar.networking.status != 'disabled' %}
+            <div class="nk-feed-card nk-rail-card">
+              <h2 class="nk-rail-heading">Networking opportunities</h2>
+              {% if sidebar.networking.status == 'unavailable' %}
+                <p class="small text-muted mb-2" role="status">Networking recommendations are temporarily unavailable.</p>
+                <a class="nk-rail-footer-link" href="{{ url_for('feed.timeline') }}">Retry</a>
+              {% elif sidebar.networking['items'] %}
+                {% for person in sidebar.networking['items'] %}
+                  <div class="nk-suggestion-row">
+                    <div class="d-flex align-items-start gap-2 min-w-0">
+                      <a href="{{ person.profile_url }}" class="text-decoration-none flex-shrink-0">
+                        {{ avatar(person.full_name, person.profile_photo_url, 'nk-avatar-sm') }}
+                      </a>
+                      <div class="min-w-0">
+                        <a class="nk-rail-item-title text-decoration-none text-truncate" href="{{ person.profile_url }}">{{ person.full_name }}</a>
+                        {% if person.headline %}<span class="nk-rail-item-meta text-truncate">{{ person.headline }}</span>{% endif %}
+                        <span class="nk-rail-item-meta">{{ person.explanation }}</span>
+                      </div>
+                    </div>
+                    <form method="post" action="{{ url_for('network.html_follow', user_id=person.id) }}" class="flex-shrink-0">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ request.full_path }}">
+                      <button class="btn nk-btn-outline nk-connect-btn" type="submit">Follow</button>
+                    </form>
+                  </div>
+                {% endfor %}
+              {% elif sidebar.networking.status != 'disabled' %}
+                <p class="small text-muted mb-0">No new networking opportunities right now.</p>
+              {% endif %}
+              <a class="nk-rail-footer-link" href="{{ url_for('search.people') }}">Explore your network</a>
+            </div>
+          {% endif %}
+
+          {% if sidebar.preferences.show_jobs and sidebar.jobs.status != 'disabled' %}
+            <div class="nk-feed-card nk-rail-card">
+              <h2 class="nk-rail-heading">Recommended jobs</h2>
+              {% if sidebar.jobs.status == 'unavailable' %}
+                <p class="small text-muted mb-2" role="status">Job recommendations are temporarily unavailable.</p>
+                <a class="nk-rail-footer-link" href="{{ url_for('feed.timeline') }}">Retry</a>
+              {% elif sidebar.jobs['items'] %}
+                {% for job in sidebar.jobs['items'] %}
+                  <div class="nk-job-recommendation">
+                    <a class="nk-rail-item" href="{{ job.url }}">
                   <span class="nk-rail-item-title">{{ job.title }}</span>
                   <span class="nk-rail-item-meta">
-                    {{ job.organization.name }}{% if job.region %} · {{ job.region.name }}{% endif %}
+                    {{ job.organization.name }}{% if job.location %} · {{ job.location }}{% elif job.region %} · {{ job.region }}{% endif %}
                   </span>
-                </a>
-              {% endfor %}
-            {% else %}
-              <p class="small text-muted mb-0">No open jobs posted yet.</p>
-            {% endif %}
-            <a class="nk-rail-footer-link" href="{{ url_for('jobs.index') }}">View all jobs →</a>
-          </div>
+                      <span class="nk-rail-item-meta">{{ job.employment_type|replace('_', ' ')|title }}{% if job.applied_status %} · Application {{ job.applied_status|replace('_', ' ') }}{% endif %}</span>
+                      <span class="nk-rail-item-meta">{{ job.explanation }}</span>
+                      {% if job.matched_skills %}
+                        <span class="nk-rail-item-meta">Matching skills: {{ job.matched_skills|join(', ') }}</span>
+                      {% endif %}
+                    </a>
+                    <form method="post" action="{{ url_for('jobs.html_unsave_job' if job.saved else 'jobs.html_save_job', job_id=job.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ request.full_path }}">
+                      <button class="btn btn-sm nk-btn-outline" type="submit">{{ 'Unsave' if job.saved else 'Save job' }}</button>
+                    </form>
+                  </div>
+                {% endfor %}
+              {% elif sidebar.jobs.status != 'disabled' %}
+                <p class="small text-muted mb-0">No matching open jobs right now.</p>
+              {% endif %}
+              <a class="nk-rail-footer-link" href="{{ url_for('jobs.index') }}">View all jobs</a>
+            </div>
+          {% endif %}
 
           {% if sidebar.discover_organizations %}
             <div class="nk-feed-card nk-rail-card">
@@ -305,6 +390,37 @@
               <a class="nk-rail-footer-link" href="{{ url_for('companies.public_organizations') }}">Explore organizations →</a>
             </div>
           {% endif %}
+
+          {% if sidebar.preferences.show_development %}
+            <div class="nk-feed-card nk-rail-card">
+              <h2 class="nk-rail-heading">Grow your professional profile</h2>
+              {% if sidebar.development_suggestions %}
+                <ul class="nk-development-list">
+                  {% for suggestion in sidebar.development_suggestions %}
+                    <li><a href="{{ url_for(suggestion.url_endpoint) }}">{{ suggestion.label }}</a></li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="small text-muted mb-0">Your profile development checklist is complete.</p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <details class="nk-feed-card nk-rail-card" id="dashboard-preferences">
+            <summary class="nk-dashboard-preferences-title">Dashboard preferences</summary>
+            <form method="post" action="{{ url_for('feed.update_dashboard_preferences') }}" class="nk-dashboard-preferences-form">
+              {{ dashboard_preferences_form.hidden_tag() }}
+              {% for field in (
+                dashboard_preferences_form.show_professionals,
+                dashboard_preferences_form.show_jobs,
+                dashboard_preferences_form.show_development,
+                dashboard_preferences_form.show_networking
+              ) %}
+                <label class="nk-preference-option">{{ field() }}<span>{{ field.label.text }}</span></label>
+              {% endfor %}
+              {{ dashboard_preferences_form.submit(class_='btn nk-btn-outline btn-sm w-100') }}
+            </form>
+          </details>
 
           <div class="nk-feed-card nk-rail-card">
             <h2 class="nk-rail-heading">Recent notifications</h2>

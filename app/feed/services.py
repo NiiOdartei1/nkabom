@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from flask import current_app, url_for
 from sqlalchemy import and_, exists, func, literal, not_, or_, select, union_all
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import aliased, joinedload
 
 from app.extensions import db
 from app.models.feed import (
@@ -246,12 +246,18 @@ def _visible_post_conditions(viewer_id, author_id=Post.author_id):
         Post.deleted_at.is_(None),
         Post.moderation_state == "visible",
         User.account_active.is_(True),
-        User.email_verified_at.is_not(None),
         User.suspended_at.is_(None),
     ]
     if viewer_id is None:
+        conditions.append(User.email_verified_at.is_not(None))
         conditions.append(Post.audience == "public")
     else:
+        conditions.append(
+            or_(
+                User.email_verified_at.is_not(None),
+                author_id == viewer_id,
+            )
+        )
         connected = exists(
             select(Connection.id).where(
                 or_(
@@ -303,18 +309,30 @@ def _timeline_union(viewer_id):
     repost_conditions = [
         Repost.user_id != Repost.original_author_id,
         User.account_active.is_(True),
-        User.email_verified_at.is_not(None),
         User.suspended_at.is_(None),
         original_author.account_active.is_(True),
-        original_author.email_verified_at.is_not(None),
         original_author.suspended_at.is_(None),
         Post.deleted_at.is_(None),
         Post.moderation_state == "visible",
     ]
     if viewer_id is None:
+        repost_conditions.append(User.email_verified_at.is_not(None))
+        repost_conditions.append(original_author.email_verified_at.is_not(None))
         repost_conditions.append(Post.audience == "public")
         repost_conditions.append(Post.author_id != Repost.user_id)
     else:
+        repost_conditions.append(
+            or_(
+                User.email_verified_at.is_not(None),
+                Repost.user_id == viewer_id,
+            )
+        )
+        repost_conditions.append(
+            or_(
+                original_author.email_verified_at.is_not(None),
+                Post.author_id == viewer_id,
+            )
+        )
         connected = exists(
             select(Connection.id).where(
                 or_(
@@ -445,7 +463,12 @@ def list_feed(viewer_id=None, page=1, per_page=20):
         {
             post.id: post
             for post in db.session.scalars(
-                select(Post).where(Post.id.in_(post_ids))
+                select(Post)
+                .where(Post.id.in_(post_ids))
+                .options(
+                    joinedload(Post.author).joinedload(User.professional_profile),
+                    joinedload(Post.media),
+                )
             ).all()
         }
         if post_ids

@@ -193,6 +193,19 @@ def employer_applications(organization_id, job_id):
             if profile is not None:
                 public_profiles[application.id] = profile
 
+    from app.recommendations.career_services import recommend_candidates_for_job
+    from app.recommendations.core import EngineDisabledError
+
+    try:
+        candidate_recommendations = recommend_candidates_for_job(
+            current_user,
+            job_id,
+            page=1,
+            per_page=6,
+        ).items
+    except EngineDisabledError:
+        candidate_recommendations = []
+
     return render_template(
         "jobs/applications/employer_list.html",
         job=job,
@@ -202,6 +215,7 @@ def employer_applications(organization_id, job_id):
         latest_status_at=latest_status_at,
         transition_options=transition_options,
         status_presentation=APPLICATION_STATUS_PRESENTATION,
+        candidate_recommendations=candidate_recommendations,
     )
 
 
@@ -401,13 +415,16 @@ def api_document(application_id, document_id):
         )
     except ApplicationError as error:
         return _api_error(error)
-    return send_file(
+    response = send_file(
         file_object,
         mimetype=document.content_type,
         as_attachment=True,
         download_name=document.original_name,
         conditional=False,
     )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @applications_bp.get("/applications/<int:application_id>/documents/<int:document_id>")
@@ -421,10 +438,13 @@ def html_document(application_id, document_id):
         )
     except ApplicationError as error:
         abort(error.status_code)
-    return send_file(
+    response = send_file(
         file_object,
         mimetype=document.content_type,
         as_attachment=True,
         download_name=document.original_name,
         conditional=False,
     )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response

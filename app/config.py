@@ -46,6 +46,18 @@ def normalize_development_database_uri(uri):
     )
 
 
+def get_public_base_url():
+    configured_url = os.environ.get("PUBLIC_BASE_URL")
+    if configured_url:
+        return configured_url
+
+    koyeb_public_domain = os.environ.get("KOYEB_PUBLIC_DOMAIN")
+    if koyeb_public_domain:
+        return f"https://{koyeb_public_domain.rstrip('/')}"
+
+    return "http://localhost:5000"
+
+
 class BaseConfig:
     SECRET_KEY = os.environ.get("SECRET_KEY", "development-only-secret-change-me")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -56,6 +68,44 @@ class BaseConfig:
     REMEMBER_COOKIE_SAMESITE = "Lax"
     REMEMBER_COOKIE_DURATION = timedelta(days=30)
     JSON_SORT_KEYS = False
+    PROFESSIONAL_DISCOVERY_WEIGHTS = {
+        "skills": 30.0,
+        "interests": 20.0,
+        "industry": 15.0,
+        "mutual_connections": 15.0,
+        "experience": 10.0,
+        "location": 5.0,
+        "profile_completeness": 5.0,
+    }
+    CAREER_MATCHING_WEIGHTS = {
+        "required_skills": 35.0,
+        "experience": 20.0,
+        "industry": 15.0,
+        "preferences": 10.0,
+        "location": 10.0,
+        "education_certifications": 5.0,
+        "interests": 5.0,
+    }
+    NETWORK_INTELLIGENCE_WEIGHTS = {
+        "mutual_connections": 25.0,
+        "shared_organizations": 15.0,
+        "shared_skills": 15.0,
+        "shared_industry": 10.0,
+        "shared_interests": 10.0,
+        "relevant_experience": 10.0,
+        "second_degree": 8.0,
+        "location": 5.0,
+        "follow_relevance": 2.0,
+    }
+    FEED_INTELLIGENCE_WEIGHTS = {
+        "relationship": 25.0,
+        "shared_interests": 20.0,
+        "industry": 15.0,
+        "topic": 10.0,
+        "recency": 20.0,
+        "engagement": 10.0,
+    }
+    FEED_INTELLIGENCE_ENABLED = False
     MAIL_FROM = os.environ.get("MAIL_FROM", "Nkabom <noreply@nkabom.local>")
     SMTP_HOST = os.environ.get("SMTP_HOST")
     SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
@@ -84,7 +134,7 @@ class BaseConfig:
         "ADMIN_BOOTSTRAP_FULL_NAME", "Admin"
     )
     ADMIN_BOOTSTRAP_PASSWORD = os.environ.get("ADMIN_BOOTSTRAP_PASSWORD")
-    PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:5000")
+    PUBLIC_BASE_URL = get_public_base_url()
     EMAIL_VERIFICATION_TOKEN_TTL_SECONDS = int(
         os.environ.get("EMAIL_VERIFICATION_TOKEN_TTL_SECONDS", "86400")
     )
@@ -119,6 +169,9 @@ class BaseConfig:
     RATE_LIMIT_FOLLOW = int(os.environ.get("RATE_LIMIT_FOLLOW", "60"))
     RATE_LIMIT_POST_CREATE = int(os.environ.get("RATE_LIMIT_POST_CREATE", "15"))
     RATE_LIMIT_INTERACTION = int(os.environ.get("RATE_LIMIT_INTERACTION", "60"))
+    RATE_LIMIT_ENGAGEMENT_ANALYTICS = int(
+        os.environ.get("RATE_LIMIT_ENGAGEMENT_ANALYTICS", "60")
+    )
     RATE_LIMIT_REPORT = int(os.environ.get("RATE_LIMIT_REPORT", "5"))
     RATE_LIMIT_JOB_APPLICATIONS = int(
         os.environ.get("RATE_LIMIT_JOB_APPLICATIONS", "5")
@@ -186,7 +239,9 @@ class ProductionConfig(BaseConfig):
             secret_key = settings.SECRET_KEY
             public_base_url = settings.PUBLIC_BASE_URL
         if not isinstance(database_uri, str) or not database_uri:
-            raise RuntimeError("DATABASE_URL is required in production")
+            raise RuntimeError(
+                "DATABASE_URL is required in production; set it to your PostgreSQL service URL."
+            )
         if not database_uri.startswith(("postgresql://", "postgresql+")):
             raise RuntimeError("DATABASE_URL must point to PostgreSQL in production")
         if (

@@ -279,6 +279,9 @@ def register_user(full_name, email, password):
     try:
         db.session.add(user)
         db.session.flush()
+        from app.models.communication import UserDashboardPreference
+
+        db.session.add(UserDashboardPreference(user_id=user.id))
         db.session.add(
             UserEmailVerificationState(
                 user_id=user.id,

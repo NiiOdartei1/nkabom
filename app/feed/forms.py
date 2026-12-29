@@ -1,5 +1,13 @@
 from flask_wtf import FlaskForm
-from wtforms import FileField, HiddenField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms import (
+    BooleanField,
+    FileField,
+    HiddenField,
+    SelectField,
+    StringField,
+    SubmitField,
+    TextAreaField,
+)
 from wtforms.validators import Length, Optional
 
 
@@ -33,3 +41,11 @@ class ReportForm(FlaskForm):
     )
     details = StringField("Additional details", validators=[Optional(), Length(max=2000)])
     submit = SubmitField("Submit report")
+
+
+class DashboardPreferencesForm(FlaskForm):
+    show_professionals = BooleanField("Recommended professionals")
+    show_jobs = BooleanField("Recommended jobs")
+    show_development = BooleanField("Professional development suggestions")
+    show_networking = BooleanField("Networking opportunities")
+    submit = SubmitField("Save dashboard preferences")

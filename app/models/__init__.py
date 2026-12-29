@@ -42,6 +42,7 @@ from app.models.communication import (
     MessageHide,
     Notification,
     NotificationPreference,
+    UserDashboardPreference,
 )
 from app.models.security import ActivityAuditEvent, RateLimitBucket
 from app.models.organizations import Organization, OrganizationMembership
@@ -98,6 +99,7 @@ __all__ = [
     "Repost",
     "Notification",
     "NotificationPreference",
+    "UserDashboardPreference",
     "Conversation",
     "ConversationParticipant",
     "Message",

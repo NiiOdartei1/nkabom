@@ -4,6 +4,7 @@ from importlib import import_module
 from flask import Flask, jsonify, redirect, request, url_for
 from flask_login import current_user
 from sqlalchemy import text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import CONFIG_BY_NAME, PROJECT_ROOT
 from app.extensions import csrf, db, login_manager, migrate
@@ -31,6 +32,13 @@ def create_app(config=None):
         config_class.validate(app.config)
     elif config_name == "production":
         config_class.validate(app.config)
+        app.wsgi_app = ProxyFix(
+            app.wsgi_app,
+            x_for=1,
+            x_proto=1,
+            x_host=1,
+            x_port=1,
+        )
 
     db.init_app(app)
     migrate.init_app(app, db, directory=str(PROJECT_ROOT / "migrations"))
@@ -143,6 +151,21 @@ def create_app(config=None):
     if app.config.get("MEDIA_STORAGE") is not None:
         app.extensions["media_storage"] = app.config["MEDIA_STORAGE"]
 
+    @app.after_request
+    def add_deployment_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault(
+            "Referrer-Policy",
+            "strict-origin-when-cross-origin",
+        )
+        if app.config.get("ENV") == "production":
+            response.headers.setdefault(
+                "Strict-Transport-Security",
+                "max-age=31536000; includeSubDomains",
+            )
+        return response
+
     import_module("app.models")
     from app.database import register_database_cli
 
@@ -193,6 +216,7 @@ def register_blueprints(app):
         ("app.applications", "applications_bp"),
         ("app.messaging", "messaging_bp"),
         ("app.notifications", "notifications_bp"),
+        ("app.recommendations", "recommendations_bp"),
         ("app.search", "search_bp"),
         ("app.admin", "admin_bp"),
     )

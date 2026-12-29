@@ -1,0 +1,113 @@
+{% extends "admin/base.html" %}
+{% block title %}Unified Intelligence | Nkabom Administration{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/engagement_analytics.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<main class="engagement-page admin-engagement-page">
+  <header class="engagement-header">
+    <div>
+      <p class="engagement-eyebrow">Platform operations</p>
+      <h1>Unified Intelligence</h1>
+      <p>Engine configuration and privacy-safe operational summaries. Metrics are local to the application worker serving this request.</p>
+    </div>
+    <a class="engagement-secondary-link" href="{{ url_for('admin.dashboard') }}">Back to admin dashboard</a>
+  </header>
+
+  <section class="engagement-panel">
+    <div class="engagement-panel-heading">
+      <div>
+        <p class="engagement-eyebrow">Recommendation outcomes</p>
+        <h2>Existing platform activity</h2>
+      </div>
+      <p class="engagement-footnote">These totals are not attributed to recommendations and are not conversion rates.</p>
+    </div>
+    <form class="engagement-date-filter" method="get">
+      <label><span>From</span><input type="date" name="start_date" value="{{ outcomes.window.start_date }}" required></label>
+      <label><span>Through</span><input type="date" name="end_date" value="{{ outcomes.window.end_date }}" required></label>
+      <button type="submit">Update period</button>
+    </form>
+    <div class="engagement-metrics">
+      <article><span>Successful connections</span><strong>{{ "{:,}".format(outcomes.successful_connections) }}</strong><small>Connection records created in period</small></article>
+      <article><span>Saved jobs</span><strong>{{ "{:,}".format(outcomes.saved_jobs) }}</strong><small>Existing saved-job records created in period</small></article>
+      <article><span>Applications submitted</span><strong>{{ "{:,}".format(outcomes.applications_submitted) }}</strong><small>Existing application submissions in period</small></article>
+    </div>
+  </section>
+
+  <p class="engagement-period-note">
+    Date window: <strong>{{ outcomes.window.start_date }}</strong> through
+    <strong>{{ outcomes.window.end_date }}</strong>. No impressions, recommendation exposures, or user-level histories are available here.
+  </p>
+
+  <section class="engagement-summary-grid" aria-label="Registered intelligence engines">
+    {% for engine in engines %}
+      <article class="engagement-panel">
+        <div class="engagement-panel-heading">
+          <div>
+            <p class="engagement-eyebrow">{{ engine.key|replace('_', ' ')|title }}</p>
+            <h2>{{ engine.name }}</h2>
+          </div>
+          <strong>{{ engine.health|replace('_', ' ')|title }}</strong>
+        </div>
+        <p>{{ engine.description }}</p>
+        <p class="engagement-period-note">
+          State: <strong>{{ "Enabled" if engine.enabled else "Disabled" }}</strong> ·
+          Production path: <strong>{{ "Connected" if engine.production_path else "Not connected" }}</strong>
+        </p>
+
+        <h3>Operational summary</h3>
+        <div class="engagement-table-wrap">
+          <table class="engagement-table">
+            <tbody>
+              <tr><th scope="row">Engine requests</th><td>{{ engine.performance.get("request_count", 0) }}</td></tr>
+              <tr><th scope="row">Recommendations returned</th><td>{{ engine.performance.get("recommendations_returned", 0) }}</td></tr>
+              <tr><th scope="row">Empty results</th><td>{{ engine.performance.get("empty_results", 0) }}</td></tr>
+              <tr><th scope="row">Errors</th><td>{{ engine.performance.get("error_count", 0) }}</td></tr>
+              <tr><th scope="row">Average execution time</th><td>{{ engine.performance.get("average_elapsed_ms", 0) }} ms</td></tr>
+              <tr><th scope="row">Average database queries</th><td>{{ engine.performance.get("average_query_count", 0) }}</td></tr>
+              <tr><th scope="row">Average candidate pool</th><td>{{ engine.performance.get("average_candidate_pool_size", 0) }}</td></tr>
+              <tr><th scope="row">Largest requested page</th><td>{{ engine.performance.get("page_max", 0) }} · {{ engine.performance.get("page_size_max", 0) }} items</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Configured scoring weights</h3>
+        <ul class="engagement-status-list">
+          {% for signal, weight in engine.weights.items() %}
+            <li><span>{{ signal|replace('_', ' ')|title }}</span><strong>{{ weight }}%</strong></li>
+          {% endfor %}
+        </ul>
+
+        {% if can_manage_engines and engine.controllable %}
+          <form class="engagement-date-filter" method="post" action="{{ url_for('admin.update_intelligence_engine', engine_key=engine.key) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>
+              <span>Engine status</span>
+              <span>
+                <input type="hidden" name="enabled" value="false">
+                <input type="checkbox" name="enabled" value="true" {% if engine.enabled %}checked{% endif %}>
+                Enabled
+              </span>
+            </label>
+            <div class="engagement-table-wrap">
+              <table class="engagement-table">
+                <tbody>
+                  {% for signal, weight in engine.weights.items() %}
+                    <tr>
+                      <th scope="row"><label for="{{ engine.key }}-{{ signal }}">{{ signal|replace('_', ' ')|title }}</label></th>
+                      <td><input id="{{ engine.key }}-{{ signal }}" type="number" name="weight_{{ signal }}" min="0" max="100" step="0.01" value="{{ weight }}" required></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <button type="submit">Save engine settings</button>
+          </form>
+        {% elif engine.key == "feed_intelligence" %}
+          <p class="engagement-footnote">Enabling this scoring utility does not change chronological production feed ordering.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

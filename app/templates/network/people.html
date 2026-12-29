@@ -14,6 +14,77 @@
       <p>Discover people, skills, and experience across Ghana.</p>
     </header>
 
+    {% if current_user.is_authenticated and network_recommendations %}
+      <section class="nk-network-recommendations" aria-labelledby="network-recommendations-heading">
+        <div class="nk-network-recommendations-heading">
+          <div>
+            <p class="nk-people-search-eyebrow">NETWORK INTELLIGENCE</p>
+            <h2 id="network-recommendations-heading">People You May Know</h2>
+          </div>
+          <a href="{{ url_for('search.people') }}">Discover more</a>
+        </div>
+        <div class="nk-network-recommendation-grid">
+          {% for person in network_recommendations %}
+            <article class="nk-network-recommendation-card">
+              <div class="nk-network-recommendation-person">
+                <div class="nk-person-avatar" aria-hidden="true">
+                  {% if person.profile_photo_url %}
+                    <img src="{{ person.profile_photo_url }}" alt="" loading="lazy">
+                  {% else %}
+                    <span>{{ (person.full_name or "P")[:1]|upper }}</span>
+                  {% endif %}
+                </div>
+                <div class="min-w-0">
+                  <h3><a href="{{ person.profile_url }}">{{ person.full_name }}</a></h3>
+                  {% if person.headline %}<p class="nk-person-headline">{{ person.headline }}</p>{% endif %}
+                  {% if person.location %}<p class="nk-person-location">{{ person.location }}</p>{% endif %}
+                </div>
+              </div>
+              <span class="nk-network-category">{{ person.category }}</span>
+              <p class="nk-network-explanation">{{ person.explanation }}</p>
+              <div class="nk-network-recommendation-actions">
+                <a class="nk-person-action nk-person-action-secondary" href="{{ person.profile_url }}">View Profile</a>
+                {% if person.request_pending and person.pending_request_is_incoming %}
+                  <form method="post" action="{{ url_for('network.html_request_action', request_id=person.pending_request_id, action='accept') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="nk-person-action nk-person-action-primary" type="submit">Accept</button>
+                  </form>
+                {% elif person.request_pending %}
+                  <form method="post" action="{{ url_for('network.html_request_action', request_id=person.pending_request_id, action='withdraw') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="nk-person-action nk-person-action-secondary" type="submit">Cancel Request</button>
+                  </form>
+                {% elif person.can_connect %}
+                  <form method="post" action="{{ url_for('network.html_send_request', user_id=person.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="nk-person-action nk-person-action-primary" type="submit">Connect</button>
+                  </form>
+                {% endif %}
+                {% if person.can_follow %}
+                  {% if person.is_following %}
+                    <form method="post" action="{{ url_for('network.html_unfollow', user_id=person.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ request.full_path }}">
+                      <button class="nk-person-action nk-person-action-secondary" type="submit">Unfollow</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{{ url_for('network.html_follow', user_id=person.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="next" value="{{ request.full_path }}">
+                      <button class="nk-person-action nk-person-action-secondary" type="submit">Follow</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
     <section class="nk-people-search-panel" aria-label="Search professionals">
       <form class="nk-people-search-form" method="get" action="{{ url_for('search.people') }}" data-people-search-form>
         <div class="nk-search-primary">

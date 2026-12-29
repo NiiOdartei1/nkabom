@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}My Content Analytics · Nkabom{% endblock %}
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/engagement_analytics.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<main class="container engagement-page py-4 py-lg-5">
+  <header class="engagement-header">
+    <div>
+      <p class="engagement-eyebrow">Your professional content</p>
+      <h1>My Content Analytics</h1>
+      <p>Understand how your published posts are being discussed and shared.</p>
+    </div>
+    <a class="engagement-secondary-link" href="{{ url_for('feed.timeline') }}">Back to feed</a>
+  </header>
+
+  <form class="engagement-date-filter" method="get">
+    <label>
+      <span>From</span>
+      <input type="date" name="start_date" value="{{ analytics.window.start_date }}" required>
+    </label>
+    <label>
+      <span>Through</span>
+      <input type="date" name="end_date" value="{{ analytics.window.end_date }}" required>
+    </label>
+    <input type="hidden" name="page" value="1">
+    <button type="submit">Update period</button>
+  </form>
+
+  <p class="engagement-period-note">
+    Showing posts published and engagement recorded from
+    <strong>{{ analytics.window.start_date }}</strong> through
+    <strong>{{ analytics.window.end_date }}</strong>.
+  </p>
+
+  <section class="engagement-metrics" aria-label="Your content totals">
+    <article><span>Published posts</span><strong>{{ "{:,}".format(analytics.totals.published_posts) }}</strong><small>In this period</small></article>
+    <article><span>Reaction events</span><strong>{{ "{:,}".format(analytics.totals.reaction_events) }}</strong><small>Not unique people</small></article>
+    <article><span>Comments</span><strong>{{ "{:,}".format(analytics.totals.comment_events) }}</strong><small>Visible comments</small></article>
+    <article><span>Reposts</span><strong>{{ "{:,}".format(analytics.totals.repost_events) }}</strong><small>External reposts</small></article>
+    <article><span>Unique engaged professionals</span><strong>{{ "{:,}".format(analytics.totals.unique_engaged_professionals) }}</strong><small>Distinct people across these interactions</small></article>
+    <article><span>Total engagement events</span><strong>{{ "{:,}".format(analytics.totals.engagement_events) }}</strong><small>Reactions, comments, and reposts</small></article>
+  </section>
+
+  <section class="engagement-panel" aria-labelledby="engagement-trends-title">
+    <div class="engagement-panel-heading">
+      <div>
+        <p class="engagement-eyebrow">Activity over time</p>
+        <h2 id="engagement-trends-title">Daily engagement</h2>
+      </div>
+      <div class="engagement-legend" aria-label="Chart legend">
+        <span><i class="legend-reactions"></i>Reactions</span>
+        <span><i class="legend-comments"></i>Comments</span>
+        <span><i class="legend-reposts"></i>Reposts</span>
+      </div>
+    </div>
+    {% if analytics.totals.engagement_events %}
+      <div class="engagement-chart" role="img" aria-label="Daily reaction, comment, and repost event totals">
+        {% for day in analytics.trends %}
+          <div class="engagement-chart-day" title="{{ day.date }}: {{ day.reactions }} reactions, {{ day.comments }} comments, {{ day.reposts }} reposts">
+            <div class="engagement-chart-track">
+              <div class="engagement-chart-bar" style="height: {{ day.bar_percent }}%">
+                <i class="legend-reactions" style="height: {{ day.reaction_share }}%"></i>
+                <i class="legend-comments" style="height: {{ day.comment_share }}%"></i>
+                <i class="legend-reposts" style="height: {{ day.repost_share }}%"></i>
+              </div>
+            </div>
+            <time datetime="{{ day.date }}">{{ day.date[5:] }}</time>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="engagement-empty">No engagement events were recorded in this period.</p>
+    {% endif %}
+  </section>
+
+  <div class="engagement-summary-grid">
+    <section class="engagement-panel">
+      <p class="engagement-eyebrow">Recent activity</p>
+      <h2>Engagement momentum</h2>
+      <p class="engagement-comparison">
+        <strong>{{ analytics.recent.last_7_days_events }}</strong> events in the last seven days
+        <span>compared with</span>
+        <strong>{{ analytics.recent.preceding_7_days_events }}</strong> in the preceding seven days.
+      </p>
+      <p class="engagement-footnote">These are event counts, not impressions, reach, or an engagement rate.</p>
+    </section>
+
+    <section class="engagement-panel">
+      <p class="engagement-eyebrow">Audience interaction</p>
+      <h2>By audience setting</h2>
+      {% if analytics.by_audience %}
+        <div class="engagement-table-wrap">
+          <table class="engagement-table">
+            <thead><tr><th>Audience</th><th>Reactions</th><th>Comments</th><th>Reposts</th><th>Unique people</th></tr></thead>
+            <tbody>
+              {% for row in analytics.by_audience %}
+                <tr>
+                  <th scope="row">{{ row.audience|title }}</th>
+                  <td>{{ row.reactions }}</td><td>{{ row.comments }}</td><td>{{ row.reposts }}</td><td>{{ row.unique_engaged_professionals }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="engagement-empty">No audience interactions in this period.</p>
+      {% endif %}
+    </section>
+
+    <section class="engagement-panel">
+      <p class="engagement-eyebrow">Content format</p>
+      <h2>Engagement by post type</h2>
+      {% if analytics.by_post_type %}
+        <div class="engagement-table-wrap">
+          <table class="engagement-table">
+            <thead><tr><th>Post type</th><th>Reactions</th><th>Comments</th><th>Reposts</th><th>Unique people</th></tr></thead>
+            <tbody>
+              {% for row in analytics.by_post_type %}
+                <tr>
+                  <th scope="row">{{ row.post_type|title }}</th>
+                  <td>{{ row.reactions }}</td><td>{{ row.comments }}</td><td>{{ row.reposts }}</td><td>{{ row.unique_engaged_professionals }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="engagement-empty">No content interactions in this period.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="engagement-panel" aria-labelledby="engagement-best-title">
+    <div class="engagement-panel-heading">
+      <div>
+        <p class="engagement-eyebrow">Content performance</p>
+        <h2 id="engagement-best-title">Best-performing posts</h2>
+      </div>
+      <span class="engagement-footnote">Ranked with capped, weighted interaction counts and distinct participants.</span>
+    </div>
+    {% if analytics.best_posts.items %}
+      <div class="engagement-post-list">
+        {% for post in analytics.best_posts.items %}
+          <article class="engagement-post-row">
+            <div>
+              <h3><a href="{{ url_for('feed.html_comments', post_id=post.id) }}">Post from {{ post.created_at[:10] if post.created_at else 'this period' }}</a></h3>
+              <p>{{ post.post_type|title }} · {{ post.audience|title }}</p>
+            </div>
+            <div class="engagement-post-counts">
+              <span>{{ post.reactions }} reactions</span>
+              <span>{{ post.comments }} comments</span>
+              <span>{{ post.reposts }} reposts</span>
+              <span>{{ post.unique_engaged_professionals }} unique people</span>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      {% if analytics.best_posts.pages > 1 %}
+        <nav class="engagement-pagination" aria-label="Best-performing posts pages">
+          {% if analytics.best_posts.has_prev %}
+            <a href="{{ url_for('recommendations.my_content_analytics', start_date=analytics.window.start_date, end_date=analytics.window.end_date, page=analytics.best_posts.page - 1, per_page=analytics.best_posts.per_page) }}">Previous</a>
+          {% endif %}
+          <span>Page {{ analytics.best_posts.page }} of {{ analytics.best_posts.pages }}</span>
+          {% if analytics.best_posts.has_next %}
+            <a href="{{ url_for('recommendations.my_content_analytics', start_date=analytics.window.start_date, end_date=analytics.window.end_date, page=analytics.best_posts.page + 1, per_page=analytics.best_posts.per_page) }}">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="engagement-empty engagement-empty-action">
+        <p>No visible posts were published in this date range.</p>
+        <a href="{{ url_for('feed.new_post') }}">Create a professional update</a>
+      </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

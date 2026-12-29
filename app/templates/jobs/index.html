@@ -127,6 +127,34 @@
         {% endif %}
       </header>
 
+      {% if recommended_jobs %}
+        <section class="nk-jobs-recommended" aria-labelledby="recommended-jobs-heading">
+          <div class="nk-jobs-recommended-heading">
+            <p class="nk-jobs-section-label">Career match</p>
+            <h2 id="recommended-jobs-heading">Recommended for you</h2>
+          </div>
+          <div class="nk-jobs-recommended-grid">
+            {% for job in recommended_jobs %}
+              <article class="nk-job-card nk-job-recommended-card">
+                <div class="nk-job-card-heading">
+                  <h3><a href="{{ job.url }}">{{ job.title }}</a></h3>
+                  <a class="nk-job-company-name" href="{{ url_for('companies.organization_profile', slug=job.organization.slug) }}">{{ job.organization.name }}</a>
+                </div>
+                <ul class="nk-job-facts" aria-label="Recommended role details">
+                  {% if job.location or job.region or job.district %}<li>{{ job.location or job.district or job.region }}</li>{% endif %}
+                  <li>{{ job.employment_type|replace('_', ' ')|title }}</li>
+                  {% if job.industry %}<li>{{ job.industry }}</li>{% endif %}
+                </ul>
+                <p class="nk-jobs-match-explanation">{{ job.explanation }}</p>
+                <footer class="nk-job-card-footer">
+                  <a class="nk-job-view-link" href="{{ job.url }}">View match</a>
+                </footer>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
       {% if active_filters %}
         <section class="nk-jobs-active-filters" aria-label="Active search filters">
           <p>Filters</p>

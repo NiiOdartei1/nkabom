@@ -169,6 +169,102 @@
   margin-top: 0.75rem;
 }
 
+.nk-network-recommendations {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--nk-brand-border);
+  border-radius: var(--nk-radius-lg);
+  background: linear-gradient(135deg, #f7fbff, #ffffff);
+}
+
+.nk-network-recommendations-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.nk-network-recommendations-heading h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.25rem;
+  font-weight: 740;
+}
+
+.nk-network-recommendations-heading > a {
+  color: var(--nk-brand-hover);
+  font-size: 0.82rem;
+  font-weight: 680;
+  text-decoration: none;
+}
+
+.nk-network-recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.nk-network-recommendation-card {
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--nk-border);
+  border-radius: var(--nk-radius-md);
+  background: var(--nk-white);
+}
+
+.nk-network-recommendation-person {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+}
+
+.nk-network-recommendation-person h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nk-network-recommendation-person h3 a {
+  color: var(--nk-navy);
+  text-decoration: none;
+}
+
+.nk-network-category {
+  display: inline-flex;
+  margin-top: 0.55rem;
+  padding: 0.18rem 0.45rem;
+  border: 1px solid var(--nk-brand-border);
+  border-radius: 99px;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand-hover);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.nk-network-explanation {
+  min-height: 2.5rem;
+  margin: 0.55rem 0 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.nk-network-recommendation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-network-recommendation-actions form {
+  margin: 0;
+}
+
 .nk-people-search-error {
   margin-top: 1rem;
   padding: 0.9rem 1rem;
@@ -377,6 +473,10 @@
 }
 
 @media (max-width: 900px) {
+  .nk-network-recommendation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .nk-search-filter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -392,6 +492,14 @@
 }
 
 @media (max-width: 575px) {
+  .nk-network-recommendations-heading {
+    align-items: flex-start;
+  }
+
+  .nk-network-recommendation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nk-people-search-page {
     width: min(100% - 1.25rem, 1120px);
     padding: 1.6rem 0 2.5rem;

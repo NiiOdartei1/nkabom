@@ -14,6 +14,7 @@ from flask import (
 )
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import case, func, select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.admin import admin_bp
 from app.admin.services import get_admin_dashboard_overview
@@ -50,6 +51,18 @@ from app.services.email_service import (
     send_email,
 )
 from app.feed.services import FeedError, list_reports, resolve_report
+from app.recommendations.engagement_services import (
+    EngagementError,
+    get_platform_engagement,
+    parse_analytics_window,
+)
+from app.recommendations.core import IntelligenceError, api_error_payload
+from app.recommendations.engine_registry import (
+    get_engine_registry,
+    update_engine_setting,
+)
+from app.recommendations.evaluation import aggregate_platform_outcomes
+from app.services.activity_service import RateLimitExceeded, consume_rate_limit
 
 
 def _is_admin_account(user):
@@ -299,6 +312,214 @@ def dashboard():
         overview=overview,
         is_superadmin=current_user.is_super_admin,
         email_feature_enabled=email_interface_enabled(),
+    )
+
+
+@admin_bp.get("/admin/engagement")
+@_admin_login_required
+@_admin_required
+def engagement_dashboard():
+    try:
+        window = parse_analytics_window(
+            request.args.get("start_date"),
+            request.args.get("end_date"),
+        )
+    except EngagementError as error:
+        abort(error.status_code, description=str(error))
+    try:
+        consume_rate_limit(
+            current_user,
+            "engagement_analytics",
+            current_app.config.get("RATE_LIMIT_ENGAGEMENT_ANALYTICS", 60),
+            60,
+        )
+    except RateLimitExceeded as error:
+        abort(429, description=str(error))
+    analytics = get_platform_engagement(window)
+    return render_template(
+        "admin/dashboard/engagement.html",
+        analytics=analytics,
+        is_superadmin=current_user.is_super_admin,
+    )
+
+
+@admin_bp.get("/api/v1/admin/engagement")
+@_admin_login_required
+@_admin_required
+def api_engagement_dashboard():
+    try:
+        window = parse_analytics_window(
+            request.args.get("start_date"),
+            request.args.get("end_date"),
+        )
+    except EngagementError as error:
+        return jsonify(error={"code": error.code, "message": str(error)}), error.status_code
+    try:
+        consume_rate_limit(
+            current_user,
+            "engagement_analytics",
+            current_app.config.get("RATE_LIMIT_ENGAGEMENT_ANALYTICS", 60),
+            60,
+        )
+    except RateLimitExceeded as error:
+        return jsonify(error={"code": "RATE_LIMITED", "message": str(error)}), 429
+    return jsonify(analytics=get_platform_engagement(window))
+
+
+@admin_bp.get("/admin/intelligence")
+@_admin_login_required
+@_admin_required
+def intelligence_dashboard():
+    try:
+        window = parse_analytics_window(
+            request.args.get("start_date"),
+            request.args.get("end_date"),
+        )
+    except EngagementError as error:
+        abort(error.status_code, description=str(error))
+    try:
+        engines = get_engine_registry()
+        outcomes = aggregate_platform_outcomes(window)
+    except SQLAlchemyError as error:
+        db.session.rollback()
+        current_app.logger.error(
+            "Unable to load unified intelligence data (%s).",
+            type(error).__name__,
+        )
+        abort(503, description="Intelligence data is temporarily unavailable.")
+    return render_template(
+        "admin/dashboard/intelligence.html",
+        engines=engines,
+        outcomes=outcomes,
+        can_manage_engines=current_user.is_super_admin,
+    )
+
+
+@admin_bp.get("/api/v1/admin/intelligence")
+@_admin_login_required
+@_admin_required
+def api_intelligence_dashboard():
+    try:
+        window = parse_analytics_window(
+            request.args.get("start_date"),
+            request.args.get("end_date"),
+        )
+    except EngagementError as error:
+        return jsonify(api_error_payload(error)), error.status_code
+    try:
+        engines = get_engine_registry()
+        outcomes = aggregate_platform_outcomes(window)
+    except SQLAlchemyError as error:
+        db.session.rollback()
+        current_app.logger.error(
+            "Unable to load unified intelligence data (%s).",
+            type(error).__name__,
+        )
+        return jsonify(
+            error={
+                "code": "INTELLIGENCE_UNAVAILABLE",
+                "message": "Intelligence data is temporarily unavailable.",
+            }
+        ), 503
+    return jsonify(
+        engines=engines,
+        outcomes=outcomes,
+    )
+
+
+def _update_engine_setting(engine_key, *, enabled, weights):
+    setting = update_engine_setting(
+        engine_key,
+        enabled=enabled,
+        weights=weights,
+        updated_by=current_user,
+    )
+    db.session.commit()
+    return setting
+
+
+@admin_bp.post("/admin/intelligence/engines/<engine_key>")
+@_admin_login_required
+@_superadmin_required
+def update_intelligence_engine(engine_key):
+    enabled_values = request.form.getlist("enabled")
+    enabled = "true" in enabled_values
+    weights = {
+        key[len("weight_"):]: value
+        for key, value in request.form.items()
+        if key.startswith("weight_")
+    }
+    for signal, value in weights.items():
+        try:
+            weights[signal] = float(value)
+        except ValueError:
+            pass
+    try:
+        _update_engine_setting(engine_key, enabled=enabled, weights=weights or None)
+    except IntelligenceError as error:
+        db.session.rollback()
+        flash(str(error), "danger")
+    except SQLAlchemyError as error:
+        db.session.rollback()
+        current_app.logger.error(
+            "Unable to save recommendation engine settings (%s).",
+            type(error).__name__,
+        )
+        flash(
+            "Engine settings could not be saved because the database is temporarily unavailable.",
+            "danger",
+        )
+    else:
+        flash("Intelligence engine settings updated.", "success")
+    return redirect(url_for("admin.intelligence_dashboard"))
+
+
+@admin_bp.put("/api/v1/admin/intelligence/engines/<engine_key>")
+@login_required
+@_superadmin_required
+def api_update_intelligence_engine(engine_key):
+    payload = request.get_json(silent=True)
+    if (
+        not isinstance(payload, dict)
+        or not payload
+        or set(payload) - {"enabled", "weights"}
+    ):
+        return jsonify(
+            error={
+                "code": "INVALID_ENGINE_SETTING",
+                "message": "Provide enabled and/or scoring weights.",
+            }
+        ), 400
+    try:
+        setting = _update_engine_setting(
+            engine_key,
+            enabled=payload.get("enabled"),
+            weights=payload.get("weights"),
+        )
+    except IntelligenceError as error:
+        db.session.rollback()
+        return jsonify(api_error_payload(error)), error.status_code
+    except SQLAlchemyError as error:
+        db.session.rollback()
+        current_app.logger.error(
+            "Unable to save recommendation engine settings (%s).",
+            type(error).__name__,
+        )
+        return jsonify(
+            error={
+                "code": "INTELLIGENCE_UNAVAILABLE",
+                "message": "Engine settings could not be saved because the database is temporarily unavailable.",
+            }
+        ), 503
+    return jsonify(
+        setting={
+            "engine": setting.engine_key,
+            "enabled": setting.enabled,
+            "weights": setting.weights,
+            "updated_at": setting.updated_at.isoformat()
+            if setting.updated_at
+            else None,
+        }
     )
 
 

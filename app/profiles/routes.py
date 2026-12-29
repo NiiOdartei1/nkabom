@@ -17,7 +17,7 @@ from app.extensions import db
 from app.models.identity import User
 from app.models.networking import Connection, ConnectionRequest, Following, UserBlock
 from app.models.organizations import Organization
-from app.models.professional import ProfessionalProfile, ProfileSkill
+from app.models.professional import ProfessionalProfile
 from app.network.services import are_connected, is_blocked_between
 from app.profiles import profiles_bp
 from app.profiles.forms import (
@@ -53,6 +53,8 @@ from app.profiles.services import (
     update_language,
     upload_profile_image,
 )
+from app.recommendations.services import recommend_professionals
+from app.recommendations.core import EngineDisabledError
 from app.services.media_service import open_profile_image
 
 
@@ -192,101 +194,15 @@ def _profile_page_context(profile, owner=False, viewer=None):
                     }
                 )
 
-    # Suggested / similar professionals (real public, active, verified, unblocked)
-    suggested_professionals = []
-    exclude_ids = {target_id}
-    if viewer_id is not None:
-        exclude_ids.add(viewer_id)
-
-    sim_query = (
-        select(ProfessionalProfile)
-        .join(User, ProfessionalProfile.user_id == User.id)
-        .where(
-            ProfessionalProfile.visibility == "public",
-            not_(ProfessionalProfile.user_id.in_(exclude_ids)),
-            User.account_active.is_(True),
-            User.email_verified_at.is_not(None),
-            User.suspended_at.is_(None),
-        )
-    )
-    if viewer_id is not None:
-        blocked_exists = exists(
-            select(UserBlock.id).where(
-                or_(
-                    and_(
-                        UserBlock.blocker_id == viewer_id,
-                        UserBlock.blocked_id == ProfessionalProfile.user_id,
-                    ),
-                    and_(
-                        UserBlock.blocker_id == ProfessionalProfile.user_id,
-                        UserBlock.blocked_id == viewer_id,
-                    ),
-                )
-            )
-        )
-        sim_query = sim_query.where(not_(blocked_exists))
-        if owner:
-            connected_exists = exists(
-                select(Connection.id).where(
-                    or_(
-                        and_(
-                            Connection.user_low_id == viewer_id,
-                            Connection.user_high_id == ProfessionalProfile.user_id,
-                        ),
-                        and_(
-                            Connection.user_low_id == ProfessionalProfile.user_id,
-                            Connection.user_high_id == viewer_id,
-                        ),
-                    )
-                )
-            )
-            pending_exists = exists(
-                select(ConnectionRequest.id).where(
-                    ConnectionRequest.status == "pending",
-                    or_(
-                        and_(
-                            ConnectionRequest.requester_id == viewer_id,
-                            ConnectionRequest.recipient_id == ProfessionalProfile.user_id,
-                        ),
-                        and_(
-                            ConnectionRequest.recipient_id == viewer_id,
-                            ConnectionRequest.requester_id == ProfessionalProfile.user_id,
-                        ),
-                    ),
-                )
-            )
-            sim_query = sim_query.where(not_(connected_exists), not_(pending_exists))
-
-    order_clauses = []
-    if profile.show_skills or owner:
-        owner_skill_ids = [item.skill_id for item in profile.skills]
-        if owner_skill_ids:
-            shares_skill = exists(
-                select(ProfileSkill.id).where(
-                    ProfileSkill.profile_id == ProfessionalProfile.id,
-                    ProfileSkill.skill_id.in_(owner_skill_ids),
-                )
-            )
-            order_clauses.append(case((shares_skill, 0), else_=1))
-    if profile.industry_id is not None:
-        order_clauses.append(
-            case((ProfessionalProfile.industry_id == profile.industry_id, 0), else_=1)
-        )
-    if (profile.show_location or owner) and profile.region_id is not None:
-        order_clauses.append(
-            case((ProfessionalProfile.region_id == profile.region_id, 0), else_=1)
-        )
-    order_clauses.extend([ProfessionalProfile.updated_at.desc(), ProfessionalProfile.id.desc()])
-    for item in db.session.scalars(sim_query.order_by(*order_clauses).limit(3)).all():
-        suggested_professionals.append(
-            {
-                "id": item.user_id,
-                "full_name": item.user.full_name,
-                "headline": item.headline,
-                "profile_url": url_for("profiles.public_profile", user_id=item.user_id),
-                "profile_photo_url": _photo_url_for(item),
-            }
-        )
+    try:
+        suggested_professionals = recommend_professionals(
+            viewer_id,
+            per_page=3,
+            reference_profile_id=profile.id if viewer_id is None else None,
+            excluded_user_ids=(target_id,),
+        ).items
+    except EngineDisabledError:
+        suggested_professionals = []
 
     # Relevant public organizations (only shown when non-empty; never exposes private orgs)
     relevant_organizations = []

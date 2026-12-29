@@ -212,6 +212,20 @@ def _job_directory_context(filters, jobs, per_page):
                 "jobs.index", page=jobs.next_num, **query_values
             )
 
+    recommended_jobs = []
+    if current_user.is_authenticated:
+        from app.recommendations.career_services import recommend_jobs_for_user
+        from app.recommendations.core import EngineDisabledError
+
+        try:
+            recommended_jobs = recommend_jobs_for_user(
+                current_user,
+                page=1,
+                per_page=4,
+            ).items
+        except EngineDisabledError:
+            recommended_jobs = []
+
     return {
         "active_filters": active_filters,
         "advanced_filter_count": sum(
@@ -220,6 +234,7 @@ def _job_directory_context(filters, jobs, per_page):
         "pagination_urls": pagination_urls,
         "per_page": per_page,
         "saved_job_ids": saved_job_ids,
+        "recommended_jobs": recommended_jobs,
     }
 
 

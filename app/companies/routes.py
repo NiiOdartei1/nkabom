@@ -444,7 +444,10 @@ def public_organization_media(slug, slot):
         media = open_profile_image(key)
     except OrganizationError as error:
         abort(error.status_code)
-    return send_file(media, mimetype="image/jpeg", conditional=False)
+    response = send_file(media, mimetype="image/jpeg", conditional=False)
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @companies_bp.get("/api/v1/organizations")
@@ -597,4 +600,7 @@ def api_organization_media(organization_id, slot):
         media = open_profile_image(key)
     except OrganizationError as error:
         return _api_error(error)
-    return send_file(media, mimetype="image/jpeg", conditional=False)
+    response = send_file(media, mimetype="image/jpeg", conditional=False)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response

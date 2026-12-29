@@ -296,3 +296,34 @@ def register_database_cli(app):
         print_database_report(report)
         if not report["initialized"]:
             raise click.ClickException("Database verification failed.")
+
+    @app.cli.command("db-init-fresh")
+    @with_appcontext
+    def db_init_fresh():
+        """Create all registered model tables in an explicitly fresh PostgreSQL database."""
+        engine = db.engine
+        if engine.dialect.name != "postgresql":
+            raise click.ClickException(
+                "db-init-fresh is restricted to PostgreSQL staging databases."
+            )
+
+        inspector = inspect(engine)
+        existing_tables = sorted(inspector.get_table_names())
+        if existing_tables:
+            raise click.ClickException(
+                "Fresh database initialization refused: database already contains tables "
+                "(" + ", ".join(existing_tables[:10]) + ")."
+            )
+
+        db.create_all()
+        created_tables = sorted(inspect(engine).get_table_names())
+        missing_tables = sorted(set(db.metadata.tables) - set(created_tables))
+        if missing_tables:
+            raise click.ClickException(
+                "Fresh PostgreSQL initialization failed; missing model tables: "
+                + ", ".join(missing_tables)
+            )
+        click.echo(
+            "Fresh PostgreSQL initialization passed "
+            f"({len(db.metadata.tables)} model tables)."
+        )
