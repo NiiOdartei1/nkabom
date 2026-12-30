@@ -14,6 +14,7 @@ from app.models.professional import (
     EducationHistory,
     EmploymentHistory,
     EmploymentPreference,
+    OpenToWorkPreference,
     ProfessionalInterest,
     ProfessionalProfile,
     ProfileInterest,
@@ -145,7 +146,7 @@ def _education_terms(profile, education_rows=None, certification_rows=None):
     return frozenset(terms)
 
 
-def _profile_signals(profile):
+def _profile_signals(profile, *, include_open_to_work=True):
     skill_names = None
     if profile.show_skills:
         skill_names = frozenset(
@@ -161,6 +162,20 @@ def _profile_signals(profile):
     preferences = frozenset(
         item.preference for item in profile.employment_preferences
     )
+    open_to_work = (
+        profile.open_to_work_preference
+        if include_open_to_work
+        else None
+    )
+    open_to_work_items = open_to_work.items if open_to_work is not None else ()
+    open_to_work_values = {
+        kind: frozenset(
+            item.normalized_value
+            for item in open_to_work_items
+            if item.kind == kind
+        )
+        for kind in ("job_title", "location", "employment_type", "workplace")
+    }
     return CareerCandidateSignals(
         skill_names=skill_names,
         years_experience=(
@@ -189,6 +204,10 @@ def _profile_signals(profile):
             else None
         ),
         interest_names=interest_names,
+        open_to_work_titles=open_to_work_values["job_title"],
+        open_to_work_locations=open_to_work_values["location"],
+        open_to_work_employment_types=open_to_work_values["employment_type"],
+        open_to_work_workplaces=open_to_work_values["workplace"],
     )
 
 
@@ -221,6 +240,12 @@ def _job_signals(job):
         district_id=job.district_id,
         locality_id=None,
         text_terms=text_terms(text),
+        title=job.title,
+        location_names=frozenset(
+            value.casefold()
+            for value in (job.location, job.region.name if job.region else None, job.district.name if job.district else None)
+            if value
+        ),
     )
 
 
@@ -268,6 +293,9 @@ def recommend_jobs_for_user(user, page=1, per_page=20, weights=None):
             selectinload(ProfessionalProfile.skills).selectinload(ProfileSkill.skill),
             selectinload(ProfessionalProfile.interests).selectinload(ProfileInterest.interest),
             selectinload(ProfessionalProfile.employment_preferences),
+            selectinload(ProfessionalProfile.open_to_work_preference).selectinload(
+                OpenToWorkPreference.items
+            ),
             selectinload(ProfessionalProfile.employment_history),
             selectinload(ProfessionalProfile.education_history),
             selectinload(ProfessionalProfile.certifications),
@@ -415,6 +443,9 @@ def recommend_candidates_for_job(recruiter, job_id, page=1, per_page=20, weights
             selectinload(ProfessionalProfile.skills).selectinload(ProfileSkill.skill),
             selectinload(ProfessionalProfile.interests).selectinload(ProfileInterest.interest),
             selectinload(ProfessionalProfile.employment_preferences),
+            selectinload(ProfessionalProfile.open_to_work_preference).selectinload(
+                OpenToWorkPreference.items
+            ),
             selectinload(ProfessionalProfile.employment_history),
             selectinload(ProfessionalProfile.education_history),
             selectinload(ProfessionalProfile.certifications),
@@ -437,7 +468,15 @@ def recommend_candidates_for_job(recruiter, job_id, page=1, per_page=20, weights
         if profile.user_id in seen:
             continue
         seen.add(profile.user_id)
-        candidate = _profile_signals(profile)
+        preference = profile.open_to_work_preference
+        preference_is_visible = (
+            preference is not None
+            and preference.visibility in {"all_members", "recruiters_only"}
+        )
+        candidate = _profile_signals(
+            profile,
+            include_open_to_work=preference_is_visible,
+        )
         result = score_career_match(job_signals, candidate, weights=weights)
         item = {
             "id": profile.user_id,
@@ -462,6 +501,26 @@ def recommend_candidates_for_job(recruiter, job_id, page=1, per_page=20, weights
             ),
             "explanation": result.explanation,
         }
+        if preference_is_visible:
+            preference_values = {
+                "job_titles": [],
+                "locations": [],
+                "workplace_preferences": [],
+                "employment_types": [],
+                "start_date": preference.start_date,
+                "visibility": preference.visibility,
+            }
+            output_keys = {
+                "job_title": "job_titles",
+                "location": "locations",
+                "workplace": "workplace_preferences",
+                "employment_type": "employment_types",
+            }
+            for preference_item in preference.items:
+                preference_values[output_keys[preference_item.kind]].append(
+                    preference_item.value
+                )
+            item["open_to_work"] = preference_values
         scored.append((item, result.score))
     scored = deterministic_rank(
         scored,

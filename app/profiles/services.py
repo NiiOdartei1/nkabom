@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 from flask import current_app, url_for
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models.identity import User
@@ -18,6 +19,8 @@ from app.models.professional import (
     Industry,
     Language,
     Locality,
+    OpenToWorkItem,
+    OpenToWorkPreference,
     ProfileInterest,
     ProfileLanguage,
     ProfileSkill,
@@ -52,6 +55,16 @@ AVAILABILITY_OPTIONS = {
     "available_with_notice",
     "not_available",
 }
+OPEN_TO_WORK_START_DATES = {"immediately", "flexible"}
+OPEN_TO_WORK_VISIBILITIES = {"all_members", "recruiters_only", "private"}
+OPEN_TO_WORK_WORKPLACES = {"on_site", "hybrid", "remote"}
+OPEN_TO_WORK_EMPLOYMENT_TYPES = {
+    "full_time",
+    "part_time",
+    "contract",
+    "temporary",
+    "internship",
+}
 RECORD_MODELS = {
     "employment": EmploymentHistory,
     "education": EducationHistory,
@@ -66,6 +79,149 @@ class ProfileError(ValueError):
         super().__init__(message)
         self.code = code
         self.status_code = status_code
+
+
+def _open_to_work_values(payload, field, limit, *, required=False):
+    values = payload.get(field)
+    if not isinstance(values, list):
+        raise ProfileError("INVALID_OPEN_TO_WORK", f"{field.replace('_', ' ').title()} must be a list.")
+    if len(values) > 10:
+        raise ProfileError("INVALID_OPEN_TO_WORK", f"Choose no more than 10 {field.replace('_', ' ')}.")
+    cleaned = []
+    seen = set()
+    for value in values:
+        item = _clean_text(value, field.replace("_", " ").title(), limit, required=True)
+        normalized = item.casefold()
+        if normalized not in seen:
+            cleaned.append(item)
+            seen.add(normalized)
+    if required and not cleaned:
+        raise ProfileError("INVALID_OPEN_TO_WORK", f"Choose at least one {field.replace('_', ' ')}.")
+    return cleaned
+
+
+def serialize_open_to_work(preference):
+    if preference is None:
+        return None
+    result = {
+        "job_titles": [],
+        "locations": [],
+        "workplace_preferences": [],
+        "employment_types": [],
+        "start_date": preference.start_date,
+        "visibility": preference.visibility,
+    }
+    keys = {
+        "job_title": "job_titles",
+        "location": "locations",
+        "workplace": "workplace_preferences",
+        "employment_type": "employment_types",
+    }
+    for item in preference.items:
+        result[keys[item.kind]].append(item.value)
+    return result
+
+
+def get_open_to_work(user):
+    profile = db.session.scalar(
+        select(ProfessionalProfile)
+        .where(ProfessionalProfile.user_id == user.id)
+        .options(
+            selectinload(ProfessionalProfile.open_to_work_preference).selectinload(
+                OpenToWorkPreference.items
+            )
+        )
+    )
+    return (
+        profile.open_to_work_preference
+        if profile is not None
+        else None
+    )
+
+
+def update_open_to_work(user, payload):
+    if not isinstance(payload, dict):
+        raise ProfileError("INVALID_OPEN_TO_WORK", "Open to Work preferences must be an object.")
+    expected_keys = {
+        "job_titles",
+        "locations",
+        "workplace_preferences",
+        "employment_types",
+        "start_date",
+        "visibility",
+    }
+    if set(payload) != expected_keys:
+        raise ProfileError("INVALID_OPEN_TO_WORK", "Provide all Open to Work preference fields.")
+
+    job_titles = _open_to_work_values(payload, "job_titles", 100, required=True)
+    locations = _open_to_work_values(payload, "locations", 120)
+    workplaces = _open_to_work_values(
+        payload,
+        "workplace_preferences",
+        16,
+        required=True,
+    )
+    employment_types = _open_to_work_values(
+        payload,
+        "employment_types",
+        24,
+        required=True,
+    )
+    invalid_workplaces = set(workplaces) - OPEN_TO_WORK_WORKPLACES
+    invalid_employment_types = set(employment_types) - OPEN_TO_WORK_EMPLOYMENT_TYPES
+    start_date = payload.get("start_date")
+    visibility = payload.get("visibility")
+    if invalid_workplaces:
+        raise ProfileError("INVALID_OPEN_TO_WORK", "Choose supported workplace preferences.")
+    if invalid_employment_types:
+        raise ProfileError("INVALID_OPEN_TO_WORK", "Choose supported employment types.")
+    if not isinstance(start_date, str) or start_date not in OPEN_TO_WORK_START_DATES:
+        raise ProfileError("INVALID_OPEN_TO_WORK", "Choose a supported start date.")
+    if not isinstance(visibility, str) or visibility not in OPEN_TO_WORK_VISIBILITIES:
+        raise ProfileError("INVALID_OPEN_TO_WORK", "Choose a supported visibility setting.")
+
+    profile = get_or_create_profile(user, commit=False)
+    preference = profile.open_to_work_preference
+    if preference is None:
+        preference = OpenToWorkPreference(profile=profile)
+    preference.start_date = start_date
+    preference.visibility = visibility
+    db.session.add(preference)
+    preference.items.clear()
+    db.session.flush()
+    for kind, values in (
+        ("job_title", job_titles),
+        ("location", locations),
+        ("workplace", workplaces),
+        ("employment_type", employment_types),
+    ):
+        preference.items.extend(
+            OpenToWorkItem(
+                kind=kind,
+                value=value,
+                normalized_value=value.casefold(),
+            )
+            for value in values
+        )
+    try:
+        db.session.commit()
+    except IntegrityError as error:
+        db.session.rollback()
+        raise ProfileError(
+            "OPEN_TO_WORK_CONFLICT",
+            "These Open to Work preferences could not be saved.",
+            409,
+        ) from error
+    return preference
+
+
+def remove_open_to_work(user):
+    preference = get_open_to_work(user)
+    if preference is None:
+        return False
+    db.session.delete(preference)
+    db.session.commit()
+    return True
 
 
 def _clean_text(value, field, max_length, required=False):

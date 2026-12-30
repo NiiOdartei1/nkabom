@@ -34,6 +34,8 @@ class CareerJobSignals:
     district_id: int | None
     locality_id: int | None
     text_terms: frozenset[str]
+    title: str | None = None
+    location_names: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,10 @@ class CareerCandidateSignals:
     locality_id: int | None
     education_terms: frozenset[str] | None
     interest_names: frozenset[str]
+    open_to_work_titles: frozenset[str] = frozenset()
+    open_to_work_locations: frozenset[str] = frozenset()
+    open_to_work_employment_types: frozenset[str] = frozenset()
+    open_to_work_workplaces: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -135,6 +141,24 @@ def _location_score(candidate, job):
     return 0.0
 
 
+def _label_match(preferences, labels):
+    normalized_preferences = {
+        value for item in preferences if (value := normalize_name(item)) is not None
+    }
+    normalized_labels = {
+        value for item in labels if (value := normalize_name(item)) is not None
+    }
+    if not normalized_preferences or not normalized_labels:
+        return None
+    return float(
+        any(
+            preference in label or label in preference
+            for preference in normalized_preferences
+            for label in normalized_labels
+        )
+    )
+
+
 def score_career_match(job, candidate, *, weights=None):
     weights = normalize_career_weights(weights)
     skill_overlap = (
@@ -175,6 +199,26 @@ def score_career_match(job, candidate, *, weights=None):
             float(job.work_arrangement in candidate.preferences or
                   (job.work_arrangement == "remote" and "remote" in candidate.preferences))
         )
+    if job.employment_type and candidate.open_to_work_employment_types:
+        preference_scores.append(
+            float(job.employment_type in candidate.open_to_work_employment_types)
+        )
+    if job.work_arrangement and candidate.open_to_work_workplaces:
+        preference_scores.append(
+            float(job.work_arrangement in candidate.open_to_work_workplaces)
+        )
+    title_match = _label_match(
+        candidate.open_to_work_titles,
+        {job.title} if job.title else set(),
+    )
+    if title_match is not None:
+        preference_scores.append(title_match)
+    location_match = _label_match(
+        candidate.open_to_work_locations,
+        job.location_names,
+    )
+    if location_match is not None:
+        preference_scores.append(location_match)
     preference_score = (
         sum(preference_scores) / len(preference_scores)
         if preference_scores
@@ -231,7 +275,15 @@ def score_career_match(job, candidate, *, weights=None):
     if industry_score == 1.0:
         reasons.append((renormalized["industry"], "Relevant to your professional industry."))
     if preference_score is not None and preference_score >= 0.5:
-        reasons.append((renormalized["preferences"], "Matches your preferred employment arrangements."))
+        reason = (
+            "Matches your Open to Work preferences."
+            if candidate.open_to_work_titles
+            or candidate.open_to_work_locations
+            or candidate.open_to_work_employment_types
+            or candidate.open_to_work_workplaces
+            else "Matches your preferred employment arrangements."
+        )
+        reasons.append((renormalized["preferences"], reason))
     if location_score is not None and location_score >= 0.5:
         reasons.append((renormalized["location"], "Matches your publicly visible location."))
     if education_score is not None and education_score >= 0.25:

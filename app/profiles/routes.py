@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask import (
     abort,
     current_app,
@@ -12,12 +14,20 @@ from flask import (
 from flask_login import current_user, login_required
 
 from sqlalchemy import and_, case, exists, func, not_, or_, select
+from sqlalchemy.orm import selectinload
 
+from app.companies.services import RECRUITMENT_ROLES
 from app.extensions import db
 from app.models.identity import User
 from app.models.networking import Connection, ConnectionRequest, Following, UserBlock
-from app.models.organizations import Organization
-from app.models.professional import ProfessionalProfile
+from app.models.organizations import Organization, OrganizationMembership
+from app.models.professional import (
+    District,
+    GhanaRegion,
+    OpenToWorkPreference,
+    ProfessionalProfile,
+)
+from app.models.recruitment import Job
 from app.network.services import are_connected, is_blocked_between
 from app.profiles import profiles_bp
 from app.profiles.forms import (
@@ -38,11 +48,13 @@ from app.profiles.services import (
     get_owner_profile,
     get_public_profile,
     get_profile_record,
+    get_open_to_work,
     list_districts,
     list_localities,
     list_regions,
     media_key_for_profile,
     profile_completion,
+    remove_open_to_work,
     remove_skill,
     save_certification,
     save_education,
@@ -51,6 +63,8 @@ from app.profiles.services import (
     serialize_profile,
     update_profile,
     update_language,
+    update_open_to_work,
+    serialize_open_to_work,
     upload_profile_image,
 )
 from app.recommendations.services import recommend_professionals
@@ -69,9 +83,98 @@ def _json_body():
 
 def _profile_payload(profile, owner=False):
     result = serialize_profile(profile, owner=owner)
+    preference = (
+        get_open_to_work(current_user)
+        if owner
+        else _visible_open_to_work(profile.user_id, current_user)
+    )
+    result["open_to_work"] = serialize_open_to_work(preference)
+    result["actively_hiring"] = _actively_hiring(profile.user_id)
     if owner:
         result["completion"] = profile_completion(profile)
     return result
+
+
+def _visible_open_to_work(user_id, viewer):
+    if not viewer.is_authenticated or viewer.id == user_id:
+        return None
+    if (
+        not viewer.is_active
+        or viewer.email_verified_at is None
+        or viewer.suspended_at is not None
+    ):
+        return None
+    preference = db.session.scalar(
+        select(OpenToWorkPreference)
+        .join(ProfessionalProfile)
+        .where(ProfessionalProfile.user_id == user_id)
+        .options(selectinload(OpenToWorkPreference.items))
+    )
+    if preference is None:
+        return None
+    if preference.visibility == "all_members":
+        return preference
+    if preference.visibility != "recruiters_only":
+        return None
+    is_recruiter = db.session.scalar(
+        select(
+            exists().where(
+                OrganizationMembership.user_id == viewer.id,
+                OrganizationMembership.active.is_(True),
+                OrganizationMembership.role.in_(RECRUITMENT_ROLES),
+            )
+        )
+    )
+    return preference if is_recruiter else None
+
+
+def _actively_hiring(user_id):
+    return bool(
+        db.session.scalar(
+            select(
+                exists(
+                    select(Job.id)
+                    .join(Organization, Organization.id == Job.organization_id)
+                    .join(
+                        OrganizationMembership,
+                        OrganizationMembership.organization_id == Organization.id,
+                    )
+                    .join(User, User.id == OrganizationMembership.user_id)
+                    .where(
+                        OrganizationMembership.user_id == user_id,
+                        OrganizationMembership.active.is_(True),
+                        OrganizationMembership.role.in_(RECRUITMENT_ROLES),
+                        User.account_active.is_(True),
+                        User.email_verified_at.is_not(None),
+                        User.suspended_at.is_(None),
+                        Organization.visibility == "public",
+                        Job.status == "published",
+                        Job.published_at.is_not(None),
+                        or_(
+                            Job.application_deadline.is_(None),
+                            Job.application_deadline >= date.today(),
+                        ),
+                    )
+                )
+            )
+        )
+    )
+
+
+def _managed_hiring_organizations(user_id):
+    return db.session.execute(
+        select(Organization.id, Organization.name, OrganizationMembership.role)
+        .join(
+            OrganizationMembership,
+            OrganizationMembership.organization_id == Organization.id,
+        )
+        .where(
+            OrganizationMembership.user_id == user_id,
+            OrganizationMembership.active.is_(True),
+            OrganizationMembership.role.in_(RECRUITMENT_ROLES),
+        )
+        .order_by(Organization.name)
+    ).all()
 
 
 def _photo_url_for(profile):
@@ -229,6 +332,10 @@ def _profile_page_context(profile, owner=False, viewer=None):
         "mutual_count": mutual_count,
         "suggested_professionals": suggested_professionals,
         "relevant_organizations": relevant_organizations,
+        "actively_hiring": _actively_hiring(target_id),
+        "managed_hiring_organizations": (
+            _managed_hiring_organizations(target_id) if owner else []
+        ),
     }
 
 
@@ -588,6 +695,97 @@ def profile_media(user_id, slot, filename):
 @profiles_bp.get("/api/v1/profiles/regions")
 def api_regions():
     return jsonify(regions=[{"code": item.code, "name": item.name} for item in list_regions()])
+
+
+@profiles_bp.get("/api/v1/profiles/open-to-work/options")
+@login_required
+def api_open_to_work_options():
+    field = request.args.get("field", "")
+    query = (request.args.get("q") or "").strip()
+    if field not in {"job_titles", "locations"} or len(query) > 100:
+        return jsonify(error={"code": "INVALID_FILTER", "message": "Choose a supported option field and a query under 100 characters."}), 400
+    pattern = f"%{query}%"
+    if field == "job_titles":
+        options = db.session.scalars(
+            select(Job.title)
+            .join(Organization, Organization.id == Job.organization_id)
+            .where(
+                Job.status == "published",
+                Job.published_at.is_not(None),
+                or_(
+                    Job.application_deadline.is_(None),
+                    Job.application_deadline >= date.today(),
+                ),
+                Organization.visibility == "public",
+                Job.title.ilike(pattern),
+            )
+            .distinct()
+            .order_by(Job.title)
+            .limit(10)
+        ).all()
+    else:
+        options = []
+        job_locations = db.session.scalars(
+            select(Job.location)
+            .join(Organization, Organization.id == Job.organization_id)
+            .where(
+                Job.status == "published",
+                or_(
+                    Job.application_deadline.is_(None),
+                    Job.application_deadline >= date.today(),
+                ),
+                Organization.visibility == "public",
+                Job.location.is_not(None),
+                Job.location.ilike(pattern),
+            )
+            .distinct()
+            .order_by(Job.location)
+            .limit(10)
+        ).all()
+        regions = db.session.scalars(
+            select(GhanaRegion.name)
+            .where(GhanaRegion.name.ilike(pattern))
+            .order_by(GhanaRegion.name)
+            .limit(10)
+        ).all()
+        districts = db.session.scalars(
+            select(District.name)
+            .where(District.name.ilike(pattern))
+            .order_by(District.name)
+            .limit(10)
+        ).all()
+        options.extend([*job_locations, *regions, *districts])
+    unique_options = []
+    seen = set()
+    for option in options:
+        normalized = option.strip().casefold()
+        if normalized and normalized not in seen:
+            unique_options.append(option)
+            seen.add(normalized)
+        if len(unique_options) == 10:
+            break
+    return jsonify(options=unique_options)
+
+
+@profiles_bp.route(
+    "/api/v1/profiles/me/open-to-work",
+    methods=["GET", "PUT", "DELETE"],
+)
+@login_required
+def api_open_to_work():
+    if request.method == "GET":
+        return jsonify(preferences=serialize_open_to_work(get_open_to_work(current_user)))
+    if request.method == "DELETE":
+        remove_open_to_work(current_user)
+        return jsonify(status="removed")
+    body = _json_body()
+    if body is None:
+        return jsonify(error={"code": "INVALID_JSON", "message": "A JSON object is required."}), 400
+    try:
+        preference = update_open_to_work(current_user, body)
+    except ProfileError as error:
+        return _api_error(error)
+    return jsonify(preferences=serialize_open_to_work(preference)), 200
 
 
 @profiles_bp.get("/api/v1/profiles/regions/<region_code>/districts")

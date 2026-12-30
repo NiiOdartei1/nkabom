@@ -45,6 +45,27 @@
 
             <div class="nk-profile-header-actions">
               {% if owner %}
+                <div class="dropdown">
+                  <button
+                    class="btn nk-btn-outline btn-sm"
+                    type="button"
+                    id="profileOpenToMenu"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >Open to</button>
+                  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileOpenToMenu">
+                    <li>
+                      <button class="dropdown-item" type="button" data-open-to-work-open>
+                        Finding a new job
+                      </button>
+                    </li>
+                    <li>
+                      <button class="dropdown-item" type="button" data-hiring-open>
+                        Hiring
+                      </button>
+                    </li>
+                  </ul>
+                </div>
                 <a class="btn nk-btn-primary btn-sm" href="{{ url_for('profiles.edit_profile') }}">Edit Profile</a>
                 {% if data.visibility == "public" %}
                   <button
@@ -211,8 +232,14 @@
             {% endif %}
           </div>
 
-          {% if data.availability or data.employment_preferences or data.interests %}
+          {% if data.availability or data.employment_preferences or data.interests or data.open_to_work or (sidebar and sidebar.actively_hiring) %}
             <div class="nk-status-strip">
+              {% if data.open_to_work %}
+                <span class="nk-open-to-work-badge">Open to work</span>
+              {% endif %}
+              {% if sidebar and sidebar.actively_hiring %}
+                <span class="nk-hiring-badge">Hiring</span>
+              {% endif %}
               {% if data.availability %}
                 <span class="nk-availability-chip">{{ data.availability|replace("_", " ")|title }}</span>
               {% endif %}
@@ -265,6 +292,153 @@
           {% endif %}
         </div>
       </article>
+
+      {% if owner %}
+        <dialog
+          class="nk-career-dialog"
+          id="open-to-work-dialog"
+          aria-labelledby="open-to-work-title"
+          data-preferences-url="{{ url_for('profiles.api_open_to_work') }}"
+          data-options-url="{{ url_for('profiles.api_open_to_work_options') }}"
+        >
+          <form id="open-to-work-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <header class="nk-career-dialog-header">
+              <div>
+                <p class="nk-career-dialog-eyebrow">Career preferences</p>
+                <h2 id="open-to-work-title">Tell us what kind of work you're open to</h2>
+                <p>These preferences help Nkabom recommend relevant opportunities.</p>
+              </div>
+              <button class="nk-career-dialog-close" type="button" data-open-to-work-cancel aria-label="Close dialog">×</button>
+            </header>
+
+            <div class="nk-career-dialog-content">
+              <div class="nk-career-token-field">
+                <label for="open-work-title-input">Job titles</label>
+                <div class="nk-career-token-entry">
+                  <input id="open-work-title-input" type="search" maxlength="100" list="open-work-title-options" autocomplete="off" placeholder="Search or add a job title" aria-describedby="open-work-title-help">
+                  <datalist id="open-work-title-options"></datalist>
+                  <button class="btn nk-btn-outline btn-sm" type="button" data-open-to-work-add="job_titles">Add</button>
+                </div>
+                <p id="open-work-title-help" class="nk-career-help">Add one or more titles. Suggestions come from current public job listings.</p>
+                <p id="open-work-title-status" class="nk-career-help" role="status" aria-live="polite"></p>
+                <div class="nk-career-chips" data-open-to-work-values="job_titles" aria-live="polite"></div>
+              </div>
+
+              <div class="nk-career-token-field">
+                <label for="open-work-location-input">Preferred job locations <span>(optional)</span></label>
+                <div class="nk-career-token-entry">
+                  <input id="open-work-location-input" type="search" maxlength="120" list="open-work-location-options" autocomplete="off" placeholder="Search or add a location">
+                  <datalist id="open-work-location-options"></datalist>
+                  <button class="btn nk-btn-outline btn-sm" type="button" data-open-to-work-add="locations">Add</button>
+                </div>
+                <p class="nk-career-help">Suggestions use current job locations and Ghana regions and districts.</p>
+                <p id="open-work-location-status" class="nk-career-help" role="status" aria-live="polite"></p>
+                <div class="nk-career-chips" data-open-to-work-values="locations" aria-live="polite"></div>
+              </div>
+
+              <fieldset class="nk-career-choice-group">
+                <legend>Workplace preferences</legend>
+                <div class="nk-career-choice-grid">
+                  {% for value, label in [("on_site", "On-site"), ("hybrid", "Hybrid"), ("remote", "Remote")] %}
+                    <label class="nk-career-choice">
+                      <input type="checkbox" name="workplace_preferences" value="{{ value }}">
+                      <span>{{ label }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+
+              <fieldset class="nk-career-choice-group">
+                <legend>Employment types</legend>
+                <div class="nk-career-choice-grid">
+                  {% for value, label in [("full_time", "Full-time"), ("part_time", "Part-time"), ("contract", "Contract"), ("temporary", "Temporary"), ("internship", "Internship")] %}
+                    <label class="nk-career-choice">
+                      <input type="checkbox" name="employment_types" value="{{ value }}">
+                      <span>{{ label }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+
+              <fieldset class="nk-career-choice-group">
+                <legend>When could you start?</legend>
+                <div class="nk-career-choice-grid">
+                  <label class="nk-career-choice">
+                    <input type="radio" name="start_date" value="immediately">
+                    <span>Immediately, actively applying</span>
+                  </label>
+                  <label class="nk-career-choice">
+                    <input type="radio" name="start_date" value="flexible">
+                    <span>Flexible, casually exploring</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="nk-career-choice-group">
+                <legend>Who can see your preferences?</legend>
+                <div class="nk-career-visibility-options">
+                  <label class="nk-career-visibility-option">
+                    <input type="radio" name="visibility" value="all_members">
+                    <span><strong>All Nkabom members</strong><small>Visible to signed-in, verified members.</small></span>
+                  </label>
+                  <label class="nk-career-visibility-option">
+                    <input type="radio" name="visibility" value="recruiters_only">
+                    <span><strong>Recruiters only</strong><small>Visible to members with active recruitment permissions.</small></span>
+                  </label>
+                  <label class="nk-career-visibility-option">
+                    <input type="radio" name="visibility" value="private">
+                    <span><strong>Private</strong><small>Used only for your personal recommendations.</small></span>
+                  </label>
+                </div>
+              </fieldset>
+              <p class="nk-career-loading" id="open-to-work-loading" role="status" hidden>Loading your saved preferences…</p>
+              <p class="nk-career-dialog-error" id="open-to-work-error" role="alert" hidden></p>
+            </div>
+
+            <footer class="nk-career-dialog-footer">
+              <button class="btn nk-btn-outline" type="button" data-open-to-work-remove hidden>Remove preferences</button>
+              <span class="flex-grow-1"></span>
+              <button class="btn nk-btn-outline" type="button" data-open-to-work-cancel>Cancel</button>
+              <button class="btn nk-btn-primary" type="submit">Save</button>
+            </footer>
+          </form>
+        </dialog>
+
+        <dialog class="nk-career-dialog nk-hiring-dialog" id="hiring-dialog" aria-labelledby="hiring-dialog-title">
+          <div class="nk-career-dialog-header">
+            <div>
+              <p class="nk-career-dialog-eyebrow">Nkabom organizations</p>
+              <h2 id="hiring-dialog-title">Hiring on Nkabom</h2>
+              <p>Post a role through an organization where you have recruitment permissions.</p>
+            </div>
+            <button class="nk-career-dialog-close" type="button" data-hiring-cancel aria-label="Close dialog">×</button>
+          </div>
+          <div class="nk-career-dialog-content">
+            {% if sidebar and sidebar.managed_hiring_organizations %}
+              <p class="nk-career-help">Choose an organization to continue to its existing job workflow.</p>
+              <div class="nk-hiring-organization-list">
+                {% for organization in sidebar.managed_hiring_organizations %}
+                  <a class="nk-hiring-organization" href="{{ url_for('jobs.new_job', organization_id=organization.id) }}">
+                    <span><strong>{{ organization.name }}</strong><small>{{ organization.role|replace("_", " ")|title }}</small></span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="nk-hiring-permission-note">
+                <strong>You need organization recruitment permissions to post a job.</strong>
+                <p>Join or create an organization, then ask its owner to assign you an owner, admin, or recruiter role.</p>
+              </div>
+            {% endif %}
+          </div>
+          <footer class="nk-career-dialog-footer">
+            <a class="btn nk-btn-outline" href="{{ url_for('companies.my_organizations') }}">Organizations</a>
+            <span class="flex-grow-1"></span>
+            <button class="btn nk-btn-primary" type="button" data-hiring-cancel>Done</button>
+          </footer>
+        </dialog>
+      {% endif %}
 
       <!-- About Section -->
       {% if data.about or owner %}
@@ -763,4 +937,7 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+{% if owner %}
+<script src="{{ url_for('static', filename='js/open_to_work.js') }}" defer></script>
+{% endif %}
 {% endblock %}

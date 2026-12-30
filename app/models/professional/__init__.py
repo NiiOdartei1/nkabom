@@ -181,6 +181,12 @@ class ProfessionalProfile(db.Model):
         back_populates="profile",
         cascade="all, delete-orphan",
     )
+    open_to_work_preference = db.relationship(
+        "OpenToWorkPreference",
+        back_populates="profile",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
     languages = db.relationship(
         "ProfileLanguage",
         back_populates="profile",
@@ -363,6 +369,78 @@ class EmploymentPreference(db.Model):
     )
     preference = db.Column(db.String(32), nullable=False)
     profile = db.relationship("ProfessionalProfile", back_populates="employment_preferences")
+
+
+class OpenToWorkPreference(db.Model):
+    __tablename__ = "open_to_work_preferences"
+    __table_args__ = (
+        UniqueConstraint("profile_id", name="uq_open_to_work_profile"),
+        CheckConstraint(
+            "start_date IN ('immediately', 'flexible')",
+            name="ck_open_to_work_start_date",
+        ),
+        CheckConstraint(
+            "visibility IN ('all_members', 'recruiters_only', 'private')",
+            name="ck_open_to_work_visibility",
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    profile_id = db.Column(
+        db.Integer,
+        db.ForeignKey("professional_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    start_date = db.Column(db.String(16), nullable=False)
+    visibility = db.Column(db.String(20), nullable=False)
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=db.func.now(),
+    )
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        server_default=db.func.now(),
+        onupdate=db.func.now(),
+    )
+
+    profile = db.relationship("ProfessionalProfile", back_populates="open_to_work_preference")
+    items = db.relationship(
+        "OpenToWorkItem",
+        back_populates="preference",
+        cascade="all, delete-orphan",
+        order_by="OpenToWorkItem.id",
+    )
+
+
+class OpenToWorkItem(db.Model):
+    __tablename__ = "open_to_work_items"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('job_title', 'location', 'workplace', 'employment_type')",
+            name="ck_open_to_work_item_kind",
+        ),
+        UniqueConstraint(
+            "preference_id",
+            "kind",
+            "normalized_value",
+            name="uq_open_to_work_item_value",
+        ),
+        Index("ix_open_to_work_item_kind_value", "kind", "normalized_value"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    preference_id = db.Column(
+        db.Integer,
+        db.ForeignKey("open_to_work_preferences.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    kind = db.Column(db.String(20), nullable=False)
+    value = db.Column(db.String(120), nullable=False)
+    normalized_value = db.Column(db.String(120), nullable=False)
+
+    preference = db.relationship("OpenToWorkPreference", back_populates="items")
 
 
 class Language(db.Model):

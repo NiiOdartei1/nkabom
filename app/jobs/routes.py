@@ -278,7 +278,11 @@ def index():
     error_message = None
     status_code = 200
     try:
-        jobs = search_jobs(filters, *page)
+        jobs = search_jobs(
+            filters,
+            *page,
+            user=current_user if current_user.is_authenticated else None,
+        )
     except JobError as error:
         jobs = None
         error_message = str(error)
@@ -668,7 +672,11 @@ def html_change_status(job_id, status):
 @jobs_bp.get("/api/v1/jobs")
 def api_search():
     try:
-        results = search_jobs(request.args.to_dict(), **_api_page())
+        results = search_jobs(
+            request.args.to_dict(),
+            **_api_page(),
+            user=current_user if current_user.is_authenticated else None,
+        )
     except (JobError, TypeError) as error:
         return _api_error(error) if isinstance(error, JobError) else (
             jsonify(error={"code": "INVALID_PAGINATION", "message": str(error)}),

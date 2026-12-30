@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 
-from sqlalchemy import and_, exists, func, or_, select
+from sqlalchemy import and_, case, exists, func, not_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
@@ -14,7 +14,15 @@ from app.companies.services import (
 from app.extensions import db
 from app.models.identity import User
 from app.models.organizations import Organization
-from app.models.professional import District, GhanaRegion, Industry, Skill
+from app.models.professional import (
+    District,
+    GhanaRegion,
+    Industry,
+    OpenToWorkItem,
+    OpenToWorkPreference,
+    ProfessionalProfile,
+    Skill,
+)
 from app.models.recruitment import (
     Job,
     JobApplication,
@@ -394,6 +402,111 @@ def _application_open(job):
     )
 
 
+def _notify_open_to_work_matches(job, actor_id):
+    preference_id = OpenToWorkPreference.id
+    title_value = job.title.casefold()
+    title_match = exists(
+        select(OpenToWorkItem.id).where(
+            OpenToWorkItem.preference_id == preference_id,
+            OpenToWorkItem.kind == "job_title",
+            or_(
+                OpenToWorkItem.normalized_value == title_value,
+                func.lower(job.title).contains(OpenToWorkItem.normalized_value),
+                OpenToWorkItem.normalized_value.contains(title_value),
+            ),
+        )
+    )
+    has_location = exists(
+        select(OpenToWorkItem.id).where(
+            OpenToWorkItem.preference_id == preference_id,
+            OpenToWorkItem.kind == "location",
+        )
+    )
+    location_values = {
+        value.casefold()
+        for value in (
+            job.location,
+            job.region.name if job.region is not None else None,
+            job.district.name if job.district is not None else None,
+        )
+        if value
+    }
+    location_match_conditions = []
+    if job.location:
+        location_match_conditions.append(
+            func.lower(job.location).contains(OpenToWorkItem.normalized_value)
+        )
+    if location_values:
+        location_match_conditions.append(
+            OpenToWorkItem.normalized_value.in_(location_values)
+        )
+    location_match = (
+        exists(
+            select(OpenToWorkItem.id).where(
+                OpenToWorkItem.preference_id == preference_id,
+                OpenToWorkItem.kind == "location",
+                or_(*location_match_conditions),
+            )
+        )
+        if location_match_conditions
+        else False
+    )
+    has_employment_type = exists(
+        select(OpenToWorkItem.id).where(
+            OpenToWorkItem.preference_id == preference_id,
+            OpenToWorkItem.kind == "employment_type",
+        )
+    )
+    employment_type_match = exists(
+        select(OpenToWorkItem.id).where(
+            OpenToWorkItem.preference_id == preference_id,
+            OpenToWorkItem.kind == "employment_type",
+            OpenToWorkItem.normalized_value == job.employment_type.casefold(),
+        )
+    )
+    has_workplace = exists(
+        select(OpenToWorkItem.id).where(
+            OpenToWorkItem.preference_id == preference_id,
+            OpenToWorkItem.kind == "workplace",
+        )
+    )
+    workplace_match = exists(
+        select(OpenToWorkItem.id).where(
+            OpenToWorkItem.preference_id == preference_id,
+            OpenToWorkItem.kind == "workplace",
+            OpenToWorkItem.normalized_value == job.work_arrangement.casefold(),
+        )
+    )
+    matching_users = db.session.scalars(
+        select(ProfessionalProfile.user_id)
+        .join(User, User.id == ProfessionalProfile.user_id)
+        .join(
+            OpenToWorkPreference,
+            OpenToWorkPreference.profile_id == ProfessionalProfile.id,
+        )
+        .where(
+            User.account_active.is_(True),
+            User.email_verified_at.is_not(None),
+            User.suspended_at.is_(None),
+            title_match,
+            or_(not_(has_location), location_match),
+            or_(not_(has_employment_type), employment_type_match),
+            or_(not_(has_workplace), workplace_match),
+        )
+        .distinct()
+    ).all()
+    for recipient_id in matching_users:
+        notify(
+            recipient_id,
+            actor_id,
+            "job_recommended",
+            "job",
+            job.id,
+            f"A new job matches your Open to Work preferences: {job.title}.",
+            dedupe_key=f"open-to-work-job:{job.id}:user:{recipient_id}",
+        )
+
+
 def change_job_status(actor, job_id, new_status):
     job = get_managed_job(actor, job_id)
     if new_status not in JOB_STATUSES:
@@ -410,6 +523,8 @@ def change_job_status(actor, job_id, new_status):
     if new_status == "closed":
         job.closed_at = datetime.now(timezone.utc)
     job.status = new_status
+    if new_status == "published":
+        _notify_open_to_work_matches(job, actor.id)
     record_activity(actor.id, "job_status_changed", "job", job.id, {"status": new_status})
     if new_status == "closed":
         applications = db.session.scalars(
@@ -448,7 +563,7 @@ def list_recent_public_job_publications(limit=5):
     ).all()
 
 
-def search_jobs(filters=None, page=1, per_page=20):
+def search_jobs(filters=None, page=1, per_page=20, *, user=None):
     filters = filters or {}
     if not isinstance(filters, dict):
         raise JobError("INVALID_FILTERS", "Search filters must be an object.")
@@ -534,13 +649,55 @@ def search_jobs(filters=None, page=1, per_page=20):
             Job.application_deadline.is_not(None),
             Job.application_deadline >= deadline_after,
         )
+    order_by = [Job.published_at.desc(), Job.id.desc()]
+    if isinstance(user, User) and user.is_active:
+        open_to_work = db.session.scalar(
+            select(OpenToWorkPreference)
+            .join(ProfessionalProfile)
+            .where(ProfessionalProfile.user_id == user.id)
+            .options(selectinload(OpenToWorkPreference.items))
+        )
+        if open_to_work is not None:
+            title_matches = [
+                Job.title.ilike(f"%{item.value}%")
+                for item in open_to_work.items
+                if item.kind == "job_title"
+            ]
+            location_matches = []
+            for item in open_to_work.items:
+                if item.kind != "location":
+                    continue
+                pattern = f"%{item.value}%"
+                location_matches.extend(
+                    [
+                        Job.location.ilike(pattern),
+                        Job.region.has(GhanaRegion.name.ilike(pattern)),
+                        Job.district.has(District.name.ilike(pattern)),
+                    ]
+                )
+            work_matches = [
+                Job.employment_type == item.value
+                for item in open_to_work.items
+                if item.kind == "employment_type"
+            ] + [
+                Job.work_arrangement == item.value
+                for item in open_to_work.items
+                if item.kind == "workplace"
+            ]
+            priority = case(
+                (or_(*title_matches), 0) if title_matches else (False, 3),
+                (or_(*work_matches), 1) if work_matches else (False, 3),
+                (or_(*location_matches), 2) if location_matches else (False, 3),
+                else_=3,
+            )
+            order_by = [priority, Job.published_at.desc(), Job.id.desc()]
     try:
         page = max(1, int(page))
         per_page = max(1, min(50, int(per_page)))
     except (TypeError, ValueError) as error:
         raise JobError("INVALID_PAGINATION", "Page values must be positive integers.") from error
     return db.paginate(
-        query.order_by(Job.published_at.desc(), Job.id.desc()),
+        query.order_by(*order_by),
         page=page,
         per_page=per_page,
         max_per_page=50,
