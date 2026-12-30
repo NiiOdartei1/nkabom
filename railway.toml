@@ -3,6 +3,7 @@ builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
+preDeployCommand = ["flask --app wsgi:app db-init"]
 numReplicas = 1
 healthcheckPath = "/health"
 healthcheckTimeout = 300

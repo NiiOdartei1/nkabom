@@ -3,7 +3,9 @@
 The repository includes a Dockerfile and Railway deployment configuration.
 The Dockerfile installs production dependencies and starts Gunicorn on
 Railway's `PORT`, defaulting to `8080` to match the current Railway service
-networking configuration.
+networking configuration. Before starting the application, Railway runs the
+`db-init` pre-deploy command to apply Alembic migrations, create any missing
+registered model tables, and verify the resulting schema.
 
 ## Railway
 
@@ -27,3 +29,7 @@ PostgreSQL service in the same project and reference its `DATABASE_URL`
 variable from the app service. Railway generates the app's private hostname
 (`nkabom.railway.internal`) for service-to-service traffic; the app listens
 on port `8080` on that network as well.
+
+For deployments outside Railway, run `flask --app wsgi:app db-init` once as a
+release step before starting Gunicorn. This applies migrations and creates
+missing tables without dropping existing tables or data.

@@ -233,6 +233,11 @@ def initialize_database(app):
                 f"from {migration['directory']}."
             )
             upgrade(directory=str(migration["directory"]), revision=migration["head"])
+            click.echo(
+                "Creating any remaining model tables. "
+                "Existing tables and data will be preserved."
+            )
+            db.create_all()
         report = inspect_database(app)
         print_database_report(report)
         if not report["initialized"]:
@@ -296,6 +301,14 @@ def register_database_cli(app):
         print_database_report(report)
         if not report["initialized"]:
             raise click.ClickException("Database verification failed.")
+
+    @app.cli.command("db-init")
+    @with_appcontext
+    def db_init():
+        """Apply migrations and create any missing registered model tables."""
+        report = initialize_database(current_app._get_current_object())
+        if not report["initialized"]:
+            raise click.ClickException("Database initialization failed.")
 
     @app.cli.command("db-init-fresh")
     @with_appcontext
