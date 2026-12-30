@@ -209,7 +209,7 @@ The following cannot be conclusively verified by the in-memory suite:
 
 - Production PostgreSQL migration-head resolution.
 - Real production query plans and latency.
-- Live Koyeb health and authentication behavior.
+- Live deployment health and authentication behavior.
 - Browser rendering at desktop/tablet/mobile sizes.
 - Browser connect/follow button behavior with real CSRF cookies.
 - Real session-cookie behavior and API login.

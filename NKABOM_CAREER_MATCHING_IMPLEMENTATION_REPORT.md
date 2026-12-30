@@ -174,7 +174,7 @@ The implementation uses existing:
 The following require deployment or browser access:
 
 - PostgreSQL query plans and production latency.
-- Live Koyeb route/authentication behavior.
+- Live deployment route/authentication behavior.
 - Desktop, tablet, and mobile rendering of recommended-job cards.
 - Desktop/tablet/mobile rendering of recruiter candidate cards.
 - Real CSRF and session-cookie behavior for save, apply, and recruiter actions.

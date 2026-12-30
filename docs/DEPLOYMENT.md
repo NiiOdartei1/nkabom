@@ -20,9 +20,3 @@ Required production variables:
 
 Railway does not provision PostgreSQL for the app automatically. Add a
 PostgreSQL service and reference its `DATABASE_URL` variable.
-
-## Other providers
-
-The Dockerfile is also compatible with providers that assign a runtime `PORT`,
-including Koyeb. Provider-specific steps are in
-[NKABOM_KOYEB_STAGING_DEPLOYMENT.md](../NKABOM_KOYEB_STAGING_DEPLOYMENT.md).

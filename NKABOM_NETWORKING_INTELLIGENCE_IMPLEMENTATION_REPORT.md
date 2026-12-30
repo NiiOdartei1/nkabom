@@ -187,5 +187,5 @@ Still requiring deployment/manual verification:
 - Real CSRF and session behavior for recommendation-page Connect/Follow actions.
 - Live PostgreSQL query plans and latency.
 - Network category relevance review with realistic relationship and profile distributions.
-- Live Koyeb authentication and route behavior.
+- Live deployment authentication and route behavior.
 - Migration compatibility remains subject to the repository’s existing migration-head issue; no migration change was made.

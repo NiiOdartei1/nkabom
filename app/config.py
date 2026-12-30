@@ -58,10 +58,6 @@ def get_public_base_url():
             return railway_public_domain
         return f"https://{railway_public_domain}"
 
-    koyeb_public_domain = os.environ.get("KOYEB_PUBLIC_DOMAIN")
-    if koyeb_public_domain:
-        return f"https://{koyeb_public_domain.rstrip('/')}"
-
     return "http://localhost:5000"
 
 
