@@ -1,0 +1,106 @@
+# Nkabom Railway Deployment
+
+This guide prepares the repository for deployment on Railway. It does not
+create Railway resources or databases.
+
+## 1. Create the Railway project
+
+1. Create a new Railway project.
+2. Add this GitHub repository as a service.
+3. Railway will use `railway.toml` and build with the root `Dockerfile`.
+4. Add a PostgreSQL service to the same project.
+
+The application listens on Railway's injected `PORT` and exposes `GET /health`.
+Keep one replica while using local or Railway volume storage.
+
+## 2. Configure variables
+
+Set the application service variables:
+
+| Variable | Value |
+| --- | --- |
+| `FLASK_ENV` | `production` |
+| `DATABASE_URL` | Reference the PostgreSQL service `DATABASE_URL` |
+| `SECRET_KEY` | A generated random value of at least 32 characters |
+| `PUBLIC_BASE_URL` | `https://<railway-domain>` or custom HTTPS domain |
+| `PROFILE_MEDIA_ROOT` | `/data/nkabom` if a volume is attached |
+| `EMAIL_DELIVERY_ENABLED` | `false` until SMTP is configured |
+| `EMAIL_INFRASTRUCTURE_ENABLED` | `false` until SMTP is configured |
+
+Railway also provides `RAILWAY_PUBLIC_DOMAIN`. The app converts that value to
+an HTTPS base URL when `PUBLIC_BASE_URL` is absent.
+
+Generate a secret locally:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Do not place the generated secret in source control or copy development values
+from `.env.example` into production.
+
+## 3. Add PostgreSQL
+
+Reference Railway PostgreSQL's `DATABASE_URL` in the app service. The app
+normalizes native `postgresql://` and legacy `postgres://` URLs for psycopg.
+TLS query parameters are preserved.
+
+## 4. Initialize the database
+
+The application does not migrate or create tables during startup. After the
+first deployment reaches PostgreSQL, run the guarded database initialization
+once:
+
+```powershell
+railway run flask --app wsgi:app db-init-fresh
+```
+
+This command:
+
+- requires PostgreSQL;
+- refuses to run if tables already exist;
+- creates tables for all imported models;
+- verifies model tables;
+- does not seed application data.
+
+## 5. Create the first administrator
+
+Run the interactive administrator command through Railway:
+
+```powershell
+railway run flask --app wsgi:app admin create
+```
+
+Production does not automatically bootstrap an administrator. The
+`ADMIN_BOOTSTRAP_*` development settings must not be used in production.
+
+## 6. Configure a public domain
+
+In Railway, generate or attach a public domain for the app service. Set
+`PUBLIC_BASE_URL` when using a custom domain. If the generated Railway domain
+is used, the app can derive the HTTPS URL from `RAILWAY_PUBLIC_DOMAIN`.
+
+## 7. Optional persistent media
+
+For profile images, feed media and private documents, attach a Railway volume
+and mount it at `/data/nkabom`, then set:
+
+```text
+PROFILE_MEDIA_ROOT=/data/nkabom
+```
+
+Keep the service at one replica while using local volume storage. Use external
+object storage for shared or horizontally scaled storage; that provider is not
+implemented in this repository.
+
+## 8. Verify deployment
+
+Check:
+
+- `https://<railway-domain>/health` returns HTTP 200 with
+  `{"database":"connected","status":"ok"}`;
+- Railway logs show Gunicorn binding to the injected `PORT`;
+- HTTPS and secure cookies work;
+- profile and feed uploads persist;
+- private documents require authorization;
+- database initialization was run once and not repeated.

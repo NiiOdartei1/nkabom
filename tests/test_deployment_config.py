@@ -1,10 +1,23 @@
+import os
 import unittest
+from unittest.mock import patch
 
 from app import create_app
-from app.config import normalize_database_uri
+from app.config import get_public_base_url, normalize_database_uri
 
 
 class DeploymentConfigurationTests(unittest.TestCase):
+    def test_railway_public_domain_is_converted_to_https_url(self):
+        with patch.dict(
+            os.environ,
+            {"RAILWAY_PUBLIC_DOMAIN": "nkabom-production.up.railway.app"},
+            clear=True,
+        ):
+            self.assertEqual(
+                "https://nkabom-production.up.railway.app",
+                get_public_base_url(),
+            )
+
     def test_https_signup_page_allows_same_origin_csrf_referrer(self):
         app = create_app(
             {

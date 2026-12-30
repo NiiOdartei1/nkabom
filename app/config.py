@@ -51,6 +51,13 @@ def get_public_base_url():
     if configured_url:
         return configured_url
 
+    railway_public_domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+    if railway_public_domain:
+        railway_public_domain = railway_public_domain.strip().rstrip("/")
+        if railway_public_domain.startswith(("http://", "https://")):
+            return railway_public_domain
+        return f"https://{railway_public_domain}"
+
     koyeb_public_domain = os.environ.get("KOYEB_PUBLIC_DOMAIN")
     if koyeb_public_domain:
         return f"https://{koyeb_public_domain.rstrip('/')}"

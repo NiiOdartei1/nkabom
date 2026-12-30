@@ -1,24 +1,28 @@
-# Koyeb Docker deployment
+# Docker deployment
 
-Create a Koyeb service from the GitHub repository and select the Dockerfile
-builder with the repository root as the build context. The root `Dockerfile`
-installs the production requirements and starts the WSGI application with
-Gunicorn, binding to Koyeb's `PORT` (default `8000`). Configure the service to
-listen on port `8000`.
+The repository includes a Dockerfile and Railway deployment configuration.
+The Dockerfile installs production dependencies and starts Gunicorn on
+Railway's dynamically assigned `PORT`, with a local fallback of `8000`.
 
-Set these production environment variables in Koyeb:
+## Railway
 
-- `DATABASE_URL`: a PostgreSQL connection URL.
-- `SECRET_KEY`: a strong random value of at least 32 characters.
-- `PUBLIC_BASE_URL`: optional when Koyeb provides `KOYEB_PUBLIC_DOMAIN`; set it
-  explicitly if using a custom domain.
+Follow [NKABOM_RAILWAY_DEPLOYMENT.md](../NKABOM_RAILWAY_DEPLOYMENT.md) for the
+complete setup procedure. Railway detects the root `railway.toml`, builds with
+the Dockerfile, and checks `GET /health`.
 
-Koyeb provides `PORT` automatically, and the Dockerfile binds Gunicorn to it.
-Koyeb does not provide the database URL automatically; configure `DATABASE_URL`
-with your PostgreSQL provider's connection string.
+Required production variables:
 
-The app validates these values at startup. Do not use the development values
-from `.env.example` in production.
+- `DATABASE_URL`: PostgreSQL connection URL.
+- `SECRET_KEY`: strong random value of at least 32 characters.
+- `PUBLIC_BASE_URL`: optional; Railway's `RAILWAY_PUBLIC_DOMAIN` is detected
+  automatically. Set this explicitly for a custom domain.
+- `FLASK_ENV=production`.
 
-For a complete private-staging procedure, see
-[NKABOM_STAGING_DEPLOYMENT_GUIDE.md](../NKABOM_STAGING_DEPLOYMENT_GUIDE.md).
+Railway does not provision PostgreSQL for the app automatically. Add a
+PostgreSQL service and reference its `DATABASE_URL` variable.
+
+## Other providers
+
+The Dockerfile is also compatible with providers that assign a runtime `PORT`,
+including Koyeb. Provider-specific steps are in
+[NKABOM_KOYEB_STAGING_DEPLOYMENT.md](../NKABOM_KOYEB_STAGING_DEPLOYMENT.md).
