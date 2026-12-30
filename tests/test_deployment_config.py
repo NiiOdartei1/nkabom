@@ -5,6 +5,25 @@ from app.config import normalize_database_uri
 
 
 class DeploymentConfigurationTests(unittest.TestCase):
+    def test_https_signup_page_allows_same_origin_csrf_referrer(self):
+        app = create_app(
+            {
+                "ENV": "development",
+                "SQLALCHEMY_DATABASE_URI": "sqlite://",
+                "SECRET_KEY": "test-key-not-for-production",
+                "TESTING": True,
+            }
+        )
+
+        response = app.test_client().get(
+            "/register",
+            base_url="https://nkabom.example.test",
+        )
+
+        self.assertEqual(200, response.status_code)
+        self.assertIn(b'<meta name="referrer" content="same-origin">', response.data)
+        self.assertIn(b'name="csrf_token" type="hidden"', response.data)
+
     def test_postgres_database_urls_support_psycopg_and_tls_query_parameters(self):
         native = "postgresql://user:password@host:5432/nkabom?sslmode=require"
         legacy = "postgres://user:password@host:5432/nkabom?sslmode=require"
