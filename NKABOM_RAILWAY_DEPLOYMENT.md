@@ -54,16 +54,19 @@ TLS query parameters are preserved.
 
 ## 4. Initialize and migrate the database
 
-The pre-deploy command in `railway.toml` runs before Gunicorn starts:
+The pre-deploy command in `railway.toml` runs before a release starts:
 
 ```powershell
 flask --app wsgi:app db-init
 ```
 
 It applies Alembic migrations, creates any registered model tables not yet
-represented by migrations, and verifies the schema. A failure stops the
-deployment before application replicas start. It is safe on repeat
-deployments and does not drop or overwrite existing tables or records.
+represented by migrations, and verifies the schema. The Docker image also
+runs this command before Gunicorn, so initialization is enforced at container
+startup even if Railway does not invoke the pre-deploy hook. Any failure
+prevents Gunicorn from starting. PostgreSQL advisory locking serializes
+concurrent replica initialization; repeated runs do not drop or overwrite
+existing tables or records.
 
 For a read-only verification from a linked Railway environment:
 

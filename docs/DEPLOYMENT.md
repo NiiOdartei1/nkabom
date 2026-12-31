@@ -3,9 +3,11 @@
 The repository includes a Dockerfile and Railway deployment configuration.
 The Dockerfile installs production dependencies and starts Gunicorn on
 Railway's `PORT`, defaulting to `8080` to match the current Railway service
-networking configuration. Before starting the application, Railway runs the
-`db-init` pre-deploy command to apply Alembic migrations, create any missing
-registered model tables, and verify the resulting schema.
+networking configuration. The image runs `flask --app wsgi:app db-init` before
+Gunicorn; shell `&&` prevents Gunicorn from starting if initialization fails.
+Railway also declares `db-init` as a pre-deploy command so failures stop the
+release before replicas start. Startup initialization is repeatable and uses a
+PostgreSQL advisory lock to serialize concurrent replicas.
 
 ## Railway
 
@@ -34,9 +36,11 @@ variable from the app service. Railway generates the app's private hostname
 (`nkabom.railway.internal`) for service-to-service traffic; the app listens
 on port `8080` on that network as well.
 
-Railway's `preDeployCommand` runs `flask --app wsgi:app db-init` before
-starting Gunicorn. The command applies migrations, creates any remaining
-registered model tables, and verifies the result. A command failure prevents
-the deploy from starting. For other hosts, run the same command as a release
-step before Gunicorn. It is safe to repeat and does not drop existing tables
-or data.
+Railway's `preDeployCommand` runs `flask --app wsgi:app db-init` before the
+release starts. The Docker image runs it again before Gunicorn, so startup
+remains fail-closed even if the pre-deploy hook is not invoked. Both calls
+apply migrations, create any remaining registered model tables, and verify
+the same schema. A PostgreSQL advisory lock serializes overlapping replica
+startup. The command is safe to repeat and does not drop existing tables or
+data. Logs report the PostgreSQL dialect, connection status, migration head,
+and schema verification without printing credentials.

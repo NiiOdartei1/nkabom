@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -141,6 +143,23 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertEqual(503, response.status_code)
         self.assertEqual("nosniff", response.headers["X-Content-Type-Options"])
         self.assertIn("Strict-Transport-Security", response.headers)
+
+    def test_railway_and_container_startup_initialize_before_gunicorn(self):
+        config_path = Path(__file__).resolve().parents[1] / "railway.toml"
+        with config_path.open("rb") as config_file:
+            config = tomllib.load(config_file)
+
+        self.assertEqual(
+            ["flask --app wsgi:app db-init"],
+            config["deploy"]["preDeployCommand"],
+        )
+        dockerfile = (config_path.parent / "Dockerfile").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "flask --app wsgi:app db-init && exec gunicorn",
+            dockerfile,
+        )
 
 
 if __name__ == "__main__":

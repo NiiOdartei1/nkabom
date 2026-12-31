@@ -42,8 +42,11 @@ ignored by Git and use a secret manager for staging and production.
 ## Fresh databases versus existing data
 
 - For normal initial setup and later deployments, use `db-init`.
-- Railway runs `db-init` as a pre-deploy command; initialization failure must
-  stop the deployment before Gunicorn starts.
+- Railway runs `db-init` as a pre-deploy command, and the Docker image runs it
+  again before Gunicorn. Either failure prevents the application from starting.
+- PostgreSQL advisory locking serializes overlapping initialization attempts
+  across replicas; the command reports dialect, migration head, and schema
+  verification without logging credentials.
 - `db-init-fresh` is only a guarded fresh-database operation. It refuses a
   database that already has tables and uses the same migration path.
 - Never drop tables, reset a database, or use a fresh-database command against

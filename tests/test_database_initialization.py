@@ -1,9 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
 import unittest
-import tomllib
-from pathlib import Path
 
 from sqlalchemy import inspect
 
+from app.database import initialize_database
 from app.extensions import db
 from app.models.identity import User
 from tests.postgres_test_support import create_test_app, drop_test_schema
@@ -28,6 +28,10 @@ class ProductionDatabaseInitializationTests(unittest.TestCase):
         first_run = self.runner.invoke(args=["db-init"])
 
         self.assertEqual(0, first_run.exit_code, first_run.output)
+        self.assertIn("Database dialect: postgresql", first_run.output)
+        self.assertIn("PostgreSQL connection: connected", first_run.output)
+        self.assertIn("PostgreSQL schema initialization lock: acquired", first_run.output)
+        self.assertIn("Schema verification: PASS", first_run.output)
         if db.engine.url.password:
             self.assertNotIn(db.engine.url.password, first_run.output)
         with self.app.app_context():
@@ -56,15 +60,17 @@ class ProductionDatabaseInitializationTests(unittest.TestCase):
             )
             self.assertIn("Current Alembic revision: d2fe5f4473c1", second_run.output)
 
-    def test_railway_runs_database_initialization_before_starting_replicas(self):
-        config_path = Path(__file__).resolve().parents[1] / "railway.toml"
-        with config_path.open("rb") as config_file:
-            config = tomllib.load(config_file)
+    def test_concurrent_initialization_calls_are_serialized(self):
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(
+                executor.map(
+                    lambda _: initialize_database(self.app),
+                    range(2),
+                )
+            )
 
-        self.assertEqual(
-            ["flask --app wsgi:app db-init"],
-            config["deploy"]["preDeployCommand"],
-        )
+        self.assertTrue(all(report["initialized"] for report in results))
+        self.assertEqual(1, len({report["current_revision"] for report in results}))
 
 
 if __name__ == "__main__":

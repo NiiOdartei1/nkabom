@@ -13,6 +13,11 @@ from app.extensions import db
 from app.models.identity import Administrator
 
 
+# Stable PostgreSQL advisory-lock keys shared by every app replica.
+_INITIALIZATION_LOCK_NAMESPACE = 0x4E4B4142
+_INITIALIZATION_LOCK_ID = 1
+
+
 def _migration_status(app):
     migration = app.extensions["migrate"].migrate
     directory = Path(migration.directory).resolve()
@@ -119,48 +124,74 @@ def print_database_report(report):
     click.echo("Missing expected tables: " + (", ".join(report["missing_tables"]) or "none"))
     if report["error"]:
         click.echo(f"Database error: {report['error']}", err=True)
-    click.echo(f"Database verification: {'PASS' if report['initialized'] else 'FAIL'}")
+    click.echo(f"Schema verification: {'PASS' if report['initialized'] else 'FAIL'}")
 
 
 def initialize_database(app):
     with app.app_context():
         engine = db.engine
-        if engine.dialect.name != "postgresql":
-            raise RuntimeError("Database initialization requires PostgreSQL.")
+        backend = engine.dialect.name
         migration = _migration_status(app)
+        click.echo(f"Database dialect: {backend}")
+        click.echo(
+            f"Expected Alembic head: {migration['head'] or 'unavailable'}"
+        )
+        if backend != "postgresql":
+            click.echo("Schema verification: FAIL", err=True)
+            raise RuntimeError("Database initialization requires PostgreSQL.")
         if not migration["valid"]:
+            click.echo("Schema verification: FAIL", err=True)
             raise RuntimeError(
                 "Migration history must contain one reachable base-to-head chain "
                 "before database initialization."
             )
-        click.echo(
-            f"Applying Alembic migrations to head {migration['head']} "
-            f"from {migration['directory']}."
-        )
         try:
-            upgrade(
-                directory=str(migration["directory"]),
-                revision=migration["head"],
-            )
-            click.echo(
-                "Creating any remaining model tables. "
-                "Existing tables and data will be preserved."
-            )
-            db.create_all()
+            with engine.connect() as lock_connection:
+                lock_connection.execute(text("SELECT 1"))
+                click.echo("PostgreSQL connection: connected")
+                click.echo("Waiting for PostgreSQL schema initialization lock.")
+                lock_connection.execute(
+                    text("SELECT pg_advisory_xact_lock(:namespace, :lock_id)"),
+                    {
+                        "namespace": _INITIALIZATION_LOCK_NAMESPACE,
+                        "lock_id": _INITIALIZATION_LOCK_ID,
+                    },
+                )
+                click.echo("PostgreSQL schema initialization lock: acquired")
+                click.echo(
+                    f"Applying Alembic migrations to head {migration['head']} "
+                    f"from {migration['directory']}."
+                )
+                upgrade(
+                    directory=str(migration["directory"]),
+                    revision=migration["head"],
+                )
+                click.echo(
+                    "Creating any remaining model tables. "
+                    "Existing tables and data will be preserved."
+                )
+                db.create_all()
+                report = inspect_database(app)
+                print_database_report(report)
+                if not report["initialized"]:
+                    details = (
+                        report["error"]
+                        or "The schema or migration revision is incomplete."
+                    )
+                    raise RuntimeError(
+                        f"Database initialization verification failed: {details}"
+                    )
+                _bootstrap_development_administrator(app)
+                return report
         except SQLAlchemyError as error:
             sqlstate = getattr(getattr(error, "orig", None), "sqlstate", None)
             code = f" (SQLSTATE {sqlstate})" if sqlstate else ""
+            click.echo("Schema verification: FAIL", err=True)
             raise RuntimeError(
                 f"PostgreSQL schema initialization failed{code}; "
-                "inspect server-side diagnostics and deployment settings."
+                "verify the PostgreSQL service, DATABASE_URL, and migration "
+                "compatibility. Credentials are omitted from this message."
             ) from None
-        report = inspect_database(app)
-        print_database_report(report)
-        if not report["initialized"]:
-            details = report["error"] or "The schema or migration revision is incomplete."
-            raise RuntimeError(f"Database initialization verification failed: {details}")
-        _bootstrap_development_administrator(app)
-        return report
 
 
 def _bootstrap_development_administrator(app):

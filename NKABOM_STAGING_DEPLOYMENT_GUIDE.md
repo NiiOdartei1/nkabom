@@ -65,7 +65,7 @@ psycopg driver. TLS query parameters are preserved.
 ## 3. Database initialization and migrations
 
 Railway's pre-deploy command applies the migration chain and creates any
-remaining registered model tables before Gunicorn starts:
+remaining registered model tables before a release starts:
 
 ```bash
 flask --app wsgi:app db-init
@@ -80,7 +80,11 @@ flask --app wsgi:app db-init
 This is the normal command for fresh and existing databases. It is safe to
 repeat: Alembic applies only unapplied revisions and SQLAlchemy creates only
 missing model tables. It does not reset tables or seed application records.
-Do not stamp or rewrite migration history.
+The Docker image repeats the command before Gunicorn, so startup remains
+fail-closed even if the pre-deploy hook is skipped. PostgreSQL advisory
+locking serializes concurrent replica startup. Logs include the dialect,
+connection status, migration head, and schema verification without
+credentials. Do not stamp or rewrite migration history.
 
 ## 4. Initial administrator
 
@@ -108,7 +112,9 @@ Production WSGI:
 gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 4 --timeout 120 --access-logfile - --error-logfile - wsgi:app
 ```
 
-The Dockerfile uses this command and binds to the host-provided `PORT`.
+The Docker image runs `flask --app wsgi:app db-init` before this Gunicorn
+command and binds to the host-provided `PORT`. `&&` prevents Gunicorn from
+starting when initialization fails.
 
 `wsgi:app` creates the production app factory and validates:
 
