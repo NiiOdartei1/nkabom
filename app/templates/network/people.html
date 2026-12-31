@@ -8,12 +8,6 @@
 
 {% block content %}
   <div class="nk-people-search-page">
-    <header class="nk-people-search-header">
-      <p class="nk-people-search-eyebrow">PROFESSIONAL NETWORK</p>
-      <h1>Find Professionals</h1>
-      <p>Discover people, skills, and experience across Ghana.</p>
-    </header>
-
     {% if current_user.is_authenticated and network_recommendations %}
       <section class="nk-network-recommendations" aria-labelledby="network-recommendations-heading">
         <div class="nk-network-recommendations-heading">
@@ -170,6 +164,16 @@
                   <h3><a href="{{ person.profile_url }}">{{ person.full_name }}</a></h3>
                   {% if person.headline %}
                     <p class="nk-person-headline">{{ person.headline }}</p>
+                  {% endif %}
+                  {% if person.current_job_title or person.current_organization %}
+                    <p class="nk-person-headline">
+                      {% if person.current_job_title %}{{ person.current_job_title }}{% endif %}
+                      {% if person.current_job_title and person.current_organization %} at {% endif %}
+                      {% if person.current_organization %}{{ person.current_organization }}{% endif %}
+                    </p>
+                  {% endif %}
+                  {% if person.summary %}
+                    <p class="nk-person-headline">{{ person.summary|truncate(180, true, "…") }}</p>
                   {% endif %}
                   {% if person.location %}
                     <p class="nk-person-location">{{ person.location }}</p>

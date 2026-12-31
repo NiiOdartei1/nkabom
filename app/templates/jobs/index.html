@@ -5,14 +5,8 @@
 {% endblock %}
 {% block content %}
 <div class="nk-jobs-page">
-  <section class="nk-jobs-hero" aria-labelledby="jobs-heading">
+  <section class="nk-jobs-hero" aria-label="Search job opportunities">
     <div class="nk-jobs-shell">
-      <div class="nk-jobs-hero-copy">
-        <p class="nk-jobs-eyebrow"><span aria-hidden="true"></span> Nkabom opportunities</p>
-        <h1 id="jobs-heading">Find work that moves you forward.</h1>
-        <p>Explore current opportunities with organizations across Ghana.</p>
-      </div>
-
       <form method="get" action="{{ url_for('jobs.index') }}" class="nk-jobs-search" role="search">
         <div class="nk-jobs-primary-fields">
           <div class="nk-jobs-field nk-jobs-keyword-field">

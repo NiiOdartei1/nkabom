@@ -8,8 +8,11 @@ from app.models.identity import User
 from app.models.networking import Connection, UserBlock
 from app.models.organizations import Organization
 from app.models.professional import (
+    District,
     EmploymentHistory,
+    GhanaRegion,
     Industry,
+    Locality,
     ProfessionalProfile,
     ProfileSkill,
     Skill,
@@ -44,7 +47,15 @@ class GlobalSearchTests(unittest.TestCase):
         drop_test_schema()
         self.context.pop()
 
-    def make_user(self, name, *, visibility="public", show_skills=True):
+    def make_user(
+        self,
+        name,
+        *,
+        visibility="public",
+        show_skills=True,
+        show_employment=True,
+        show_location=True,
+    ):
         user = User(
             email=f"{name.lower().replace(' ', '.')}.{id(self)}@example.test",
             full_name=name,
@@ -60,9 +71,9 @@ class GlobalSearchTests(unittest.TestCase):
             about="Builds reliable services",
             visibility=visibility,
             show_skills=show_skills,
-            show_employment=True,
+            show_employment=show_employment,
             show_education=True,
-            show_location=True,
+            show_location=show_location,
         )
         db.session.add(profile)
         db.session.flush()
@@ -209,6 +220,15 @@ class GlobalSearchTests(unittest.TestCase):
             viewer=None,
         )
         self.assertEqual([organization.id], [item.id for item in companies["companies"].items])
+        organization_alias = search_all(
+            "acme",
+            category="organizations",
+            viewer=None,
+        )
+        self.assertEqual(
+            [organization.id],
+            [item.id for item in organization_alias["companies"].items],
+        )
 
     def test_filters_pagination_and_publication_visibility(self):
         employer, _ = self.make_user("Hiring Manager")
@@ -315,6 +335,148 @@ class GlobalSearchTests(unittest.TestCase):
         self.assertNotIn(hidden_skill_user.id, [item.user_id for item in skill_results.items])
         self.assertEqual(0, search_skills("kube", viewer=viewer)[0]["professional_count"])
 
+    def test_people_search_ranks_full_and_name_part_matches_and_paginates(self):
+        exact, exact_profile = self.make_user("Kwame Mensah")
+        partial, _ = self.make_user("Kwame Mensah Addo")
+        headline_match, headline_profile = self.make_user("Ama Owusu")
+        exact_profile.headline = "Technology leader"
+        headline_profile.headline = "Kwame Mensah specialist"
+        db.session.commit()
+
+        ranked = search_people(
+            {"q": "  kwame   mensah  "},
+            viewer=None,
+            per_page=10,
+            rate_limit=False,
+        )
+        self.assertEqual(
+            [exact.id, partial.id, headline_match.id],
+            [profile.user_id for profile in ranked.items],
+        )
+
+        first_name = search_people(
+            {"q": "KWAME"},
+            viewer=None,
+            per_page=1,
+            rate_limit=False,
+        )
+        second_page = search_people(
+            {"q": "kwame"},
+            viewer=None,
+            page=2,
+            per_page=1,
+            rate_limit=False,
+        )
+        self.assertGreaterEqual(first_name.total, 2)
+        self.assertTrue(first_name.has_next)
+        self.assertNotEqual(first_name.items[0].user_id, second_page.items[0].user_id)
+
+    def test_people_search_matches_visible_current_employer_skills_and_location(self):
+        person, profile = self.make_user("Akosua Mensah")
+        skill = self.make_skill("Python")
+        self.add_profile_skill(profile, skill)
+        industry = Industry(name="Software", normalized_name="software")
+        region = GhanaRegion(code="GA", name="Greater Accra")
+        db.session.add_all([industry, region])
+        db.session.flush()
+        district = District(
+            region_id=region.id,
+            name="Accra Metropolitan",
+            normalized_name="accra metropolitan",
+        )
+        db.session.add(district)
+        db.session.flush()
+        locality = Locality(
+            district_id=district.id,
+            name="Accra",
+            normalized_name="accra",
+        )
+        db.session.add(locality)
+        db.session.flush()
+        profile.industry_id = industry.id
+        profile.region_id = region.id
+        profile.district_id = district.id
+        profile.locality_id = locality.id
+        db.session.add(
+            EmploymentHistory(
+                profile_id=profile.id,
+                title="Software Engineer",
+                organization="Nkabom Labs",
+                location="Accra",
+                start_date=date.today() - timedelta(days=365),
+                currently_working=True,
+            )
+        )
+        db.session.commit()
+
+        for term in ("software engineer", "python", "nkabom labs", "accra", "software"):
+            with self.subTest(term=term):
+                result = search_people(
+                    {"q": term},
+                    viewer=None,
+                    rate_limit=False,
+                )
+                self.assertIn(person.id, [item.user_id for item in result.items])
+
+        response = self.app.test_client().get(
+            "/api/v1/search?q=nkabom%20labs&category=people"
+        )
+        self.assertEqual(200, response.status_code)
+        card = response.get_json()["results"]["people"]["items"][0]
+        self.assertEqual("Software Engineer", card["current_job_title"])
+        self.assertEqual("Nkabom Labs", card["current_organization"])
+        self.assertEqual("Builds reliable services", card["summary"])
+        self.assertEqual("Accra", card["location"])
+        self.assertTrue(card["profile_url"].startswith("/professionals/"))
+
+    def test_people_search_cards_obey_profile_visibility_flags_and_account_status(self):
+        visible, visible_profile = self.make_user(
+            "Public Profile",
+            show_skills=False,
+            show_employment=False,
+            show_location=False,
+        )
+        hidden_job = EmploymentHistory(
+            profile_id=visible_profile.id,
+            title="Secret Engineer",
+            organization="Private Employer",
+            currently_working=True,
+        )
+        inactive, _ = self.make_user("Inactive Profile")
+        inactive.account_active = False
+        suspended, _ = self.make_user("Suspended Profile")
+        suspended.suspended_at = datetime.now(timezone.utc)
+        db.session.add(hidden_job)
+        db.session.commit()
+
+        response = self.app.test_client().get(
+            "/api/v1/search?q=Public%20Profile&category=people"
+        )
+        self.assertEqual(200, response.status_code)
+        payload = response.get_json()
+        self.assertEqual([visible.id], [
+            item["id"] for item in payload["results"]["people"]["items"]
+        ])
+        card = payload["results"]["people"]["items"][0]
+        self.assertIsNone(card["current_job_title"])
+        self.assertIsNone(card["current_organization"])
+        self.assertIsNone(card["location"])
+        self.assertEqual([], card["skills"])
+        self.assertEqual("Builds reliable services", card["summary"])
+        self.assertNotIn("private", response.get_data(as_text=True).casefold())
+
+        for excluded_name in ("Inactive Profile", "Suspended Profile", "Private Employer"):
+            with self.subTest(excluded_name=excluded_name):
+                result = search_people(
+                    {"q": excluded_name},
+                    viewer=None,
+                    rate_limit=False,
+                )
+                self.assertNotIn(
+                    excluded_name,
+                    [profile.user.full_name for profile in result.items],
+                )
+
     def test_post_search_obeys_connection_visibility_and_blocking(self):
         viewer, _ = self.make_user("Viewer")
         connected_author, _ = self.make_user("Connected Author")
@@ -385,6 +547,8 @@ class GlobalSearchTests(unittest.TestCase):
         html_response = client.get("/search?q=Public")
         self.assertEqual(200, html_response.status_code)
         self.assertIn(b"Search result categories", html_response.data)
+        self.assertIn(b"Organizations", html_response.data)
+        self.assertIn(b">People<", html_response.data)
         self.assertIn(b"Public Engineer", html_response.data)
         self.assertIsNotNone(db.session.get(ProfessionalProfile, profile.id))
 

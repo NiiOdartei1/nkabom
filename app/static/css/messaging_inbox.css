@@ -1,15 +1,7 @@
 .nk-message-page {
   max-width: 1200px;
-  padding-top: 1.65rem;
+  padding-top: 1rem;
   padding-bottom: 3rem;
-}
-
-.nk-message-page-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.35rem;
 }
 
 .nk-message-eyebrow {
@@ -19,21 +11,6 @@
   font-weight: 760;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-}
-
-.nk-message-page-header h1 {
-  margin: 0;
-  color: var(--nk-navy);
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
-  font-weight: 770;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-}
-
-.nk-message-page-description {
-  margin: 0.45rem 0 0;
-  color: var(--nk-text-secondary);
-  font-size: 0.9rem;
 }
 
 .nk-message-view-toggle {
@@ -579,12 +556,6 @@
   .nk-message-page {
     padding-top: 1.15rem;
     padding-bottom: 2rem;
-  }
-
-  .nk-message-page-header {
-    align-items: flex-start;
-    flex-direction: column;
-    margin-bottom: 1rem;
   }
 
   .nk-message-view-toggle {

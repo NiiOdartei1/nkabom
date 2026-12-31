@@ -8,6 +8,7 @@ from app.search.services import (
     GLOBAL_FILTERS,
     SEARCH_CATEGORIES,
     SearchError,
+    normalize_search_category,
     search_all,
     search_people,
     search_suggestions,
@@ -34,6 +35,12 @@ def _pagination():
 
 def _person_card(profile, relationship, viewer_id):
     user = profile.user
+    current_employment = None
+    if profile.visibility == "public" and profile.show_employment:
+        current_employment = next(
+            (item for item in profile.employment_history if item.currently_working),
+            None,
+        )
     location = None
     if profile.visibility == "public" and profile.show_location:
         location = (
@@ -49,6 +56,13 @@ def _person_card(profile, relationship, viewer_id):
         "id": user.id,
         "full_name": user.full_name,
         "headline": profile.headline if profile.visibility == "public" else None,
+        "summary": profile.about if profile.visibility == "public" else None,
+        "current_job_title": (
+            current_employment.title if current_employment else None
+        ),
+        "current_organization": (
+            current_employment.organization if current_employment else None
+        ),
         "location": location,
         "profile_url": url_for("profiles.public_profile", user_id=user.id),
     }
@@ -345,8 +359,10 @@ def _execute_global_search(query, category, filters, page, per_page):
 
 @search_bp.get("/search")
 def results():
-    query = request.args.get("q", "").strip()
-    category = request.args.get("category", "all").strip().casefold()
+    query = " ".join(request.args.get("q", "").split())
+    category = normalize_search_category(
+        request.args.get("category", "all").strip().casefold()
+    )
     filters = _global_filters()
     active_filters = {key: value for key, value in filters.items() if value}
     try:
@@ -379,8 +395,9 @@ def results():
             category=key,
             **active_filters,
         )
-        for key in ("all", "people", "jobs", "companies", "posts")
+        for key in ("all", "people", "posts", "jobs", "organizations")
     }
+    category_urls["companies"] = category_urls["organizations"]
     results = None
     error = None
     status_code = 200
@@ -466,7 +483,7 @@ def results():
 
 @search_bp.get("/api/v1/search/suggestions")
 def api_suggestions():
-    query = request.args.get("q", "").strip()
+    query = " ".join(request.args.get("q", "").split())
     try:
         suggestions = search_suggestions(query, viewer=current_user)
         serialized = []
@@ -519,8 +536,10 @@ def api_suggestions():
 
 @search_bp.get("/api/v1/search")
 def api_global_search():
-    query = request.args.get("q", "").strip()
-    category = request.args.get("category", "all").strip().casefold()
+    query = " ".join(request.args.get("q", "").split())
+    category = normalize_search_category(
+        request.args.get("category", "all").strip().casefold()
+    )
     filters = _global_filters()
     pagination = _pagination()
     if pagination is None or pagination[0] < 1 or pagination[1] < 1:

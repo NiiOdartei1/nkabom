@@ -1,6 +1,8 @@
+import json
 import re
 import unittest
 from datetime import datetime, timezone
+from html import unescape
 
 from flask import g
 from sqlalchemy import func, select
@@ -105,8 +107,82 @@ class PostActionsTests(unittest.TestCase):
         for response in pages:
             self.assertEqual(200, response.status_code)
             self.assertIn(b'data-post-actions', response.data)
+            self.assertIn(b'data-reaction-summary', response.data)
+            self.assertIn(b'data-current-reaction-icon', response.data)
             for label in (b"React", b"Comment", b"Repost", b"Send"):
                 self.assertIn(label, response.data)
+            for reaction_type in (
+                b"like",
+                b"celebrate",
+                b"support",
+                b"love",
+                b"insightful",
+                b"funny",
+            ):
+                self.assertIn(b'data-reaction-type="' + reaction_type + b'"', response.data)
+
+    def test_reaction_summary_counts_and_orders_reactions_by_type(self):
+        author = self.make_user("Reaction Summary Author")
+        first_member = self.make_user("Reaction Summary First")
+        second_member = self.make_user("Reaction Summary Second")
+        third_member = self.make_user("Reaction Summary Third")
+        post = self.make_post(author)
+        url = f"/api/v1/feed/posts/{post.id}/reactions"
+
+        for member, reaction_type in (
+            (first_member, "like"),
+            (second_member, "like"),
+            (third_member, "celebrate"),
+        ):
+            client = self.client_as(member)
+            response = client.post(
+                url,
+                json={"reaction_type": reaction_type},
+                headers={"X-CSRFToken": self.csrf_token(client)},
+            )
+            self.assertIn(response.status_code, (200, 201))
+
+        summary = response.get_json()["post"]
+        self.assertEqual(3, summary["reaction_count"])
+        self.assertEqual(
+            [
+                {"reaction_type": "like", "count": 2},
+                {"reaction_type": "celebrate", "count": 1},
+            ],
+            summary["reaction_summary"],
+        )
+
+        client = self.client_as(second_member)
+        changed = client.post(
+            url,
+            json={"reaction_type": "celebrate"},
+            headers={"X-CSRFToken": self.csrf_token(client)},
+        )
+        self.assertEqual(200, changed.status_code)
+        self.assertEqual(
+            [
+                {"reaction_type": "celebrate", "count": 2},
+                {"reaction_type": "like", "count": 1},
+            ],
+            changed.get_json()["post"]["reaction_summary"],
+        )
+
+        feed = client.get("/feed")
+        self.assertEqual(200, feed.status_code)
+        self.assertIn(b'data-summary-reaction="celebrate"', feed.data)
+        self.assertIn(b'data-summary-reaction="like"', feed.data)
+        summary_state = re.search(
+            rb'data-reaction-summary-state="([^"]+)"',
+            feed.data,
+        )
+        self.assertIsNotNone(summary_state)
+        self.assertEqual(
+            [
+                {"reaction_type": "celebrate", "count": 2},
+                {"reaction_type": "like", "count": 1},
+            ],
+            json.loads(unescape(summary_state.group(1).decode())),
+        )
 
     def test_reactions_are_single_select_idempotent_and_support_all_six_types(self):
         author = self.make_user("Reaction Author")

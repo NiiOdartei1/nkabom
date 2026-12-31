@@ -4,21 +4,7 @@
   <link href="{{ url_for('static', filename='css/my_organizations.css') }}" rel="stylesheet">
 {% endblock %}
 {% block content %}
-<section class="nk-my-organizations container py-4 py-lg-5">
-  <header class="nk-my-organizations-header">
-    <div>
-      <p class="nk-my-organizations-eyebrow">Your organization workspace</p>
-      <h1>My Organizations</h1>
-      <p class="nk-my-organizations-intro">
-        Organizations you own or belong to, with the tools available for your role.
-      </p>
-    </div>
-    {% if can_create_organization %}
-      <a class="btn nk-btn-primary nk-my-organizations-create" href="{{ url_for('companies.new_organization') }}">
-        <span aria-hidden="true">＋</span> Create organization
-      </a>
-    {% endif %}
-  </header>
+<section class="nk-my-organizations container py-4">
 
   {% if memberships %}
     <div class="nk-my-organizations-toolbar">
@@ -26,19 +12,26 @@
         <h2>Your organizations</h2>
         <p>{{ memberships|length }} organization{{ '' if memberships|length == 1 else 's' }} linked to your account</p>
       </div>
-      <form class="nk-my-organizations-search" role="search" data-organization-search-form hidden>
-        <label class="visually-hidden" for="my-organization-search">Search your organizations</label>
-        <span class="nk-my-organizations-search-icon" aria-hidden="true">⌕</span>
-        <input
-          id="my-organization-search"
-          type="search"
-          autocomplete="off"
-          placeholder="Search your organizations"
-          aria-describedby="my-organization-search-status"
-          data-organization-search
-        >
-        <button type="button" data-organization-search-clear hidden>Clear</button>
-      </form>
+      <div class="nk-my-organizations-toolbar-actions">
+        {% if can_create_organization %}
+          <a class="btn nk-btn-primary nk-my-organizations-create" href="{{ url_for('companies.new_organization') }}">
+            <span aria-hidden="true">＋</span> Create organization
+          </a>
+        {% endif %}
+        <form class="nk-my-organizations-search" role="search" data-organization-search-form hidden>
+          <label class="visually-hidden" for="my-organization-search">Search your organizations</label>
+          <span class="nk-my-organizations-search-icon" aria-hidden="true">⌕</span>
+          <input
+            id="my-organization-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Search your organizations"
+            aria-describedby="my-organization-search-status"
+            data-organization-search
+          >
+          <button type="button" data-organization-search-clear hidden>Clear</button>
+        </form>
+      </div>
     </div>
 
     <p class="visually-hidden" id="my-organization-search-status" role="status" aria-live="polite">

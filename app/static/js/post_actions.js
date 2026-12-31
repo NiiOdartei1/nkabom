@@ -9,6 +9,14 @@
     insightful: "Insightful",
     funny: "Funny"
   };
+  var reactionIcons = {
+    like: "👍",
+    celebrate: "🎉",
+    support: "🫶",
+    love: "❤️",
+    insightful: "💡",
+    funny: "😂"
+  };
   var reactionRemoveTemplate = /\/like$/;
   var commentTemplate = /\/0$/;
   var messageTemplate = /\/0\/messages$/;
@@ -84,48 +92,141 @@
     return count + " " + (count === 1 ? singular : pluralForm);
   }
 
-  function applyPostSummary(root, post) {
-    if (!post) return;
-    root.dataset.currentReaction = post.current_reaction || "";
-    root.dataset.currentReposted = post.current_reposted ? "true" : "false";
+  function normalizeReactionSummary(items) {
+    var counts = {};
+    (Array.isArray(items) ? items : []).forEach(function (item) {
+      var reactionType = item && item.reaction_type;
+      var count = Number(item && item.count);
+      if (!reactionIcons[reactionType] || !Number.isFinite(count) || count < 1) return;
+      counts[reactionType] = (counts[reactionType] || 0) + Math.floor(count);
+    });
+    return Object.keys(counts)
+      .map(function (reactionType) {
+        return { reaction_type: reactionType, count: counts[reactionType] };
+      })
+      .sort(function (first, second) {
+        if (first.count !== second.count) return second.count - first.count;
+        return first.reaction_type < second.reaction_type ? -1 :
+          first.reaction_type > second.reaction_type ? 1 : 0;
+      });
+  }
 
-    var reactionCount = root.querySelector("[data-reaction-count]");
-    var commentCount = root.querySelector("[data-comment-count]");
-    var repostCount = root.querySelector("[data-repost-count]");
-    if (reactionCount) reactionCount.textContent = plural(post.reaction_count, "reaction", "reactions");
-    if (commentCount) commentCount.textContent = plural(post.comment_count, "comment", "comments");
-    if (repostCount) repostCount.textContent = plural(post.repost_count, "repost", "reposts");
+  function renderReactionSummary(root, reactionSummary, reactionCount) {
+    var summaryItems = normalizeReactionSummary(reactionSummary);
+    root.dataset.reactionSummaryState = JSON.stringify(summaryItems);
+    var summary = root.querySelector("[data-reaction-summary]");
+    if (!summary) return;
+    var count = summary.querySelector("[data-reaction-count]");
+    summary.querySelectorAll("[data-summary-reaction]").forEach(function (icon) {
+      icon.remove();
+    });
+    summaryItems.slice(0, 3).forEach(function (item) {
+      var icon = document.createElement("span");
+      icon.className = "nk-reaction-summary-icon";
+      icon.dataset.summaryReaction = item.reaction_type;
+      icon.title = reactionNames[item.reaction_type];
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = reactionIcons[item.reaction_type];
+      summary.insertBefore(icon, count);
+    });
+    if (count) {
+      count.textContent = plural(reactionCount, "reaction", "reactions");
+      summary.setAttribute(
+        "aria-label",
+        plural(reactionCount, "reaction", "reactions")
+      );
+    }
+  }
+
+  function updateReactionSummary(root, post) {
+    renderReactionSummary(root, post.reaction_summary, post.reaction_count);
+  }
+
+  function optimisticallyAdjustReactionSummary(root, previousType, nextType, reactionCount) {
+    var summaryItems;
+    try {
+      summaryItems = JSON.parse(root.dataset.reactionSummaryState || "[]");
+    } catch (error) {
+      summaryItems = [];
+    }
+    var counts = {};
+    normalizeReactionSummary(summaryItems).forEach(function (item) {
+      counts[item.reaction_type] = item.count;
+    });
+    if (previousType && previousType !== nextType && counts[previousType]) {
+      counts[previousType] -= 1;
+      if (counts[previousType] < 1) delete counts[previousType];
+    }
+    if (nextType && previousType !== nextType) {
+      counts[nextType] = (counts[nextType] || 0) + 1;
+    }
+    renderReactionSummary(
+      root,
+      Object.keys(counts).map(function (reactionType) {
+        return { reaction_type: reactionType, count: counts[reactionType] };
+      }),
+      reactionCount
+    );
+  }
+
+  function updateReactionSelection(root, currentReaction) {
+    var reactionType = currentReaction || "";
+    root.dataset.currentReaction = reactionType;
 
     var reactionButton = root.querySelector('[data-post-action="toggle-reactions"]');
     var reactionLabel = root.querySelector("[data-reaction-label]");
-    var currentReaction = post.current_reaction || "";
+    var defaultIcon = root.querySelector("[data-default-reaction-icon]");
+    var selectedIcon = root.querySelector("[data-current-reaction-icon]");
     if (reactionButton) {
-      reactionButton.classList.toggle("is-active", Boolean(currentReaction));
-      reactionButton.setAttribute("aria-pressed", currentReaction ? "true" : "false");
+      reactionButton.classList.toggle("is-active", Boolean(reactionType));
+      Object.keys(reactionIcons).forEach(function (type) {
+        reactionButton.classList.toggle("is-reaction-" + type, reactionType === type);
+      });
+      reactionButton.setAttribute("aria-pressed", reactionType ? "true" : "false");
       reactionButton.setAttribute(
         "aria-label",
-        (reactionNames[currentReaction] || "React") + " to this post"
+        (reactionNames[reactionType] || "React") + " to this post"
       );
     }
-    if (reactionLabel) reactionLabel.textContent = reactionNames[currentReaction] || "React";
+    if (defaultIcon) defaultIcon.hidden = Boolean(reactionType);
+    if (selectedIcon) {
+      selectedIcon.textContent = reactionIcons[reactionType] || "";
+      selectedIcon.hidden = !reactionIcons[reactionType];
+    }
+    if (reactionLabel) reactionLabel.textContent = reactionNames[reactionType] || "React";
 
     root.querySelectorAll("[data-reaction-type]").forEach(function (option) {
-      var selected = option.dataset.reactionType === currentReaction;
+      var selected = option.dataset.reactionType === reactionType;
       option.classList.toggle("is-selected", selected);
       option.setAttribute("aria-pressed", selected ? "true" : "false");
     });
+
     var picker = root.querySelector(".nk-reaction-picker");
     var removeReaction = root.querySelector(".nk-reaction-remove");
-    if (currentReaction && !removeReaction && picker) {
+    if (reactionType && !removeReaction && picker) {
       removeReaction = document.createElement("button");
       removeReaction.type = "button";
       removeReaction.className = "nk-reaction-remove";
       removeReaction.dataset.postAction = "remove-reaction";
       removeReaction.textContent = "Remove reaction";
       picker.appendChild(removeReaction);
-    } else if (!currentReaction && removeReaction) {
+    } else if (!reactionType && removeReaction) {
       removeReaction.remove();
     }
+  }
+
+  function applyPostSummary(root, post) {
+    if (!post) return;
+    root.dataset.currentReposted = post.current_reposted ? "true" : "false";
+
+    var commentCount = root.querySelector("[data-comment-count]");
+    var repostCount = root.querySelector("[data-repost-count]");
+    updateReactionSummary(root, post);
+    if (commentCount) commentCount.textContent = plural(post.comment_count, "comment", "comments");
+    if (repostCount) repostCount.textContent = plural(post.repost_count, "repost", "reposts");
+
+    var currentReaction = post.current_reaction || "";
+    updateReactionSelection(root, currentReaction);
 
     var repostButton = root.querySelector('[data-post-action="toggle-repost-menu"]');
     if (repostButton) {
@@ -161,11 +262,33 @@
     root.querySelectorAll(".nk-post-action-popover:not([hidden])").forEach(function (popover) {
       popover.hidden = true;
     });
+    root.querySelectorAll(".nk-post-action-item[data-reaction-hover]").forEach(function (item) {
+      delete item.dataset.reactionHover;
+    });
     root.querySelectorAll(
       '[data-post-action="toggle-reactions"], [data-post-action="toggle-repost-menu"]'
     ).forEach(function (button) {
       button.setAttribute("aria-expanded", "false");
     });
+  }
+
+  function closeReactionPicker(root) {
+    var picker = root.querySelector(".nk-reaction-picker");
+    if (picker) picker.hidden = true;
+    var button = root.querySelector('[data-post-action="toggle-reactions"]');
+    if (button) button.setAttribute("aria-expanded", "false");
+    root.querySelectorAll(".nk-post-action-item[data-reaction-hover]").forEach(function (item) {
+      delete item.dataset.reactionHover;
+    });
+  }
+
+  function openReactionPicker(root) {
+    var picker = root.querySelector(".nk-reaction-picker");
+    var button = root.querySelector('[data-post-action="toggle-reactions"]');
+    if (!picker || !button) return;
+    closePopovers(root);
+    picker.hidden = false;
+    button.setAttribute("aria-expanded", "true");
   }
 
   function togglePanel(button, panel) {
@@ -201,6 +324,53 @@
     } finally {
       setBusy(root, false);
       if (button && button.isConnected) button.focus();
+    }
+  }
+
+  async function changeReaction(root, button, reactionType) {
+    if (root.dataset.busy === "true") return;
+    var currentType = root.dataset.currentReaction || "";
+    var nextType = currentType === reactionType ? "" : reactionType;
+    var countElement = root.querySelector("[data-reaction-count]");
+    var countMatch = countElement && countElement.textContent.match(/\d+/);
+    var previousCount = countMatch ? Number(countMatch[0]) : 0;
+    var previousSummary;
+    try {
+      previousSummary = JSON.parse(root.dataset.reactionSummaryState || "[]");
+    } catch (error) {
+      previousSummary = [];
+    }
+    var nextCount = Math.max(
+      0,
+      previousCount + (currentType ? (nextType ? 0 : -1) : (nextType ? 1 : 0))
+    );
+
+    updateReactionSelection(root, nextType);
+    optimisticallyAdjustReactionSummary(root, currentType, nextType, nextCount);
+
+    var url = root.dataset.reactionUrl;
+    var method = "POST";
+    var data = { reaction_type: nextType };
+    var successMessage = nextType
+      ? reactionNames[nextType] + " reaction added."
+      : "Reaction removed.";
+    if (!nextType) {
+      url = root.dataset.reactionRemoveTemplate.replace(
+        reactionRemoveTemplate,
+        "/" + encodeURIComponent(currentType)
+      );
+      method = "DELETE";
+      data = undefined;
+    }
+    var reactionButton = root.querySelector('[data-post-action="toggle-reactions"]');
+    var result = await mutate(root, reactionButton || button, url, method, data, successMessage);
+    if (!result) {
+      updateReactionSelection(root, currentType);
+      renderReactionSummary(
+        root,
+        previousSummary,
+        previousCount
+      );
     }
   }
 
@@ -379,18 +549,10 @@
 
     if (button.dataset.reactionType) {
       event.preventDefault();
+      if (root.dataset.busy === "true") return;
       var selectedType = button.dataset.reactionType;
-      var currentType = root.dataset.currentReaction || "";
       closePopovers(root);
-      if (currentType === selectedType) return;
-      mutate(
-        root,
-        button,
-        root.dataset.reactionUrl,
-        "POST",
-        { reaction_type: selectedType },
-        reactionNames[selectedType] + " reaction added."
-      );
+      changeReaction(root, button, selectedType);
       return;
     }
 
@@ -407,20 +569,22 @@
 
     if (action === "toggle-reactions") {
       event.preventDefault();
-      var openingPicker = picker.hidden;
-      closePopovers(root);
-      picker.hidden = !openingPicker;
-      button.setAttribute("aria-expanded", openingPicker ? "true" : "false");
+      var item = button.closest(".nk-post-action-item");
+      if (item && item.dataset.reactionHover === "true" && !picker.hidden) {
+        button.setAttribute("aria-expanded", "true");
+        return;
+      }
+      if (picker.hidden) {
+        openReactionPicker(root);
+      } else {
+        closeReactionPicker(root);
+      }
     } else if (action === "remove-reaction") {
       event.preventDefault();
       var reactionToRemove = root.dataset.currentReaction;
       if (!reactionToRemove) return;
-      var removeUrl = root.dataset.reactionRemoveTemplate.replace(
-        reactionRemoveTemplate,
-        "/" + encodeURIComponent(reactionToRemove)
-      );
       closePopovers(root);
-      mutate(root, button, removeUrl, "DELETE", undefined, "Reaction removed.");
+      changeReaction(root, button, reactionToRemove);
     } else if (action === "toggle-comments") {
       event.preventDefault();
       var openingComments = togglePanel(button, commentsPanel);
@@ -716,13 +880,54 @@
     }, 250);
   });
 
+  document.addEventListener("pointerover", function (event) {
+    if (event.pointerType === "touch" || !event.target.closest) return;
+    var item = event.target.closest(".nk-post-action-item");
+    if (!item || (event.relatedTarget && item.contains(event.relatedTarget))) return;
+    var root = actionRootFor(item);
+    if (!root || !item.querySelector('[data-post-action="toggle-reactions"]')) return;
+    openReactionPicker(root);
+    item.dataset.reactionHover = "true";
+  });
+
+  document.addEventListener("pointerout", function (event) {
+    if (event.pointerType === "touch" || !event.target.closest) return;
+    var item = event.target.closest(".nk-post-action-item");
+    if (!item || (event.relatedTarget && item.contains(event.relatedTarget))) return;
+    var root = actionRootFor(item);
+    if (!root || !item.querySelector('[data-post-action="toggle-reactions"]')) return;
+    var picker = item.querySelector(".nk-reaction-picker");
+    if (picker && picker.contains(document.activeElement)) return;
+    closeReactionPicker(root);
+  });
+
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
-    document.querySelectorAll("[data-post-actions]").forEach(closePopovers);
+    var activeElement = document.activeElement;
+    document.querySelectorAll("[data-post-actions]").forEach(function (root) {
+      var picker = root.querySelector(".nk-reaction-picker");
+      var restoreReactionFocus = picker && picker.contains(activeElement);
+      closePopovers(root);
+      if (restoreReactionFocus) {
+        var reactionButton = root.querySelector('[data-post-action="toggle-reactions"]');
+        if (reactionButton) reactionButton.focus();
+      }
+    });
   });
 
   document.addEventListener("click", function (event) {
-    if (event.target.closest("[data-post-actions]")) return;
-    document.querySelectorAll("[data-post-actions]").forEach(closePopovers);
+    var root = actionRootFor(event.target);
+    if (!root) {
+      document.querySelectorAll("[data-post-actions]").forEach(closePopovers);
+      return;
+    }
+    var picker = root.querySelector(".nk-reaction-picker");
+    if (
+      picker &&
+      !picker.contains(event.target) &&
+      !event.target.closest('[data-post-action="toggle-reactions"]')
+    ) {
+      closeReactionPicker(root);
+    }
   });
 })();

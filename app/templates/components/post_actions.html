@@ -8,6 +8,14 @@
   "insightful": "Insightful",
   "funny": "Funny"
 } %}
+{% set reaction_icons = {
+  "like": "👍",
+  "celebrate": "🎉",
+  "support": "🫶",
+  "love": "❤️",
+  "insightful": "💡",
+  "funny": "😂"
+} %}
 <section
   class="nk-post-interactions"
   data-post-actions
@@ -15,6 +23,7 @@
   data-current-user-id="{{ current_user.id if current_user.is_authenticated else '' }}"
   data-current-reaction="{{ post.current_reaction or '' }}"
   data-current-reposted="{{ 'true' if post.current_reposted else 'false' }}"
+  data-reaction-summary-state="{{ (post.reaction_summary|default([], true))|tojson|forceescape }}"
   data-is-owner="{{ 'true' if post.is_owner else 'false' }}"
   data-csrf-token="{{ csrf_token() }}"
   data-reaction-url="{{ url_for('feed.api_react', post_id=post.id) }}"
@@ -31,7 +40,21 @@
   data-author-name="{{ post.author.full_name }}"
 >
   <div class="nk-post-counts" aria-live="polite" aria-atomic="true">
-    <span data-reaction-count>{{ post.reaction_count }} reaction{{ '' if post.reaction_count == 1 else 's' }}</span>
+    <span
+      class="nk-reaction-summary"
+      data-reaction-summary
+      aria-label="{{ post.reaction_count }} reaction{{ '' if post.reaction_count == 1 else 's' }}"
+    >
+      {% for item in (post.reaction_summary|default([], true))[:3] %}
+        <span
+          class="nk-reaction-summary-icon"
+          data-summary-reaction="{{ item.reaction_type }}"
+          title="{{ reaction_labels.get(item.reaction_type, 'Reaction') }}"
+          aria-hidden="true"
+        >{{ reaction_icons.get(item.reaction_type, '') }}</span>
+      {% endfor %}
+      <span data-reaction-count>{{ post.reaction_count }} reaction{{ '' if post.reaction_count == 1 else 's' }}</span>
+    </span>
     <span data-comment-count>{{ post.comment_count }} comment{{ '' if post.comment_count == 1 else 's' }}</span>
     <span data-repost-count>{{ post.repost_count }} repost{{ '' if post.repost_count == 1 else 's' }}</span>
   </div>
@@ -40,7 +63,7 @@
     {% if current_user.is_authenticated %}
       <div class="nk-post-action-item">
         <button
-          class="nk-action-btn{% if post.current_reaction %} is-active{% endif %}"
+          class="nk-action-btn{% if post.current_reaction %} is-active is-reaction-{{ post.current_reaction }}{% endif %}"
           type="button"
           data-post-action="toggle-reactions"
           aria-expanded="false"
@@ -48,10 +71,11 @@
           aria-label="{{ reaction_labels.get(post.current_reaction, 'React') }} to this post"
           aria-pressed="{{ 'true' if post.current_reaction else 'false' }}"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg data-default-reaction-icon{% if post.current_reaction %} hidden{% endif %} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"></path>
             <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
           </svg>
+          <span data-current-reaction-icon aria-hidden="true"{% if not post.current_reaction %} hidden{% endif %}>{{ reaction_icons.get(post.current_reaction, '') }}</span>
           <span data-reaction-label>{{ reaction_labels.get(post.current_reaction, "React") }}</span>
         </button>
         <div
@@ -64,10 +88,10 @@
           {% for reaction, icon, label in [
             ("like", "👍", "Like"),
             ("celebrate", "🎉", "Celebrate"),
-            ("support", "🤝", "Support"),
+            ("support", "🫶", "Support"),
             ("love", "❤️", "Love"),
             ("insightful", "💡", "Insightful"),
-            ("funny", "😄", "Funny")
+            ("funny", "😂", "Funny")
           ] %}
             <button
               type="button"

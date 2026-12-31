@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from sqlalchemy import and_, case, exists, func, not_, or_, select
+from sqlalchemy import and_, case, exists, false, func, not_, or_, select
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.companies.services import OrganizationError, search_public_organizations
@@ -28,6 +28,7 @@ from app.feed.services import FeedError, search_posts
 
 
 SEARCH_CATEGORIES = {"all", "people", "jobs", "companies", "posts"}
+SEARCH_CATEGORY_ALIASES = {"organizations": "companies"}
 EXPERIENCE_FILTERS = {"entry", "mid", "senior"}
 GLOBAL_FILTERS = {
     "region",
@@ -72,6 +73,10 @@ class SearchError(ValueError):
         super().__init__(message)
         self.code = code
         self.status_code = status_code
+
+
+def normalize_search_category(category):
+    return SEARCH_CATEGORY_ALIASES.get(category, category)
 
 
 def _search_subject(viewer):
@@ -122,28 +127,61 @@ def search_people(filters, viewer=None, page=1, per_page=20, *, rate_limit=True)
         )
         query = query.where(not_(blocked))
 
-    term = (filters.get("q") or "").strip()
+    term = " ".join((filters.get("q") or "").split())
+    relevance = None
     if term:
         pattern = _pattern(term)
-        searchable_fields = [
-            User.full_name.ilike(pattern, escape="\\"),
-            ProfessionalProfile.headline.ilike(pattern, escape="\\"),
-            ProfessionalProfile.about.ilike(pattern, escape="\\"),
-            ProfessionalProfile.industry.has(Industry.name.ilike(pattern, escape="\\")),
-            and_(
-                ProfessionalProfile.show_employment.is_(True),
-                exists(
-                    select(EmploymentHistory.id).where(
-                        EmploymentHistory.profile_id == ProfessionalProfile.id,
-                        or_(
-                            EmploymentHistory.title.ilike(pattern, escape="\\"),
-                            EmploymentHistory.organization.ilike(pattern, escape="\\"),
-                            EmploymentHistory.location.ilike(pattern, escape="\\"),
-                            EmploymentHistory.description.ilike(pattern, escape="\\"),
-                        ),
-                    )
+        name_match = User.full_name.ilike(pattern, escape="\\")
+        headline_match = ProfessionalProfile.headline.ilike(pattern, escape="\\")
+        skill_match = and_(
+            ProfessionalProfile.show_skills.is_(True),
+            exists(
+                select(ProfileSkill.id)
+                .join(Skill, ProfileSkill.skill_id == Skill.id)
+                .where(
+                    ProfileSkill.profile_id == ProfessionalProfile.id,
+                    Skill.name.ilike(pattern, escape="\\"),
+                )
+            ),
+        )
+        employment_match = and_(
+            ProfessionalProfile.show_employment.is_(True),
+            exists(
+                select(EmploymentHistory.id).where(
+                    EmploymentHistory.profile_id == ProfessionalProfile.id,
+                    or_(
+                        EmploymentHistory.title.ilike(pattern, escape="\\"),
+                        EmploymentHistory.organization.ilike(pattern, escape="\\"),
+                        EmploymentHistory.location.ilike(pattern, escape="\\"),
+                        EmploymentHistory.description.ilike(pattern, escape="\\"),
+                    ),
+                )
+            ),
+        )
+        industry_match = ProfessionalProfile.industry.has(
+            Industry.name.ilike(pattern, escape="\\")
+        )
+        location_match = and_(
+            ProfessionalProfile.show_location.is_(True),
+            or_(
+                ProfessionalProfile.country_code.ilike(pattern, escape="\\"),
+                ProfessionalProfile.region.has(
+                    GhanaRegion.name.ilike(pattern, escape="\\")
+                ),
+                ProfessionalProfile.district.has(
+                    District.name.ilike(pattern, escape="\\")
+                ),
+                ProfessionalProfile.locality.has(
+                    Locality.name.ilike(pattern, escape="\\")
                 ),
             ),
+        )
+        searchable_fields = [
+            name_match,
+            headline_match,
+            ProfessionalProfile.about.ilike(pattern, escape="\\"),
+            industry_match,
+            employment_match,
             and_(
                 ProfessionalProfile.show_education.is_(True),
                 exists(
@@ -158,17 +196,7 @@ def search_people(filters, viewer=None, page=1, per_page=20, *, rate_limit=True)
                     )
                 ),
             ),
-            and_(
-                ProfessionalProfile.show_skills.is_(True),
-                exists(
-                    select(ProfileSkill.id)
-                    .join(Skill, ProfileSkill.skill_id == Skill.id)
-                    .where(
-                        ProfileSkill.profile_id == ProfessionalProfile.id,
-                        Skill.name.ilike(pattern, escape="\\"),
-                    )
-                ),
-            ),
+            skill_match,
             exists(
                 select(ProfileInterest.id)
                 .join(
@@ -180,23 +208,35 @@ def search_people(filters, viewer=None, page=1, per_page=20, *, rate_limit=True)
                     ProfessionalInterest.name.ilike(pattern, escape="\\"),
                 )
             ),
-            and_(
-                ProfessionalProfile.show_location.is_(True),
-                or_(
-                    ProfessionalProfile.country_code.ilike(pattern, escape="\\"),
-                    ProfessionalProfile.region.has(
-                        GhanaRegion.name.ilike(pattern, escape="\\")
-                    ),
-                    ProfessionalProfile.district.has(
-                        District.name.ilike(pattern, escape="\\")
-                    ),
-                    ProfessionalProfile.locality.has(
-                        Locality.name.ilike(pattern, escape="\\")
-                    ),
-                ),
-            ),
+            location_match,
         ]
         query = query.where(or_(*searchable_fields))
+        escaped_term = (
+            term.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+        exact_name_part = (
+            or_(
+                User.full_name.ilike(f"{escaped_term} %", escape="\\"),
+                User.full_name.ilike(f"% {escaped_term}", escape="\\"),
+            )
+            if " " not in term
+            else false()
+        )
+        relevance = case(
+            (
+                func.lower(func.trim(User.full_name)) == term.casefold(),
+                0,
+            ),
+            (exact_name_part, 1),
+            (name_match, 2),
+            (headline_match, 3),
+            (skill_match, 4),
+            (or_(employment_match, industry_match), 5),
+            (location_match, 6),
+            else_=7,
+        )
 
     name = (filters.get("name") or "").strip()
     if name:
@@ -312,13 +352,7 @@ def search_people(filters, viewer=None, page=1, per_page=20, *, rate_limit=True)
             )
         )
 
-    term = (filters.get("q") or "").strip()
-    if term:
-        relevance = case(
-            (User.full_name.ilike(_pattern(term), escape="\\"), 0),
-            (ProfessionalProfile.headline.ilike(_pattern(term), escape="\\"), 1),
-            else_=2,
-        )
+    if relevance is not None:
         ordering = (relevance, User.full_name.asc(), User.id.asc())
     else:
         ordering = (User.full_name.asc(), User.id.asc())
@@ -334,7 +368,7 @@ def search_people(filters, viewer=None, page=1, per_page=20, *, rate_limit=True)
 
 
 def search_skills(query, *, viewer=None, limit=5):
-    term = (query or "").strip()
+    term = " ".join((query or "").split())
     if not term:
         return []
     pattern = _pattern(term)
@@ -437,6 +471,7 @@ def search_all(
     term = (query or "").strip()
     if len(term) > 120:
         raise SearchError("INVALID_QUERY", "Search terms must be 120 characters or fewer.")
+    category = normalize_search_category(category)
     if category not in SEARCH_CATEGORIES:
         raise SearchError("INVALID_CATEGORY", "Select a supported search category.")
     if not term and not any(value.strip() for value in filters.values() if value):
@@ -545,7 +580,7 @@ def search_all(
 
 
 def search_suggestions(query, *, viewer=None, limit=4):
-    term = (query or "").strip()
+    term = " ".join((query or "").split())
     if not term:
         return {"people": [], "jobs": [], "companies": [], "skills": []}
     if len(term) > 120:

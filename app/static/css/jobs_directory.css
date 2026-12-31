@@ -12,7 +12,7 @@
 .nk-jobs-hero {
   position: relative;
   overflow: visible;
-  padding: 2.5rem 0 2rem;
+  padding: 1.25rem 0 1.5rem;
   color: var(--nk-white);
   background:
     radial-gradient(ellipse at 92% 18%, rgba(52, 126, 186, 0.3), transparent 38%),
@@ -29,12 +29,6 @@
   content: "";
 }
 
-.nk-jobs-hero-copy {
-  max-width: 720px;
-  margin-bottom: 1.5rem;
-}
-
-.nk-jobs-eyebrow,
 .nk-jobs-section-label {
   margin: 0 0 0.45rem;
   color: var(--nk-brand);
@@ -43,36 +37,6 @@
   letter-spacing: 0.1em;
   line-height: 1.4;
   text-transform: uppercase;
-}
-
-.nk-jobs-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: #d7e9f8;
-}
-
-.nk-jobs-eyebrow span {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--nk-gold);
-}
-
-.nk-jobs-hero h1 {
-  max-width: 680px;
-  margin: 0;
-  color: var(--nk-white);
-  font-size: clamp(2rem, 4vw, 3.15rem);
-  font-weight: 730;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
-}
-
-.nk-jobs-hero-copy > p:last-child {
-  margin: 0.65rem 0 0;
-  color: #d6e2ef;
-  font-size: 1.025rem;
 }
 
 .nk-jobs-search {
@@ -775,7 +739,7 @@
 
 @media (max-width: 800px) {
   .nk-jobs-hero {
-    padding-top: 2rem;
+    padding-top: 1.15rem;
   }
 
   .nk-jobs-primary-fields {
@@ -811,20 +775,12 @@
   }
 
   .nk-jobs-hero {
-    padding: 1.65rem 0 1.4rem;
+    padding: 1rem 0 1.1rem;
   }
 
   .nk-jobs-hero::after {
     right: 0.75rem;
     width: 5rem;
-  }
-
-  .nk-jobs-hero h1 {
-    font-size: 2.15rem;
-  }
-
-  .nk-jobs-hero-copy > p:last-child {
-    font-size: 0.93rem;
   }
 
   .nk-jobs-search {

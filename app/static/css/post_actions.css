@@ -18,6 +18,44 @@
   font-size: 0.76rem;
 }
 
+.nk-reaction-summary {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.nk-reaction-summary-icon {
+  display: inline-grid;
+  width: 1.12rem;
+  height: 1.12rem;
+  place-items: center;
+  margin-right: -0.32rem;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.nk-reaction-summary-icon[data-summary-reaction="like"] {
+  background: #e8f3fc;
+}
+
+.nk-reaction-summary-icon[data-summary-reaction="celebrate"],
+.nk-reaction-summary-icon[data-summary-reaction="insightful"] {
+  background: #fff5d6;
+}
+
+.nk-reaction-summary-icon[data-summary-reaction="support"],
+.nk-reaction-summary-icon[data-summary-reaction="love"] {
+  background: #fff0f2;
+}
+
+.nk-reaction-summary-icon[data-summary-reaction="funny"] {
+  background: #fff6e5;
+}
+
 .nk-post-interactions .nk-post-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -87,6 +125,38 @@
   flex: 0 0 auto;
 }
 
+.nk-post-interactions .nk-action-btn [data-current-reaction-icon] {
+  flex: 0 0 auto;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.nk-post-interactions .nk-action-btn.is-reaction-like {
+  color: #0a66c2;
+  background: #e8f3fc;
+}
+
+.nk-post-interactions .nk-action-btn.is-reaction-celebrate {
+  color: #8a5b00;
+  background: #fff5d6;
+}
+
+.nk-post-interactions .nk-action-btn.is-reaction-support,
+.nk-post-interactions .nk-action-btn.is-reaction-love {
+  color: #c52b4a;
+  background: #fff0f2;
+}
+
+.nk-post-interactions .nk-action-btn.is-reaction-insightful {
+  color: #8a5b00;
+  background: #fff5d6;
+}
+
+.nk-post-interactions .nk-action-btn.is-reaction-funny {
+  color: #9b5b00;
+  background: #fff6e5;
+}
+
 .nk-post-action-popover {
   position: absolute;
   z-index: 30;
@@ -102,9 +172,21 @@
 
 .nk-reaction-picker {
   display: grid;
+  left: 0;
   width: min(20rem, calc(100vw - 2rem));
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.2rem;
+  transform: none;
+  animation: nk-reaction-picker-enter 140ms cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
+.nk-reaction-picker::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 0.55rem;
+  content: "";
 }
 
 .nk-reaction-option,
@@ -124,17 +206,54 @@
   min-width: 0;
   padding: 0.5rem 0.2rem;
   font-size: 0.72rem;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .nk-reaction-option > span:first-child {
   font-size: 1.35rem;
   line-height: 1.2;
+  transition: transform 0.15s ease;
 }
 
 .nk-reaction-option:hover,
 .nk-reaction-option.is-selected {
   background: var(--nk-brand-soft);
   color: var(--nk-brand);
+}
+
+.nk-reaction-option:hover > span:first-child,
+.nk-reaction-option:focus-visible > span:first-child {
+  transform: scale(1.18);
+}
+
+.nk-reaction-option.is-selected[data-reaction-type="like"] {
+  color: #0a66c2;
+}
+
+.nk-reaction-option.is-selected[data-reaction-type="celebrate"],
+.nk-reaction-option.is-selected[data-reaction-type="insightful"] {
+  color: #8a5b00;
+}
+
+.nk-reaction-option.is-selected[data-reaction-type="support"],
+.nk-reaction-option.is-selected[data-reaction-type="love"] {
+  color: #c52b4a;
+}
+
+.nk-reaction-option.is-selected[data-reaction-type="funny"] {
+  color: #9b5b00;
+}
+
+@keyframes nk-reaction-picker-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .nk-reaction-remove {
@@ -460,6 +579,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nk-post-interactions .nk-action-btn {
+    transition: none;
+  }
+
+  .nk-reaction-picker {
+    animation: none;
+  }
+
+  .nk-reaction-option,
+  .nk-reaction-option > span:first-child {
     transition: none;
   }
 }

@@ -8,29 +8,6 @@
 
 {% block content %}
   <div class="nk-notifications-page">
-    <header class="nk-notifications-header">
-      <div>
-        <p class="nk-notifications-eyebrow">YOUR UPDATES</p>
-        <h1>Notifications</h1>
-        <p class="nk-notifications-intro">Keep up with activity and updates from your professional network.</p>
-      </div>
-      <div class="nk-notifications-header-actions">
-        <span class="nk-unread-summary" aria-label="{{ unread_count }} unread notifications">
-          <span class="nk-unread-summary-count">{{ unread_count }}</span>
-          <span>unread</span>
-        </span>
-        <a class="nk-notification-link nk-notification-link-secondary" href="{{ url_for('notifications.preferences') }}">
-          Preferences
-        </a>
-        {% if unread_count %}
-          <form method="post" action="{{ url_for('notifications.mark_all_read') }}" data-notification-action data-pending-label="Marking...">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="nk-notification-button nk-notification-button-primary" type="submit">Mark all as read</button>
-          </form>
-        {% endif %}
-      </div>
-    </header>
-
     <p class="nk-notification-live-status" data-notification-status aria-live="polite"></p>
 
     <section class="nk-notifications-panel" aria-labelledby="notification-list-heading">
@@ -45,9 +22,21 @@
             {% endif %}
           </p>
         </div>
-        <span class="nk-notifications-count" aria-label="{{ unread_count }} unread">
-          {{ unread_count }} unread
-        </span>
+        <div class="nk-notifications-header-actions">
+          <span class="nk-unread-summary" aria-label="{{ unread_count }} unread notifications">
+            <span class="nk-unread-summary-count">{{ unread_count }}</span>
+            <span>unread</span>
+          </span>
+          <a class="nk-notification-link nk-notification-link-secondary" href="{{ url_for('notifications.preferences') }}">
+            Preferences
+          </a>
+          {% if unread_count %}
+            <form method="post" action="{{ url_for('notifications.mark_all_read') }}" data-notification-action data-pending-label="Marking...">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="nk-notification-button nk-notification-button-primary" type="submit">Mark all as read</button>
+            </form>
+          {% endif %}
+        </div>
       </div>
 
       {% if notification_items %}

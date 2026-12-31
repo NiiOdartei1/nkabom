@@ -8,15 +8,6 @@
 
 {% block content %}
 <section class="container nk-connections-page py-4">
-  <header class="nk-connections-header">
-    <div>
-      <p class="nk-connections-eyebrow">My Network</p>
-      <h1 class="nk-connections-title">Connections</h1>
-      <p class="nk-connections-intro">Keep in touch with the professionals in your network and discover where your connections can take you.</p>
-    </div>
-    <a class="btn nk-btn-primary nk-connections-discover" href="{{ url_for('search.people') }}">Find Professionals</a>
-  </header>
-
   <div class="nk-connections-layout">
     <main class="nk-connections-main">
       <section class="nk-connections-surface" aria-labelledby="connections-list-heading">
@@ -28,6 +19,7 @@
           {% if connections %}
             <span class="nk-connections-count">{{ pagination.total }} total</span>
           {% endif %}
+          <a class="btn nk-btn-primary nk-connections-discover" href="{{ url_for('search.people') }}">Find Professionals</a>
         </div>
 
         {% if connections %}

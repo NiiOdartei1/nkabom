@@ -162,6 +162,24 @@ def _profile_photo_url(user_id, profile, is_visible):
     )
 
 
+def _reaction_summary(post_id):
+    return [
+        {"reaction_type": reaction_type, "count": count}
+        for reaction_type, count in db.session.execute(
+            select(
+                PostReaction.reaction_type,
+                func.count(func.distinct(PostReaction.user_id)),
+            )
+            .where(PostReaction.post_id == post_id)
+            .group_by(PostReaction.reaction_type)
+            .order_by(
+                func.count(func.distinct(PostReaction.user_id)).desc(),
+                PostReaction.reaction_type,
+            )
+        ).all()
+    ]
+
+
 def _post_summary(post, viewer_id=None, counts=None):
     author = post.author
     profile = author.professional_profile
@@ -173,12 +191,14 @@ def _post_summary(post, viewer_id=None, counts=None):
         repost_count = counts.get("repost_count", 0)
         current_reaction = counts.get("current_reaction")
         current_reposted = counts.get("current_reposted", False)
+        reaction_summary = counts.get("reaction_summary", [])
     else:
         reaction_count = db.session.scalar(
             select(func.count(func.distinct(PostReaction.user_id))).where(
                 PostReaction.post_id == post.id
             )
         ) or 0
+        reaction_summary = _reaction_summary(post.id)
         comment_count = db.session.scalar(
             select(func.count(Comment.id)).where(
                 Comment.post_id == post.id,
@@ -234,6 +254,7 @@ def _post_summary(post, viewer_id=None, counts=None):
             else None
         ),
         "reaction_count": reaction_count,
+        "reaction_summary": reaction_summary,
         "comment_count": comment_count,
         "repost_count": repost_count,
         "current_reaction": current_reaction,
@@ -401,6 +422,7 @@ def _batch_post_counts(post_ids, viewer_id=None):
     stats = {
         post_id: {
             "reaction_count": 0,
+            "reaction_summary": [],
             "comment_count": 0,
             "repost_count": 0,
             "current_reaction": None,
@@ -414,6 +436,24 @@ def _batch_post_counts(post_ids, viewer_id=None):
         .group_by(PostReaction.post_id)
     ).all():
         stats[post_id]["reaction_count"] = count
+
+    for post_id, reaction_type, count in db.session.execute(
+        select(
+            PostReaction.post_id,
+            PostReaction.reaction_type,
+            func.count(func.distinct(PostReaction.user_id)),
+        )
+        .where(PostReaction.post_id.in_(post_ids))
+        .group_by(PostReaction.post_id, PostReaction.reaction_type)
+        .order_by(
+            PostReaction.post_id,
+            func.count(func.distinct(PostReaction.user_id)).desc(),
+            PostReaction.reaction_type,
+        )
+    ).all():
+        stats[post_id]["reaction_summary"].append(
+            {"reaction_type": reaction_type, "count": count}
+        )
 
     for post_id, count in db.session.execute(
         select(Comment.post_id, func.count(Comment.id))

@@ -2,38 +2,6 @@
   max-width: 1160px;
 }
 
-.nk-incoming-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-  margin-bottom: 1.4rem;
-}
-
-.nk-incoming-eyebrow {
-  margin: 0 0 0.15rem;
-  color: var(--nk-brand);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.nk-incoming-title {
-  margin: 0 0 0.3rem;
-  color: var(--nk-navy);
-  font-size: clamp(1.7rem, 3vw, 2.15rem);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-}
-
-.nk-incoming-intro {
-  max-width: 42rem;
-  margin: 0;
-  color: var(--nk-text-secondary);
-  font-size: 0.94rem;
-}
-
 .nk-incoming-discover {
   flex: 0 0 auto;
 }
@@ -358,11 +326,6 @@ a.nk-invitation-name:hover {
 }
 
 @media (max-width: 575.98px) {
-  .nk-incoming-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .nk-incoming-discover {
     width: 100%;
   }

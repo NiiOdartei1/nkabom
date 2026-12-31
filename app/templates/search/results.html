@@ -8,12 +8,6 @@
 
 {% block content %}
   <div class="nk-search-page">
-    <header class="nk-search-page-header">
-      <p class="nk-search-eyebrow">Discover Nkabom</p>
-      <h1>Search results</h1>
-      <p>Find professionals, opportunities, organizations, posts, and skills.</p>
-    </header>
-
     <form class="nk-search-page-form" action="{{ url_for('search.results') }}" method="get" role="search">
       <label class="visually-hidden" for="nk-search-results-query">Search Nkabom</label>
       <input
@@ -43,7 +37,7 @@
           <span>Skill</span>
           <input class="form-control" type="search" name="skill" value="{{ filters.skill }}" maxlength="120" placeholder="Any skill">
         </label>
-        {% if category == "all" %}
+        {% if category in ("all", "people") %}
           <label>
             <span>Location</span>
             <input class="form-control" type="search" name="location" value="{{ filters.location }}" maxlength="120" placeholder="Any location">
@@ -168,11 +162,11 @@
     </form>
 
     <nav class="nk-search-tabs" aria-label="Search result categories">
-      {% for key, label in [("all", "All"), ("people", "People"), ("jobs", "Jobs"), ("companies", "Companies"), ("posts", "Posts")] %}
+      {% for key, label in [("all", "All"), ("people", "People"), ("posts", "Posts"), ("jobs", "Jobs"), ("organizations", "Organizations")] %}
         <a
-          class="nk-search-tab{% if category == key %} is-active{% endif %}"
+          class="nk-search-tab{% if category == key or (category == 'companies' and key == 'organizations') %} is-active{% endif %}"
           href="{{ category_urls[key] if category_urls is defined and key in category_urls else url_for('search.results', q=query, category=key) }}"
-          {% if category == key %}aria-current="page"{% endif %}
+          {% if category == key or (category == 'companies' and key == 'organizations') %}aria-current="page"{% endif %}
         >{{ label }}</a>
       {% endfor %}
     </nav>
@@ -217,7 +211,26 @@
                     <div class="nk-search-person-copy">
                       <h3><a href="{{ person.profile_url }}">{{ person.full_name }}</a></h3>
                       {% if person.headline %}<p class="nk-search-person-headline">{{ person.headline }}</p>{% endif %}
+                      {% if person.current_job_title or person.current_organization %}
+                        <p class="nk-search-person-employment">
+                          {% if person.current_job_title %}{{ person.current_job_title }}{% endif %}
+                          {% if person.current_job_title and person.current_organization %} at {% endif %}
+                          {% if person.current_organization %}{{ person.current_organization }}{% endif %}
+                        </p>
+                      {% endif %}
                       {% if person.location %}<p class="nk-search-location">{{ person.location }}</p>{% endif %}
+                      {% if person.summary %}<p class="nk-search-description">{{ person.summary|truncate(180, true, "…") }}</p>{% endif %}
+                      {% if person.is_connected or person.request_pending %}
+                        <p class="nk-search-person-relationship">
+                          {% if person.is_connected %}
+                            <span class="nk-search-relationship-badge">Connected</span>
+                          {% elif person.pending_request_is_incoming %}
+                            <span class="nk-search-relationship-badge is-pending">Connection request received</span>
+                          {% else %}
+                            <span class="nk-search-relationship-badge is-pending">Request pending</span>
+                          {% endif %}
+                        </p>
+                      {% endif %}
                       {% if person.skills %}
                         <ul class="nk-search-tags" aria-label="Professional skills">
                           {% for skill in person.skills[:4] %}<li>{{ skill }}</li>{% endfor %}
@@ -383,7 +396,7 @@
         {% endif %}
 
         {% if category != "all" and pagination.get(category) and pagination[category].pages > 1 %}
-          <nav class="nk-search-pagination" aria-label="{{ category|title }} search result pages">
+          <nav class="nk-search-pagination" aria-label="{{ 'Organizations' if category == 'companies' else category|title }} search result pages">
             {% if page_urls.previous %}<a href="{{ page_urls.previous }}">Previous</a>{% endif %}
             <span>Page {{ pagination[category].page }} of {{ pagination[category].pages }}</span>
             {% if page_urls.next %}<a href="{{ page_urls.next }}">Next</a>{% endif %}

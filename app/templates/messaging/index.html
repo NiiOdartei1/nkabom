@@ -80,23 +80,6 @@
 
 {% block content %}
 <section class="container nk-message-page">
-  <header class="nk-message-page-header">
-    <div>
-      <p class="nk-message-eyebrow">Your conversations</p>
-      <h1>{{ "Archived conversations" if archived else "Messages" }}</h1>
-      <p class="nk-message-page-description">
-        {{ "Find conversations you have archived." if archived else "Private, one-to-one conversations with other Nkabom members." }}
-      </p>
-    </div>
-    <a
-      class="nk-message-view-toggle"
-      href="{{ url_for('messaging.index', archived=0 if archived else 1) }}"
-      {% if archived %}aria-label="Return to inbox"{% else %}aria-label="View archived conversations"{% endif %}
-    >
-      {% if archived %}<span aria-hidden="true">←</span> Inbox{% else %}Archived <span aria-hidden="true">→</span>{% endif %}
-    </a>
-  </header>
-
   <div class="nk-message-workspace">
     <section class="nk-message-list-panel" aria-labelledby="conversation-list-heading">
       <div class="nk-message-list-header">
@@ -104,6 +87,13 @@
           <h2 id="conversation-list-heading">{{ "Archived" if archived else "Inbox" }}</h2>
           <p>{{ conversations.total }} conversation{{ "" if conversations.total == 1 else "s" }}</p>
         </div>
+        <a
+          class="nk-message-view-toggle"
+          href="{{ url_for('messaging.index', archived=0 if archived else 1) }}"
+          {% if archived %}aria-label="Return to inbox"{% else %}aria-label="View archived conversations"{% endif %}
+        >
+          {% if archived %}<span aria-hidden="true">←</span> Inbox{% else %}Archived <span aria-hidden="true">→</span>{% endif %}
+        </a>
       </div>
 
       {% if conversations.total %}

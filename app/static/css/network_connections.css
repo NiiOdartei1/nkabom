@@ -6,38 +6,6 @@
   display: none !important;
 }
 
-.nk-connections-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-  margin-bottom: 1.4rem;
-}
-
-.nk-connections-eyebrow {
-  margin: 0 0 0.15rem;
-  color: var(--nk-brand);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.nk-connections-title {
-  margin: 0 0 0.3rem;
-  color: var(--nk-navy);
-  font-size: clamp(1.7rem, 3vw, 2.15rem);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-}
-
-.nk-connections-intro {
-  max-width: 42rem;
-  margin: 0;
-  color: var(--nk-text-secondary);
-  font-size: 0.94rem;
-}
-
 .nk-connections-discover {
   flex: 0 0 auto;
 }
@@ -392,11 +360,6 @@ a.nk-connection-name:hover {
 }
 
 @media (max-width: 575.98px) {
-  .nk-connections-header {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .nk-connections-discover {
     width: 100%;
   }

@@ -7,14 +7,6 @@
   display: none !important;
 }
 
-.nk-my-organizations-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  margin-bottom: 1.8rem;
-}
-
 .nk-my-organizations-eyebrow {
   margin: 0 0 0.3rem;
   color: var(--nk-brand-hover);
@@ -22,22 +14,6 @@
   font-weight: 750;
   letter-spacing: 0.075em;
   text-transform: uppercase;
-}
-
-.nk-my-organizations-header h1 {
-  margin: 0;
-  color: var(--nk-navy);
-  font-size: clamp(1.8rem, 4vw, 2.35rem);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-}
-
-.nk-my-organizations-intro {
-  max-width: 40rem;
-  margin: 0.5rem 0 0;
-  color: var(--nk-text-secondary);
-  font-size: 0.98rem;
 }
 
 .nk-my-organizations-create {
@@ -62,6 +38,15 @@
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 0.9rem;
+}
+
+.nk-my-organizations-toolbar-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
 }
 
 .nk-my-organizations-toolbar h2 {
@@ -379,15 +364,14 @@
 }
 
 @media (max-width: 767.98px) {
-  .nk-my-organizations-header {
-    align-items: flex-start;
-    flex-direction: column;
-    margin-bottom: 1.35rem;
-  }
-
   .nk-my-organizations-toolbar {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .nk-my-organizations-toolbar-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .nk-my-organizations-search {

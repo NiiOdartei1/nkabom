@@ -8,15 +8,6 @@
 
 {% block content %}
 <section class="container nk-incoming-page py-4">
-  <header class="nk-incoming-header">
-    <div>
-      <p class="nk-incoming-eyebrow">My Network</p>
-      <h1 class="nk-incoming-title">Invitations</h1>
-      <p class="nk-incoming-intro">Review pending invitations from professionals who would like to connect with you.</p>
-    </div>
-    <a class="btn nk-btn-primary nk-incoming-discover" href="{{ url_for('search.people') }}">Discover Professionals</a>
-  </header>
-
   <div class="nk-incoming-layout">
     <section class="nk-incoming-main" aria-labelledby="incoming-list-heading">
       <div class="nk-incoming-surface">
@@ -28,6 +19,7 @@
           {% if requests %}
             <span class="nk-incoming-count">{{ pagination.total }} total</span>
           {% endif %}
+          <a class="btn nk-btn-primary nk-incoming-discover" href="{{ url_for('search.people') }}">Discover Professionals</a>
         </div>
 
         {% if requests %}

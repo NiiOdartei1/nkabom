@@ -1,33 +1,7 @@
 .nk-search-page {
   width: min(100% - 2rem, 68rem);
-  margin: 2rem auto 3rem;
+  margin: 1rem auto 3rem;
   color: var(--nk-text);
-}
-
-.nk-search-page-header {
-  margin-bottom: 1.25rem;
-}
-
-.nk-search-eyebrow {
-  margin: 0 0 0.3rem;
-  color: var(--nk-brand, #1b6f63);
-  font-size: 0.76rem;
-  font-weight: 750;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.nk-search-page-header h1 {
-  margin: 0;
-  color: var(--nk-navy);
-  font-size: clamp(1.7rem, 4vw, 2.25rem);
-  font-weight: 750;
-  letter-spacing: -0.035em;
-}
-
-.nk-search-page-header > p:last-child {
-  margin: 0.45rem 0 0;
-  color: var(--nk-text-secondary);
 }
 
 .nk-search-page-form {
@@ -267,6 +241,37 @@
 
 .nk-search-person-headline {
   color: var(--nk-text);
+}
+
+.nk-search-person-employment {
+  margin: 0.3rem 0 0;
+  color: var(--nk-navy);
+  font-size: 0.84rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nk-search-person-relationship {
+  margin: 0.55rem 0 0;
+}
+
+.nk-search-relationship-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--nk-border);
+  border-radius: 999px;
+  color: var(--nk-text-secondary);
+  background: var(--nk-surface, #f7f9fb);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.nk-search-relationship-badge.is-pending {
+  border-color: #e5d7a7;
+  color: #725b12;
+  background: #fff9e6;
 }
 
 .nk-search-org-link {

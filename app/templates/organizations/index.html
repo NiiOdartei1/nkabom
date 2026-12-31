@@ -4,22 +4,7 @@
   <link href="{{ url_for('static', filename='css/organizations_directory.css') }}" rel="stylesheet">
 {% endblock %}
 {% block content %}
-<section class="nk-organizations-page container py-4 py-lg-5">
-  <header class="nk-organizations-header">
-    <div>
-      <p class="nk-organizations-eyebrow">Build your professional network</p>
-      <h1>Discover Organizations</h1>
-      <p class="nk-organizations-intro">
-        Explore companies, businesses, institutions and organizations across Ghana.
-      </p>
-    </div>
-    {% if current_user.is_authenticated %}
-      <a class="btn nk-btn-primary nk-organizations-header-action" href="{{ url_for('companies.new_organization') }}">
-        Create Organization
-      </a>
-    {% endif %}
-  </header>
-
+<section class="nk-organizations-page container py-4">
   <div class="nk-organizations-layout">
     <main class="nk-organizations-main">
       <section class="nk-organizations-surface" aria-labelledby="organization-search-heading">
@@ -28,6 +13,11 @@
             <h2 id="organization-search-heading">Find the right organization</h2>
             <p>Search public organization profiles by name, industry or keyword.</p>
           </div>
+          {% if current_user.is_authenticated %}
+            <a class="btn nk-btn-primary nk-organizations-header-action" href="{{ url_for('companies.new_organization') }}">
+              Create Organization
+            </a>
+          {% endif %}
         </div>
         <form class="nk-organizations-filters" action="{{ url_for('companies.public_organizations') }}" method="get" role="search">
           <div class="nk-organizations-keyword">
