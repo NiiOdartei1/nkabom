@@ -3,7 +3,6 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import event
 
-from app import create_app
 from app.extensions import db, login_manager
 from app.feed.services import list_feed
 from app.models.feed import Comment, Post, PostReaction, Repost
@@ -17,16 +16,18 @@ from app.recommendations.feed_scoring import (
     score_feed_candidate,
 )
 from app.recommendations.feed_services import aggregate_feed_engagement
+from tests.postgres_test_support import (
+    create_test_app,
+    drop_test_schema,
+    reset_test_schema,
+)
 
 
 class FeedIntelligenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app({
-            "ENV": "development",
-            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        cls.app = create_test_app({
             "SECRET_KEY": "test-key-not-for-production",
-            "TESTING": True,
             "SESSION_PROTECTION": None,
             "WTF_CSRF_ENABLED": False,
             "FEED_INTELLIGENCE_ENABLED": True,
@@ -36,13 +37,10 @@ class FeedIntelligenceTests(unittest.TestCase):
     def setUp(self):
         self.context = self.app.app_context()
         self.context.push()
-        db.session.remove()
-        db.drop_all()
-        db.create_all()
+        reset_test_schema()
 
     def tearDown(self):
-        db.session.remove()
-        db.drop_all()
+        drop_test_schema()
         self.context.pop()
 
     def make_user(self, name):

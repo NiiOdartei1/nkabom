@@ -14,7 +14,7 @@ Required in production/staging:
 | `DATABASE_URL` | PostgreSQL-only SQLAlchemy URL. `postgres://` is normalized to `postgresql+psycopg://`. |
 | `SECRET_KEY` | Random secret of at least 32 characters. Never use a development or placeholder value. |
 | `PUBLIC_BASE_URL` | HTTPS staging URL, for example `https://staging.example.com`. |
-| `PORT` | Host-provided listening port. Docker defaults to `8000`. |
+| `PORT` | Host-provided listening port. Docker defaults to `8080`. |
 
 Session and CSRF:
 
@@ -53,43 +53,34 @@ Uploads and limits:
 
 Do not commit `.env` or credentials. The deployment platform should inject secrets at runtime.
 
-## 2. Fresh PostgreSQL database setup
+## 2. PostgreSQL database setup
 
-Create an empty PostgreSQL database and role outside the application. The database must contain no application tables before fresh initialization.
+Create or select the intended PostgreSQL database and role outside the
+application. Set `DATABASE_URL` through the staging secret manager; do not
+commit it or print it in build logs.
 
-Set `DATABASE_URL`, for example:
+Railway-provided `postgres://` and `postgresql://` URLs are normalized to the
+psycopg driver. TLS query parameters are preserved.
 
-```text
-postgresql://<user>:<password>@<host>:5432/<database>
-```
+## 3. Database initialization and migrations
 
-The application normalizes this to a psycopg driver URL. Use TLS according to the PostgreSQL provider's requirement.
-
-Do not use SQLite to validate PostgreSQL initialization. Do not stamp revisions or modify migration files.
-
-## 3. Exact database initialization command
-
-The app imports all model modules before CLI commands are registered. The fresh database command is intentionally PostgreSQL-only and refuses a database that already contains tables:
+Railway's pre-deploy command applies the migration chain and creates any
+remaining registered model tables before Gunicorn starts:
 
 ```bash
-flask --app wsgi:app db-init-fresh
+flask --app wsgi:app db-init
 ```
 
 PowerShell equivalent:
 
 ```powershell
-flask --app wsgi:app db-init-fresh
+flask --app wsgi:app db-init
 ```
 
-The command:
-
-1. Rejects non-PostgreSQL databases.
-2. Rejects databases with existing tables.
-3. Calls `db.create_all()` for registered SQLAlchemy models.
-4. Verifies every model table exists.
-5. Inserts no users, organizations, jobs, notifications, recommendations, or sample content.
-
-For an existing database, do not use `db-init-fresh`. Use the separately reviewed migration and backup process already documented for Alembic deployments. Do not stamp or rewrite migration history.
+This is the normal command for fresh and existing databases. It is safe to
+repeat: Alembic applies only unapplied revisions and SQLAlchemy creates only
+missing model tables. It does not reset tables or seed application records.
+Do not stamp or rewrite migration history.
 
 ## 4. Initial administrator
 
@@ -114,7 +105,7 @@ The bootstrap variables in `.env.example` are development-only. Production start
 Production WSGI:
 
 ```bash
-gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 4 --timeout 120 --access-logfile - --error-logfile - wsgi:app
+gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 4 --timeout 120 --access-logfile - --error-logfile - wsgi:app
 ```
 
 The Dockerfile uses this command and binds to the host-provided `PORT`.
@@ -181,9 +172,9 @@ The existing `MediaStorage` protocol can support object storage later, but no th
 
 - Set `DATABASE_URL` explicitly in the platform environment.
 
-`DATABASE_URL must point to PostgreSQL`
+`DATABASE_URL must use PostgreSQL with the psycopg driver`
 
-- Remove SQLite URLs from production configuration.
+- Set a valid PostgreSQL service URL in the platform environment.
 
 `A strong production SECRET_KEY must be set`
 
@@ -192,14 +183,6 @@ The existing `MediaStorage` protocol can support object storage later, but no th
 `PUBLIC_BASE_URL must use HTTPS`
 
 - Set an HTTPS staging domain or provider HTTPS domain.
-
-`db-init-fresh is restricted to PostgreSQL`
-
-- Run the command only against staging PostgreSQL, not SQLite or in-memory databases.
-
-`Fresh database initialization refused: database already contains tables`
-
-- Stop. This database is not fresh. Use the reviewed migration/backup procedure instead of stamping or deleting tables.
 
 `MEDIA storage unavailable`
 
@@ -211,10 +194,10 @@ Email delivery unavailable
 
 ## 10. Staging acceptance checklist
 
-- [ ] Empty PostgreSQL database created.
+- [ ] PostgreSQL service and role provisioned.
 - [ ] `DATABASE_URL` uses PostgreSQL and passes health.
 - [ ] `SECRET_KEY` and `PUBLIC_BASE_URL` validated.
-- [ ] `db-init-fresh` completed with no seed records.
+- [ ] Railway pre-deploy `db-init` completed successfully.
 - [ ] `/health` returns 200.
 - [ ] Interactive administrator created through `admin create`.
 - [ ] SuperAdmin granted only after administrator verification.

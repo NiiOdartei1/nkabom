@@ -6,24 +6,25 @@ from unittest.mock import patch
 
 from sqlalchemy import event
 
-from app import create_app
 from app.extensions import db, login_manager
 from app.models.communication import Notification, UserDashboardPreference
 from app.models.identity import User
 from app.models.intelligence import RecommendationEngineSetting
 from app.models.professional import ProfessionalProfile
 from app.recommendations.core import IntelligenceError
+from tests.postgres_test_support import (
+    create_test_app,
+    drop_test_schema,
+    reset_test_schema,
+)
 
 
 class PersonalizedDashboardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app(
+        cls.app = create_test_app(
             {
-                "ENV": "development",
-                "SQLALCHEMY_DATABASE_URI": "sqlite://",
                 "SECRET_KEY": "test-key-not-for-production",
-                "TESTING": True,
                 "SESSION_PROTECTION": None,
                 "WTF_CSRF_ENABLED": True,
             }
@@ -33,13 +34,10 @@ class PersonalizedDashboardTests(unittest.TestCase):
     def setUp(self):
         self.context = self.app.app_context()
         self.context.push()
-        db.session.remove()
-        db.drop_all()
-        db.create_all()
+        reset_test_schema()
 
     def tearDown(self):
-        db.session.remove()
-        db.drop_all()
+        drop_test_schema()
         self.context.pop()
 
     def make_user(self, name):
@@ -98,10 +96,7 @@ class PersonalizedDashboardTests(unittest.TestCase):
         runner = self.app.test_cli_runner()
         result = runner.invoke(args=["db-init-fresh"])
         self.assertNotEqual(0, result.exit_code)
-        self.assertIn(
-            "restricted to PostgreSQL",
-            result.output,
-        )
+        self.assertIn("database already contains tables", result.output)
 
     def test_text_only_post_accepts_empty_media_input(self):
         user = self.make_user("Post Author")

@@ -10,7 +10,6 @@ from argon2 import PasswordHasher
 from flask import current_app
 from sqlalchemy import event, select
 
-from app import create_app
 from app.extensions import db, login_manager
 from app.models.identity import Administrator, User
 from app.models.intelligence import RecommendationEngineSetting
@@ -43,17 +42,19 @@ from app.recommendations.observability import (
     reset_metrics,
 )
 from app.recommendations.scoring import DEFAULT_SIGNAL_WEIGHTS
+from tests.postgres_test_support import (
+    create_test_app,
+    drop_test_schema,
+    reset_test_schema,
+)
 
 
 class UnifiedIntelligenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app(
+        cls.app = create_test_app(
             {
-                "ENV": "development",
-                "SQLALCHEMY_DATABASE_URI": "sqlite://",
                 "SECRET_KEY": "unified-intelligence-test-key",
-                "TESTING": True,
                 "WTF_CSRF_ENABLED": False,
                 "FEED_INTELLIGENCE_ENABLED": False,
             }
@@ -63,9 +64,7 @@ class UnifiedIntelligenceTests(unittest.TestCase):
     def setUp(self):
         self.context = self.app.app_context()
         self.context.push()
-        db.session.remove()
-        db.drop_all()
-        db.create_all()
+        reset_test_schema()
         reset_metrics()
         self.today = datetime.now(timezone.utc).date()
         self.window = parse_analytics_window(
@@ -75,8 +74,7 @@ class UnifiedIntelligenceTests(unittest.TestCase):
         )
 
     def tearDown(self):
-        db.session.remove()
-        db.drop_all()
+        drop_test_schema()
         self.context.pop()
 
     def make_user(self, name):

@@ -4,9 +4,10 @@ from importlib import import_module
 from flask import Flask, jsonify, redirect, request, url_for
 from flask_login import current_user
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from app.config import CONFIG_BY_NAME, PROJECT_ROOT
+from app.config import CONFIG_BY_NAME, PROJECT_ROOT, normalize_database_uri
 from app.extensions import csrf, db, login_manager, migrate
 
 
@@ -27,6 +28,10 @@ def create_app(config=None):
             app.config.from_object(config)
 
     app.config.setdefault("ENV", config_name)
+    if app.config.get("SQLALCHEMY_DATABASE_URI"):
+        app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_uri(
+            app.config["SQLALCHEMY_DATABASE_URI"]
+        )
 
     if config_name == "development":
         config_class.validate(app.config)
@@ -235,7 +240,10 @@ def register_routes(app):
             db.session.execute(text("SELECT 1"))
             db.session.rollback()
             return jsonify(status="ok", database="connected"), 200
-        except Exception:
-            app.logger.exception("Database health check failed")
+        except SQLAlchemyError as error:
+            app.logger.error(
+                "Database health check failed (%s).",
+                type(error).__name__,
+            )
             db.session.rollback()
             return jsonify(status="degraded", database="unavailable"), 503

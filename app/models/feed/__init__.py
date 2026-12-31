@@ -163,7 +163,6 @@ class ContentReport(db.Model):
             "reporter_id",
             "post_id",
             unique=True,
-            sqlite_where=text("post_id IS NOT NULL"),
             postgresql_where=text("post_id IS NOT NULL"),
         ),
         Index(
@@ -171,7 +170,6 @@ class ContentReport(db.Model):
             "reporter_id",
             "reported_user_id",
             unique=True,
-            sqlite_where=text("reported_user_id IS NOT NULL"),
             postgresql_where=text("reported_user_id IS NOT NULL"),
         ),
         Index("ix_content_reports_post_status", "post_id", "status"),

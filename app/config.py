@@ -4,6 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -17,33 +18,43 @@ load_project_environment()
 
 
 def normalize_database_uri(uri):
-    if uri and uri.startswith("postgres://"):
-        uri = "postgresql://" + uri[len("postgres://") :]
-    if uri and uri.startswith("postgresql://"):
-        return "postgresql+psycopg://" + uri[len("postgresql://") :]
-    return uri
-
-
-def normalize_development_database_uri(uri):
-    uri = normalize_database_uri(uri)
     if not uri:
         return uri
 
-    database_url = make_url(uri)
-    if database_url.get_backend_name() != "sqlite":
-        return database_url.render_as_string(hide_password=False)
-    if database_url.database in (None, "", ":memory:"):
-        return database_url.render_as_string(hide_password=False)
+    if uri.startswith("postgres://"):
+        uri = "postgresql://" + uri[len("postgres://") :]
+    try:
+        database_url = make_url(uri)
+    except ArgumentError:
+        raise RuntimeError("DATABASE_URL must be a valid PostgreSQL URL.") from None
 
-    database_path = Path(database_url.database).expanduser()
-    if not database_path.is_absolute():
-        if database_path.parts and database_path.parts[0].casefold() == "instance":
-            database_path = PROJECT_ROOT / database_path
-        else:
-            database_path = PROJECT_ROOT / "instance" / database_path
-    return database_url.set(database=str(database_path.resolve())).render_as_string(
-        hide_password=False
-    )
+    if database_url.get_backend_name() != "postgresql":
+        raise RuntimeError(
+            "DATABASE_URL must use PostgreSQL; other database backends are not supported."
+        )
+    if database_url.drivername == "postgresql":
+        database_url = database_url.set(drivername="postgresql+psycopg")
+    elif database_url.drivername != "postgresql+psycopg":
+        raise RuntimeError("DATABASE_URL must use the psycopg PostgreSQL driver.")
+    return database_url.render_as_string(hide_password=False)
+
+
+def validate_database_uri(uri):
+    if not isinstance(uri, str) or not uri:
+        raise RuntimeError(
+            "DATABASE_URL is required in all environments; configure a PostgreSQL URL."
+        )
+    try:
+        database_url = make_url(uri)
+    except ArgumentError:
+        raise RuntimeError("DATABASE_URL must be a valid PostgreSQL URL.") from None
+    if (
+        database_url.get_backend_name() != "postgresql"
+        or database_url.drivername != "postgresql+psycopg"
+    ):
+        raise RuntimeError(
+            "DATABASE_URL must use PostgreSQL with the psycopg driver."
+        )
 
 
 def get_public_base_url():
@@ -62,6 +73,7 @@ def get_public_base_url():
 
 
 class BaseConfig:
+    SQLALCHEMY_DATABASE_URI = normalize_database_uri(os.environ.get("DATABASE_URL"))
     SECRET_KEY = os.environ.get("SECRET_KEY", "development-only-secret-change-me")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     WTF_CSRF_ENABLED = True
@@ -130,12 +142,8 @@ class BaseConfig:
     EMAIL_CREDENTIAL_ENCRYPTION_KEY = os.environ.get(
         "EMAIL_CREDENTIAL_ENCRYPTION_KEY"
     )
-    ADMIN_BOOTSTRAP_EMAIL = os.environ.get(
-        "ADMIN_BOOTSTRAP_EMAIL", "admin@nkabom.com"
-    )
-    ADMIN_BOOTSTRAP_FULL_NAME = os.environ.get(
-        "ADMIN_BOOTSTRAP_FULL_NAME", "Admin"
-    )
+    ADMIN_BOOTSTRAP_EMAIL = os.environ.get("ADMIN_BOOTSTRAP_EMAIL")
+    ADMIN_BOOTSTRAP_FULL_NAME = os.environ.get("ADMIN_BOOTSTRAP_FULL_NAME")
     ADMIN_BOOTSTRAP_PASSWORD = os.environ.get("ADMIN_BOOTSTRAP_PASSWORD")
     PUBLIC_BASE_URL = get_public_base_url()
     EMAIL_VERIFICATION_TOKEN_TTL_SECONDS = int(
@@ -194,9 +202,6 @@ class DevelopmentConfig(BaseConfig):
     EMAIL_CONSOLE_OUTPUT = os.environ.get(
         "EMAIL_CONSOLE_OUTPUT", "true"
     ).lower() == "true"
-    SQLALCHEMY_DATABASE_URI = normalize_development_database_uri(
-        os.environ.get("DEV_DATABASE_URL", "sqlite:///nkabom-dev.db")
-    )
 
     @classmethod
     def validate(cls, config=None):
@@ -206,26 +211,12 @@ class DevelopmentConfig(BaseConfig):
             if isinstance(settings, dict)
             else settings.SQLALCHEMY_DATABASE_URI
         )
-        if not isinstance(database_uri, str) or not database_uri:
-            raise RuntimeError(
-                "DEV_DATABASE_URL must be set to a SQLite or PostgreSQL URL."
-            )
-        parsed = make_url(database_uri)
-        is_supported_sqlite = parsed.get_backend_name() == "sqlite"
-        is_supported_postgresql = (
-            parsed.get_backend_name() == "postgresql"
-            and parsed.drivername in {"postgresql", "postgresql+psycopg"}
-        )
-        if not (is_supported_sqlite or is_supported_postgresql):
-            raise RuntimeError(
-                "DEV_DATABASE_URL must use SQLite or PostgreSQL with the psycopg driver."
-            )
+        validate_database_uri(database_uri)
 
 
 class ProductionConfig(BaseConfig):
     DEBUG = False
     TESTING = False
-    SQLALCHEMY_DATABASE_URI = normalize_database_uri(os.environ.get("DATABASE_URL"))
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
     PREFERRED_URL_SCHEME = "https"
@@ -241,12 +232,7 @@ class ProductionConfig(BaseConfig):
             database_uri = settings.SQLALCHEMY_DATABASE_URI
             secret_key = settings.SECRET_KEY
             public_base_url = settings.PUBLIC_BASE_URL
-        if not isinstance(database_uri, str) or not database_uri:
-            raise RuntimeError(
-                "DATABASE_URL is required in production; set it to your PostgreSQL service URL."
-            )
-        if not database_uri.startswith(("postgresql://", "postgresql+")):
-            raise RuntimeError("DATABASE_URL must point to PostgreSQL in production")
+        validate_database_uri(database_uri)
         if (
             not isinstance(secret_key, str)
             or len(secret_key) < 32

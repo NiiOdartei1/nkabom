@@ -63,7 +63,7 @@ def upgrade():
     with op.batch_alter_table('connection_requests', schema=None) as batch_op:
         batch_op.create_index('ix_connection_requests_recipient_status', ['recipient_id', 'status', 'created_at'], unique=False)
         batch_op.create_index('ix_connection_requests_requester_status', ['requester_id', 'status', 'created_at'], unique=False)
-        batch_op.create_index('uq_connection_request_pending_pair', ['pair_low_id', 'pair_high_id'], unique=True, sqlite_where=sa.text("status = 'pending'"), postgresql_where=sa.text("status = 'pending'"))
+        batch_op.create_index('uq_connection_request_pending_pair', ['pair_low_id', 'pair_high_id'], unique=True, postgresql_where=sa.text("status = 'pending'"))
 
     op.create_table('connections',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -173,8 +173,8 @@ def upgrade():
         batch_op.create_index('ix_content_reports_post_status', ['post_id', 'status'], unique=False)
         batch_op.create_index('ix_content_reports_status_created', ['status', 'created_at'], unique=False)
         batch_op.create_index('ix_content_reports_user_status', ['reported_user_id', 'status'], unique=False)
-        batch_op.create_index('uq_reporter_post', ['reporter_id', 'post_id'], unique=True, sqlite_where=sa.text('post_id IS NOT NULL'), postgresql_where=sa.text('post_id IS NOT NULL'))
-        batch_op.create_index('uq_reporter_user', ['reporter_id', 'reported_user_id'], unique=True, sqlite_where=sa.text('reported_user_id IS NOT NULL'), postgresql_where=sa.text('reported_user_id IS NOT NULL'))
+        batch_op.create_index('uq_reporter_post', ['reporter_id', 'post_id'], unique=True, postgresql_where=sa.text('post_id IS NOT NULL'))
+        batch_op.create_index('uq_reporter_user', ['reporter_id', 'reported_user_id'], unique=True, postgresql_where=sa.text('reported_user_id IS NOT NULL'))
 
     op.create_table('feed_comments',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -300,8 +300,8 @@ def downgrade():
 
     op.drop_table('feed_comments')
     with op.batch_alter_table('content_reports', schema=None) as batch_op:
-        batch_op.drop_index('uq_reporter_user', sqlite_where=sa.text('reported_user_id IS NOT NULL'), postgresql_where=sa.text('reported_user_id IS NOT NULL'))
-        batch_op.drop_index('uq_reporter_post', sqlite_where=sa.text('post_id IS NOT NULL'), postgresql_where=sa.text('post_id IS NOT NULL'))
+        batch_op.drop_index('uq_reporter_user', postgresql_where=sa.text('reported_user_id IS NOT NULL'))
+        batch_op.drop_index('uq_reporter_post', postgresql_where=sa.text('post_id IS NOT NULL'))
         batch_op.drop_index('ix_content_reports_user_status')
         batch_op.drop_index('ix_content_reports_status_created')
         batch_op.drop_index('ix_content_reports_post_status')
@@ -332,7 +332,7 @@ def downgrade():
 
     op.drop_table('connections')
     with op.batch_alter_table('connection_requests', schema=None) as batch_op:
-        batch_op.drop_index('uq_connection_request_pending_pair', sqlite_where=sa.text("status = 'pending'"), postgresql_where=sa.text("status = 'pending'"))
+        batch_op.drop_index('uq_connection_request_pending_pair', postgresql_where=sa.text("status = 'pending'"))
         batch_op.drop_index('ix_connection_requests_requester_status')
         batch_op.drop_index('ix_connection_requests_recipient_status')
 

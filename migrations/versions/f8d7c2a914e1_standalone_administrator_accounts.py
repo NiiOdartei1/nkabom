@@ -31,25 +31,6 @@ def _add_administrator_actor(table_name):
 
 
 def _replace_foreign_key(table_name, column_name, old_table, new_table, ondelete):
-    if op.get_bind().dialect.name == "sqlite":
-        naming_convention = {
-            "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s"
-        }
-        old_name = f"fk_{table_name}_{column_name}_{old_table}"
-        with op.batch_alter_table(
-            table_name,
-            naming_convention=naming_convention,
-        ) as batch_op:
-            batch_op.drop_constraint(old_name, type_="foreignkey")
-            batch_op.create_foreign_key(
-                f"fk_{table_name}_{column_name}_{new_table}",
-                new_table,
-                [column_name],
-                ["id"],
-                ondelete=ondelete,
-            )
-        return
-
     with op.batch_alter_table(table_name) as batch_op:
         batch_op.drop_constraint(
             f"{table_name}_{column_name}_fkey",
@@ -126,13 +107,12 @@ def upgrade():
     op.drop_table("administrators")
     op.rename_table("administrators_new", "administrators")
 
-    if op.get_bind().dialect.name == "postgresql":
-        op.execute(
-            sa.text(
-                "SELECT setval(pg_get_serial_sequence('administrators', 'id'), "
-                "COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM administrators"
-            )
+    op.execute(
+        sa.text(
+            "SELECT setval(pg_get_serial_sequence('administrators', 'id'), "
+            "COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM administrators"
         )
+    )
 
     _add_administrator_actor("auth_audit_events")
     _add_administrator_actor("activity_audit_events")

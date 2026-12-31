@@ -4,7 +4,6 @@ from hashlib import sha256
 from flask import request
 from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from app.extensions import db
 from app.models.security import ActivityAuditEvent, RateLimitBucket
@@ -49,14 +48,12 @@ def consume_rate_limit(actor, action, limit, window_seconds):
     bucket_epoch = int(now.timestamp()) // window_seconds * window_seconds
     window_start = datetime.fromtimestamp(bucket_epoch, timezone.utc)
     dialect = db.session.get_bind().dialect.name
-    if dialect == "postgresql":
-        insert = postgres_insert
-    elif dialect == "sqlite":
-        insert = sqlite_insert
-    else:
-        raise RuntimeError(f"Rate limiting is not configured for database dialect {dialect}.")
+    if dialect != "postgresql":
+        raise RuntimeError(
+            f"Rate limiting requires PostgreSQL; received dialect {dialect}."
+        )
 
-    statement = insert(RateLimitBucket).values(
+    statement = postgres_insert(RateLimitBucket).values(
         action=action,
         subject_hash=subject_hash,
         window_start=window_start,

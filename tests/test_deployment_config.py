@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from app import create_app
 from app.config import get_public_base_url, normalize_database_uri
+from tests.postgres_test_support import create_test_app, test_database_uri
 
 
 class DeploymentConfigurationTests(unittest.TestCase):
@@ -19,12 +20,9 @@ class DeploymentConfigurationTests(unittest.TestCase):
             )
 
     def test_https_signup_page_allows_same_origin_csrf_referrer(self):
-        app = create_app(
+        app = create_test_app(
             {
-                "ENV": "development",
-                "SQLALCHEMY_DATABASE_URI": "sqlite://",
                 "SECRET_KEY": "test-key-not-for-production",
-                "TESTING": True,
             }
         )
 
@@ -49,6 +47,39 @@ class DeploymentConfigurationTests(unittest.TestCase):
         self.assertTrue(legacy_normalized.startswith("postgresql+psycopg://"))
         self.assertIn("sslmode=require", legacy_normalized)
 
+        app = create_app(
+            {
+                "ENV": "production",
+                "SQLALCHEMY_DATABASE_URI": native,
+                "SECRET_KEY": "a-production-secret-that-is-at-least-32-characters",
+                "PUBLIC_BASE_URL": "https://staging.example.com",
+            }
+        )
+        self.assertTrue(
+            app.config["SQLALCHEMY_DATABASE_URI"].startswith(
+                "postgresql+psycopg://"
+            )
+        )
+
+    def test_test_database_must_be_explicit_and_separate(self):
+        with patch.dict(os.environ, {"TEST_DATABASE_URL": ""}):
+            with self.assertRaisesRegex(RuntimeError, "never use DATABASE_URL as a fallback"):
+                test_database_uri()
+
+        with patch.dict(
+            os.environ,
+            {
+                "TEST_DATABASE_URL": (
+                    "postgresql+psycopg://user:pass@db.example.com:5432/nkabom_test"
+                ),
+                "DATABASE_URL": (
+                    "postgresql+psycopg://user:pass@db.example.com:5432/nkabom"
+                ),
+            },
+        ):
+            with self.assertRaisesRegex(RuntimeError, "application database server"):
+                test_database_uri()
+
     def test_production_config_rejects_sqlite_and_short_secret(self):
         with self.assertRaisesRegex(RuntimeError, "PostgreSQL"):
             create_app(
@@ -57,6 +88,24 @@ class DeploymentConfigurationTests(unittest.TestCase):
                     "SQLALCHEMY_DATABASE_URI": "sqlite://",
                     "SECRET_KEY": "short",
                     "PUBLIC_BASE_URL": "https://staging.example.com",
+                }
+            )
+
+        with self.assertRaisesRegex(RuntimeError, "PostgreSQL"):
+            create_app(
+                {
+                    "ENV": "development",
+                    "SQLALCHEMY_DATABASE_URI": "sqlite://",
+                    "SECRET_KEY": "test-key-not-for-production",
+                }
+            )
+
+        with self.assertRaisesRegex(RuntimeError, "DATABASE_URL is required"):
+            create_app(
+                {
+                    "ENV": "development",
+                    "SQLALCHEMY_DATABASE_URI": None,
+                    "SECRET_KEY": "test-key-not-for-production",
                 }
             )
 
@@ -74,7 +123,7 @@ class DeploymentConfigurationTests(unittest.TestCase):
         app = create_app(
             {
                 "ENV": "production",
-                "SQLALCHEMY_DATABASE_URI": "postgresql+psycopg://user:pass@host/nkabom",
+                "SQLALCHEMY_DATABASE_URI": "postgresql+psycopg://user:pass@localhost:1/nkabom",
                 "SECRET_KEY": "a-production-secret-that-is-at-least-32-characters",
                 "PUBLIC_BASE_URL": "https://staging.example.com",
             }
@@ -89,7 +138,7 @@ class DeploymentConfigurationTests(unittest.TestCase):
                 "HTTP_X_FORWARDED_PROTO": "https",
             },
         )
-        self.assertIn(response.status_code, (200, 503))
+        self.assertEqual(503, response.status_code)
         self.assertEqual("nosniff", response.headers["X-Content-Type-Options"])
         self.assertIn("Strict-Transport-Security", response.headers)
 

@@ -42,7 +42,9 @@ Gap details, source references, migration needs, and security implications are i
 
 ## Verification performed
 
-- `create_app` initialized using an isolated in-memory SQLite URI.
+- At the time of this audit, `create_app` was initialized using an isolated
+  in-memory database. PostgreSQL-only configuration has since replaced that
+  test setup; this historical check is not evidence of PostgreSQL operation.
 - Enumerated the actual Flask URL map: 103 `/api/v1/` route rules and 79 distinct paths, including admin routes.
 - Alembic discovery returned head `6cb4b8af1392`; nine migration version files are present.
 - Searched for token/JWT/refresh-token/CORS code and route-level CSRF exemptions; none were found in `app`.

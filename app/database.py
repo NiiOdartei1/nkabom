@@ -1,4 +1,3 @@
-import sqlite3
 from pathlib import Path
 
 import click
@@ -45,109 +44,47 @@ def inspect_database(app):
     with app.app_context():
         engine = db.engine
         backend = engine.dialect.name
-        model_managed_schema = app.config.get("ENV") == "development"
-        database_url = engine.url.render_as_string(hide_password=True)
-        sqlite_path = None
-        file_exists = None
-        pragma_database_list = []
         tables = []
         current_revision = None
         connection_status = False
-        physical_path_matches = True
         error_message = None
-        migration = (
-            {
-                "directory": None,
-                "heads": [],
-                "head": None,
-                "revision_count": 0,
-                "valid": True,
-            }
-            if model_managed_schema
-            else _migration_status(app)
-        )
+        migration = _migration_status(app)
 
-        if backend == "sqlite" and engine.url.database not in (None, "", ":memory:"):
-            sqlite_path = str(Path(engine.url.database).resolve())
-            file_exists = Path(sqlite_path).is_file()
-
-        if backend == "sqlite" and sqlite_path and not file_exists:
-            error_message = f"SQLite file does not exist: {sqlite_path}"
+        if backend != "postgresql":
+            error_message = "Database must use PostgreSQL."
         else:
             try:
                 with engine.connect() as connection:
                     connection.execute(text("SELECT 1"))
                     connection_status = True
-                    if backend == "sqlite":
-                        pragma_database_list = [
-                            {
-                                "seq": row[0],
-                                "name": row[1],
-                                "file": row[2],
-                            }
-                            for row in connection.exec_driver_sql(
-                                "PRAGMA database_list"
-                            ).all()
-                        ]
-                        if sqlite_path:
-                            main_file = next(
-                                (
-                                    item["file"]
-                                    for item in pragma_database_list
-                                    if item["name"] == "main"
-                                ),
-                                "",
-                            )
-                            physical_path_matches = (
-                                bool(main_file)
-                                and Path(main_file).resolve()
-                                == Path(sqlite_path).resolve()
-                            )
                     tables = sorted(inspect(connection).get_table_names())
-                    if not model_managed_schema:
-                        current_revision = MigrationContext.configure(
-                            connection
-                        ).get_current_revision()
-                    if sqlite_path:
-                        file_exists = Path(sqlite_path).is_file()
-            except (SQLAlchemyError, sqlite3.Error, OSError) as error:
-                raw_url = engine.url.render_as_string(hide_password=False)
-                error_message = str(error).replace(raw_url, database_url)
+                    current_revision = MigrationContext.configure(
+                        connection
+                    ).get_current_revision()
+            except SQLAlchemyError:
+                error_message = (
+                    "PostgreSQL connection failed; verify DATABASE_URL and "
+                    "database availability."
+                )
 
         expected_tables = sorted(db.metadata.tables)
         missing_tables = sorted(set(expected_tables) - set(tables))
         has_alembic_version = "alembic_version" in tables
-        if model_managed_schema:
-            initialized = (
-                connection_status
-                and physical_path_matches
-                and file_exists is not False
-                and not missing_tables
-            )
-        else:
-            head_matches = migration["head"] is not None and (
-                current_revision == migration["head"]
-            )
-            initialized = (
-                connection_status
-                and physical_path_matches
-                and file_exists is not False
-                and migration["valid"]
-                and has_alembic_version
-                and head_matches
-                and not missing_tables
-            )
+        head_matches = migration["head"] is not None and (
+            current_revision == migration["head"]
+        )
+        initialized = (
+            backend == "postgresql"
+            and connection_status
+            and migration["valid"]
+            and has_alembic_version
+            and head_matches
+            and not missing_tables
+        )
         return {
             "database_type": backend,
-            "schema_management": (
-                "sqlalchemy_models" if model_managed_schema else "alembic_migrations"
-            ),
-            "database_url": database_url,
-            "sqlite_path": sqlite_path,
-            "file_exists": file_exists,
-            "pragma_database_list": pragma_database_list,
+            "schema_management": "alembic_migrations",
             "connection_status": connection_status,
-            "physical_path_matches": physical_path_matches,
             "current_revision": current_revision,
             "expected_head": migration["head"],
             "migration_heads": migration["heads"],
@@ -165,25 +102,17 @@ def inspect_database(app):
 def print_database_report(report):
     click.echo(f"Database schema management: {report['schema_management']}")
     click.echo(f"Database type: {report['database_type']}")
-    click.echo(f"Effective database URL: {report['database_url']}")
-    click.echo(f"Absolute SQLite path: {report['sqlite_path'] or 'not applicable'}")
-    click.echo(f"Database file exists: {report['file_exists']}")
     click.echo(f"Connection status: {'connected' if report['connection_status'] else 'unavailable'}")
-    click.echo(f"Physical path matches configuration: {report['physical_path_matches']}")
-    click.echo(f"PRAGMA database_list: {report['pragma_database_list'] or 'not applicable'}")
     click.echo(f"alembic_version table exists: {report['alembic_version_present']}")
-    if report["schema_management"] == "alembic_migrations":
-        click.echo(f"Current Alembic revision: {report['current_revision'] or 'none'}")
-        click.echo(
-            f"Expected migration head: {report['expected_head'] or report['migration_heads']}"
-        )
-        click.echo(
-            "Migration chain: "
-            f"{'valid' if report['migration_chain_valid'] else 'invalid'} "
-            f"({report['migration_count']} revision(s))"
-        )
-    else:
-        click.echo("Alembic revision: not used for development schema initialization")
+    click.echo(f"Current Alembic revision: {report['current_revision'] or 'none'}")
+    click.echo(
+        f"Expected migration head: {report['expected_head'] or report['migration_heads']}"
+    )
+    click.echo(
+        "Migration chain: "
+        f"{'valid' if report['migration_chain_valid'] else 'invalid'} "
+        f"({report['migration_count']} revision(s))"
+    )
     click.echo(f"Expected model table count: {len(report['expected_tables'])}")
     click.echo(f"Actual table count: {len(report['tables'])}")
     click.echo("Actual tables: " + (", ".join(report["tables"]) or "(none)"))
@@ -196,48 +125,35 @@ def print_database_report(report):
 def initialize_database(app):
     with app.app_context():
         engine = db.engine
-        if engine.dialect.name == "sqlite" and engine.url.database not in (
-            None,
-            "",
-            ":memory:",
-        ):
-            database_path = Path(engine.url.database).resolve()
-            database_path.parent.mkdir(parents=True, exist_ok=True)
-            click.echo(
-                "Initializing SQLite database at "
-                f"{database_path} using {engine.url.render_as_string(hide_password=True)}"
+        if engine.dialect.name != "postgresql":
+            raise RuntimeError("Database initialization requires PostgreSQL.")
+        migration = _migration_status(app)
+        if not migration["valid"]:
+            raise RuntimeError(
+                "Migration history must contain one reachable base-to-head chain "
+                "before database initialization."
             )
-            with engine.connect() as connection:
-                connection.execute(text("SELECT 1"))
-        else:
-            click.echo(
-                "Initializing database using "
-                f"{engine.url.render_as_string(hide_password=True)}"
+        click.echo(
+            f"Applying Alembic migrations to head {migration['head']} "
+            f"from {migration['directory']}."
+        )
+        try:
+            upgrade(
+                directory=str(migration["directory"]),
+                revision=migration["head"],
             )
-
-        if app.config.get("ENV") == "development":
-            click.echo(
-                "Creating any missing development tables from SQLAlchemy models. "
-                "Existing development data will be preserved."
-            )
-            db.create_all()
-        else:
-            migration = _migration_status(app)
-            if not migration["valid"]:
-                raise RuntimeError(
-                    "Migration history must contain one reachable base-to-head chain "
-                    "before database initialization."
-                )
-            click.echo(
-                f"Applying Alembic migrations to head {migration['head']} "
-                f"from {migration['directory']}."
-            )
-            upgrade(directory=str(migration["directory"]), revision=migration["head"])
             click.echo(
                 "Creating any remaining model tables. "
                 "Existing tables and data will be preserved."
             )
             db.create_all()
+        except SQLAlchemyError as error:
+            sqlstate = getattr(getattr(error, "orig", None), "sqlstate", None)
+            code = f" (SQLSTATE {sqlstate})" if sqlstate else ""
+            raise RuntimeError(
+                f"PostgreSQL schema initialization failed{code}; "
+                "inspect server-side diagnostics and deployment settings."
+            ) from None
         report = inspect_database(app)
         print_database_report(report)
         if not report["initialized"]:
@@ -254,11 +170,12 @@ def _bootstrap_development_administrator(app):
     email = app.config.get("ADMIN_BOOTSTRAP_EMAIL")
     full_name = app.config.get("ADMIN_BOOTSTRAP_FULL_NAME")
     password = app.config.get("ADMIN_BOOTSTRAP_PASSWORD")
-    if not email or not full_name or not password:
+    if not any((email, full_name, password)):
+        return
+    if not all((email, full_name, password)):
         raise RuntimeError(
-            "Development SuperAdmin bootstrap requires "
-            "ADMIN_BOOTSTRAP_EMAIL, ADMIN_BOOTSTRAP_FULL_NAME, and "
-            "ADMIN_BOOTSTRAP_PASSWORD in the project .env file."
+            "Development SuperAdmin bootstrap requires all three "
+            "ADMIN_BOOTSTRAP_* settings."
         )
 
     normalized_email = email.strip().casefold()
@@ -313,11 +230,11 @@ def register_database_cli(app):
     @app.cli.command("db-init-fresh")
     @with_appcontext
     def db_init_fresh():
-        """Create all registered model tables in an explicitly fresh PostgreSQL database."""
+        """Initialize an empty PostgreSQL database through Alembic."""
         engine = db.engine
         if engine.dialect.name != "postgresql":
             raise click.ClickException(
-                "db-init-fresh is restricted to PostgreSQL staging databases."
+                "db-init-fresh requires PostgreSQL."
             )
 
         inspector = inspect(engine)
@@ -328,15 +245,6 @@ def register_database_cli(app):
                 "(" + ", ".join(existing_tables[:10]) + ")."
             )
 
-        db.create_all()
-        created_tables = sorted(inspect(engine).get_table_names())
-        missing_tables = sorted(set(db.metadata.tables) - set(created_tables))
-        if missing_tables:
-            raise click.ClickException(
-                "Fresh PostgreSQL initialization failed; missing model tables: "
-                + ", ".join(missing_tables)
-            )
-        click.echo(
-            "Fresh PostgreSQL initialization passed "
-            f"({len(db.metadata.tables)} model tables)."
-        )
+        report = initialize_database(current_app._get_current_object())
+        if not report["initialized"]:
+            raise click.ClickException("Fresh PostgreSQL initialization failed.")

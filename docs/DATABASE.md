@@ -1,0 +1,57 @@
+# PostgreSQL database setup
+
+PostgreSQL is required for development, testing, staging, and production.
+The application has no file-database fallback. Set `DATABASE_URL` in every
+environment; Railway's PostgreSQL service URL is read from that variable.
+
+## Local development
+
+Copy `.env.example` to `.env`, set a strong local `SECRET_KEY`, and configure
+the local PostgreSQL connection. Never copy a production database URL into
+local development or test configuration.
+
+Start the local PostgreSQL service:
+
+```powershell
+docker compose up -d db
+```
+
+Initialize or advance the local schema:
+
+```powershell
+flask --app app:create_app db-init
+```
+
+`db-init` applies the existing Alembic history to its current head, creates any
+registered model tables not yet represented in that history, and verifies the
+schema. Repeated runs preserve existing tables and records.
+It creates no application records by default. Development-only SuperAdmin
+bootstrap runs only when all three `ADMIN_BOOTSTRAP_*` values are explicitly
+configured; otherwise create an administrator interactively when needed.
+
+## URLs and credentials
+
+`DATABASE_URL` must be a valid PostgreSQL URL. Standard Railway
+`postgresql://` and legacy `postgres://` URLs are normalized to use
+`postgresql+psycopg://`. PostgreSQL query parameters such as TLS settings are
+preserved. The psycopg driver is installed from the project requirements.
+
+Do not print, log, commit, or paste database URLs or credentials. Keep `.env`
+ignored by Git and use a secret manager for staging and production.
+
+## Fresh databases versus existing data
+
+- For normal initial setup and later deployments, use `db-init`.
+- Railway runs `db-init` as a pre-deploy command; initialization failure must
+  stop the deployment before Gunicorn starts.
+- `db-init-fresh` is only a guarded fresh-database operation. It refuses a
+  database that already has tables and uses the same migration path.
+- Never drop tables, reset a database, or use a fresh-database command against
+  an existing database. Back up and review any manual recovery before running
+  schema commands.
+
+Check an existing schema without changing it:
+
+```powershell
+flask --app app:create_app db-verify
+```

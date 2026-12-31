@@ -4,7 +4,6 @@ from datetime import date, datetime, timedelta, timezone
 from flask import g
 from sqlalchemy import select
 
-from app import create_app
 from app.extensions import db, login_manager
 from app.jobs.services import change_job_status, search_jobs
 from app.models.communication import Notification
@@ -20,16 +19,18 @@ from app.recommendations.career_services import (
     recommend_candidates_for_job,
     recommend_jobs_for_user,
 )
+from tests.postgres_test_support import (
+    create_test_app,
+    drop_test_schema,
+    reset_test_schema,
+)
 
 
 class OpenToWorkTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app({
-            "ENV": "development",
-            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        cls.app = create_test_app({
             "SECRET_KEY": "open-to-work-test-key",
-            "TESTING": True,
             "SESSION_PROTECTION": None,
             "WTF_CSRF_ENABLED": False,
         })
@@ -38,13 +39,10 @@ class OpenToWorkTests(unittest.TestCase):
     def setUp(self):
         self.context = self.app.app_context()
         self.context.push()
-        db.session.remove()
-        db.drop_all()
-        db.create_all()
+        reset_test_schema()
 
     def tearDown(self):
-        db.session.remove()
-        db.drop_all()
+        drop_test_schema()
         self.context.pop()
 
     def make_user(self, name):

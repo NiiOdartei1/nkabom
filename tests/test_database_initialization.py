@@ -4,39 +4,57 @@ from pathlib import Path
 
 from sqlalchemy import inspect
 
-from app import create_app
 from app.extensions import db
+from app.models.identity import User
+from tests.postgres_test_support import create_test_app, drop_test_schema
 
 
 class ProductionDatabaseInitializationTests(unittest.TestCase):
     def setUp(self):
-        self.app = create_app({
-            "ENV": "development",
-            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        self.app = create_test_app({
             "SECRET_KEY": "database-initialization-test-key",
-            "TESTING": True,
         })
         self.app.config["ENV"] = "production"
+        self.context = self.app.app_context()
+        self.context.push()
+        drop_test_schema()
         self.runner = self.app.test_cli_runner()
 
     def tearDown(self):
-        with self.app.app_context():
-            db.session.remove()
-            db.drop_all()
+        drop_test_schema()
+        self.context.pop()
 
     def test_init_command_applies_migrations_and_creates_missing_model_tables(self):
         first_run = self.runner.invoke(args=["db-init"])
 
         self.assertEqual(0, first_run.exit_code, first_run.output)
+        if db.engine.url.password:
+            self.assertNotIn(db.engine.url.password, first_run.output)
         with self.app.app_context():
             tables = set(inspect(db.engine).get_table_names())
             self.assertIn("users", tables)
             self.assertIn("open_to_work_preferences", tables)
             self.assertIn("open_to_work_items", tables)
             self.assertIn("user_dashboard_preferences", tables)
+            user = User(
+                email="migration-preservation@example.test",
+                full_name="Migration Preservation",
+                password_hash="not-used-by-tests",
+                account_active=True,
+            )
+            db.session.add(user)
+            db.session.commit()
+            user_id = user.id
 
         second_run = self.runner.invoke(args=["db-init"])
         self.assertEqual(0, second_run.exit_code, second_run.output)
+        with self.app.app_context():
+            self.assertIsNotNone(db.session.get(User, user_id))
+            self.assertEqual(
+                db.engine.dialect.name,
+                "postgresql",
+            )
+            self.assertIn("Current Alembic revision: d2fe5f4473c1", second_run.output)
 
     def test_railway_runs_database_initialization_before_starting_replicas(self):
         config_path = Path(__file__).resolve().parents[1] / "railway.toml"

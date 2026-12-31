@@ -4,7 +4,6 @@ from datetime import date, datetime, time, timedelta, timezone
 from argon2 import PasswordHasher
 from sqlalchemy import event
 
-from app import create_app
 from app.extensions import db, login_manager
 from app.models.feed import (
     Comment,
@@ -24,16 +23,18 @@ from app.recommendations.engagement_services import (
     parse_analytics_window,
     validate_analytics_pagination,
 )
+from tests.postgres_test_support import (
+    create_test_app,
+    drop_test_schema,
+    reset_test_schema,
+)
 
 
 class EngagementIntelligenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app({
-            "ENV": "development",
-            "SQLALCHEMY_DATABASE_URI": "sqlite://",
+        cls.app = create_test_app({
             "SECRET_KEY": "test-key-not-for-production",
-            "TESTING": True,
             "SESSION_PROTECTION": None,
             "WTF_CSRF_ENABLED": False,
             "RATE_LIMIT_ENGAGEMENT_ANALYTICS": 60,
@@ -43,9 +44,7 @@ class EngagementIntelligenceTests(unittest.TestCase):
     def setUp(self):
         self.context = self.app.app_context()
         self.context.push()
-        db.session.remove()
-        db.drop_all()
-        db.create_all()
+        reset_test_schema()
         self.today = datetime.now(timezone.utc).date()
         self.window = parse_analytics_window(
             (self.today - timedelta(days=29)).isoformat(),
@@ -54,8 +53,7 @@ class EngagementIntelligenceTests(unittest.TestCase):
         )
 
     def tearDown(self):
-        db.session.remove()
-        db.drop_all()
+        drop_test_schema()
         self.context.pop()
 
     def make_user(self, name):

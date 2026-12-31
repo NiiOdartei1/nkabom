@@ -52,23 +52,28 @@ Reference Railway PostgreSQL's `DATABASE_URL` in the app service. The app
 normalizes native `postgresql://` and legacy `postgres://` URLs for psycopg.
 TLS query parameters are preserved.
 
-## 4. Initialize the database
+## 4. Initialize and migrate the database
 
-The application does not migrate or create tables during startup. After the
-first deployment reaches PostgreSQL, run the guarded database initialization
-once:
+The pre-deploy command in `railway.toml` runs before Gunicorn starts:
 
 ```powershell
-railway run flask --app wsgi:app db-init-fresh
+flask --app wsgi:app db-init
 ```
 
-This command:
+It applies Alembic migrations, creates any registered model tables not yet
+represented by migrations, and verifies the schema. A failure stops the
+deployment before application replicas start. It is safe on repeat
+deployments and does not drop or overwrite existing tables or records.
 
-- requires PostgreSQL;
-- refuses to run if tables already exist;
-- creates tables for all imported models;
-- verifies model tables;
-- does not seed application data.
+For a read-only verification from a linked Railway environment:
+
+```powershell
+railway run flask --app wsgi:app db-verify
+```
+
+Do not use `db-init-fresh` for normal deployments or against a database that
+already contains tables. For other hosts, run `flask --app wsgi:app db-init`
+as a release step before starting Gunicorn.
 
 ## 5. Create the first administrator
 
@@ -111,4 +116,5 @@ Check:
 - HTTPS and secure cookies work;
 - profile and feed uploads persist;
 - private documents require authorization;
-- database initialization was run once and not repeated.
+- Railway's pre-deploy `db-init` completed successfully before Gunicorn started;
+- `/health` reports the expected PostgreSQL schema and Alembic head.

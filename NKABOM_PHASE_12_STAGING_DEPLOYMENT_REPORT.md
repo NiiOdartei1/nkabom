@@ -1,5 +1,9 @@
 # Nkabom Phase 12 - Staging Deployment Preparation Report
 
+> Historical snapshot: the PostgreSQL-only configuration and deployment flow
+> now supersede this report's earlier development database and fresh-init
+> recommendations. See `docs/DATABASE.md` and `NKABOM_RAILWAY_DEPLOYMENT.md`.
+
 ## Classification
 
 **READY WITH CONDITIONS**

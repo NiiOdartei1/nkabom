@@ -17,7 +17,6 @@ class ConnectionRequest(db.Model):
             "pair_low_id",
             "pair_high_id",
             unique=True,
-            sqlite_where=text("status = 'pending'"),
             postgresql_where=text("status = 'pending'"),
         ),
         Index("ix_connection_requests_recipient_status", "recipient_id", "status", "created_at"),
