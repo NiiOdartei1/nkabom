@@ -472,10 +472,19 @@ def api_delete_post(post_id):
 def api_react(post_id):
     body = _payload()
     try:
-        reaction = add_reaction(current_user, post_id, body.get("reaction_type"))
+        reaction, created = add_reaction(
+            current_user,
+            post_id,
+            body.get("reaction_type"),
+        )
+        post = get_viewable_post(post_id, current_user.id)
     except FeedError as error:
         return _api_error(error)
-    return jsonify(id=reaction.id, reaction_type=reaction.reaction_type), 201
+    return jsonify(
+        id=reaction.id,
+        reaction_type=reaction.reaction_type,
+        post=serialize_post(post, current_user.id),
+    ), 201 if created else 200
 
 
 @feed_bp.delete("/api/v1/feed/posts/<int:post_id>/reactions/<reaction_type>")
@@ -483,9 +492,10 @@ def api_react(post_id):
 def api_remove_reaction(post_id, reaction_type):
     try:
         remove_reaction(current_user, post_id, reaction_type)
+        post = get_viewable_post(post_id, current_user.id)
     except FeedError as error:
         return _api_error(error)
-    return jsonify(status="removed"), 200
+    return jsonify(status="removed", post=serialize_post(post, current_user.id)), 200
 
 
 @feed_bp.route("/api/v1/feed/posts/<int:post_id>/comments", methods=["GET", "POST"])
@@ -518,11 +528,15 @@ def api_comments(post_id):
         parent_id = body.get("parent_id")
         parent_id = int(parent_id) if parent_id not in (None, "") else None
         comment = add_comment(current_user, post_id, body.get("content"), parent_id)
+        post = get_viewable_post(post_id, current_user.id)
     except (FeedError, ValueError) as error:
         if isinstance(error, FeedError):
             return _api_error(error)
         return jsonify(error={"code": "INVALID_PARENT", "message": "Invalid parent comment."}), 400
-    return jsonify(comment=serialize_comment(comment)), 201
+    return jsonify(
+        comment=serialize_comment(comment),
+        post=serialize_post(post, current_user.id),
+    ), 201
 
 
 @feed_bp.route("/api/v1/feed/comments/<int:comment_id>", methods=["PUT", "PATCH"])
@@ -540,10 +554,11 @@ def api_update_comment(comment_id):
 @login_required
 def api_delete_comment(comment_id):
     try:
-        delete_comment(current_user, comment_id)
+        post_id = delete_comment(current_user, comment_id)
+        post = get_viewable_post(post_id, current_user.id)
     except FeedError as error:
         return _api_error(error)
-    return jsonify(status="deleted"), 200
+    return jsonify(status="deleted", post=serialize_post(post, current_user.id)), 200
 
 
 @feed_bp.post("/api/v1/feed/posts/<int:post_id>/reposts")
@@ -552,9 +567,14 @@ def api_repost(post_id):
     body = _payload()
     try:
         repost = repost_post(current_user, post_id, body.get("comment"))
+        post = get_viewable_post(post_id, current_user.id)
     except FeedError as error:
         return _api_error(error)
-    return jsonify(id=repost.id, original_post_id=repost.original_post_id), 201
+    return jsonify(
+        id=repost.id,
+        original_post_id=repost.original_post_id,
+        post=serialize_post(post, current_user.id),
+    ), 201
 
 
 @feed_bp.delete("/api/v1/feed/posts/<int:post_id>/reposts")
@@ -562,9 +582,10 @@ def api_repost(post_id):
 def api_remove_repost(post_id):
     try:
         remove_repost(current_user, post_id)
+        post = get_viewable_post(post_id, current_user.id)
     except FeedError as error:
         return _api_error(error)
-    return jsonify(status="removed"), 200
+    return jsonify(status="removed", post=serialize_post(post, current_user.id)), 200
 
 
 @feed_bp.post("/api/v1/feed/posts/<int:post_id>/reports")

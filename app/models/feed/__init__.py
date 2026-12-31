@@ -73,7 +73,7 @@ class PostReaction(db.Model):
     __table_args__ = (
         UniqueConstraint("post_id", "user_id", "reaction_type", name="uq_post_user_reaction"),
         CheckConstraint(
-            "reaction_type IN ('like', 'support', 'celebrate', 'insightful')",
+            "reaction_type IN ('like', 'celebrate', 'support', 'love', 'insightful', 'funny')",
             name="ck_feed_reaction_type",
         ),
         Index("ix_feed_reactions_post_created", "post_id", "created_at"),

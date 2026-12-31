@@ -42,20 +42,19 @@
         {% endif %}
       </div>
     {% endif %}
-    <div class="nk-post-counts">
-      <span>{{ post.reaction_count }} reaction{{ '' if post.reaction_count == 1 else 's' }}</span>
-      <span>{{ post.comment_count }} comment{{ '' if post.comment_count == 1 else 's' }}{% if post.repost_count %} · {{ post.repost_count }} repost{{ '' if post.repost_count == 1 else 's' }}{% endif %}</span>
-    </div>
+    {% set action_key = "discussion-" ~ post.id %}
+    {% include "components/post_actions.html" %}
   </article>
 
-  <div class="nk-feed-card p-3 p-md-4 mb-3">
+  <div class="nk-feed-card p-3 p-md-4 mb-3" data-discussion-comments>
+    <p class="nk-post-action-status" data-discussion-status role="status" aria-live="polite"></p>
     <h1 class="h5 fw-bold text-dark mb-3">{% if parent_id %}Replies{% else %}Comments{% endif %}</h1>
     {% if parent_id %}
       <a class="small text-decoration-none d-inline-block mb-3" href="{{ url_for('feed.html_comments', post_id=post.id) }}">← All comments</a>
     {% endif %}
 
     {% if current_user.is_authenticated %}
-      <form method="post" action="{{ url_for('feed.html_comment', post_id=post.id) }}" class="mb-3">
+      <form id="discussion-comment-form" method="post" action="{{ url_for('feed.html_comment', post_id=post.id) }}" class="mb-3">
         {{ form.hidden_tag() }}
         {% if parent_id %}<input type="hidden" name="parent_id" value="{{ parent_id }}">{% endif %}
         {{ form.content.label(class="form-label small fw-semibold") }}
@@ -68,14 +67,23 @@
       <p class="small text-secondary"><a href="{{ url_for('auth.login') }}">Sign in</a> to comment or reply.</p>
     {% endif %}
 
-    <div class="border-top mt-2">
+    <div class="border-top mt-2" data-discussion-list>
       {% for comment in comments.items %}
-        <article class="nk-comment-item px-0">
+        <article class="nk-comment-item px-0" data-comment-id="{{ comment.id }}">
           <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1">
             <strong class="small text-dark">{{ comment.author.full_name }}</strong>
-            <small class="text-muted">{{ comment.created_at.strftime("%Y-%m-%d %H:%M") }}</small>
+            <small class="text-muted">
+              {{ comment.created_at.strftime("%Y-%m-%d %H:%M") }}
+              {% if comment.edited_at %}<span data-comment-edited>Edited</span>{% endif %}
+            </small>
           </div>
-          <p class="mb-2 text-break small">{{ "[This comment was removed.]" if comment.deleted_at else comment.content }}</p>
+          <p class="mb-2 text-break small" data-comment-content>{{ "[This comment was removed.]" if comment.deleted_at else comment.content }}</p>
+          {% if current_user.is_authenticated and not comment.deleted_at and current_user.id == comment.author_id %}
+            <div class="nk-post-comment-actions">
+              <button type="button" data-comment-action="edit">Edit</button>
+              <button type="button" data-comment-action="delete">Delete</button>
+            </div>
+          {% endif %}
           {% if not parent_id %}
             <a class="small text-decoration-none" href="{{ url_for('feed.html_comments', post_id=post.id, parent_id=comment.id) }}">View replies</a>
             {% if current_user.is_authenticated and not comment.deleted_at %}
@@ -88,10 +96,9 @@
             {% endif %}
           {% endif %}
         </article>
-      {% else %}
-        <p class="small text-muted pt-3 mb-0">No comments on this page yet.</p>
       {% endfor %}
     </div>
+    <p class="small text-muted pt-3 mb-0" data-discussion-empty{% if comments.items %} hidden{% endif %}>No comments on this page yet.</p>
 
     {% if comments.pages > 1 %}
       <nav class="mt-3" aria-label="Comment pages">

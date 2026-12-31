@@ -20,6 +20,7 @@ from app.messaging.services import (
     message_summaries,
     send_message,
     set_conversation_archived,
+    unread_message_count,
 )
 from app.models.communication import ConversationParticipant
 
@@ -204,6 +205,7 @@ def api_conversations():
     results = list_conversations(current_user, *pagination, archived=archived)
     return jsonify(
         conversations=[conversation_summary(item) for item in results.items],
+        unread_total=unread_message_count(current_user),
         pagination={
             "page": results.page,
             "pages": results.pages,

@@ -3,7 +3,7 @@ from urllib.parse import urlsplit
 
 from email_validator import EmailNotValidError, validate_email
 from flask import current_app
-from sqlalchemy import or_, select
+from sqlalchemy import case, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.utils import secure_filename
@@ -506,7 +506,9 @@ def search_public_organizations(
     query=None,
     organization_type=None,
     industry_id=None,
+    industry=None,
     region_code=None,
+    location=None,
     page=1,
     per_page=12,
 ):
@@ -527,18 +529,59 @@ def search_public_organizations(
             or_(
                 Organization.name.ilike(pattern, escape="\\"),
                 Organization.description.ilike(pattern, escape="\\"),
+                Organization.website.ilike(pattern, escape="\\"),
                 Organization.industry.has(Industry.name.ilike(pattern, escape="\\")),
+                Organization.region.has(GhanaRegion.name.ilike(pattern, escape="\\")),
+                Organization.district.has(District.name.ilike(pattern, escape="\\")),
+                Organization.locality.has(Locality.name.ilike(pattern, escape="\\")),
             )
         )
     if organization_type:
+        if organization_type not in ORGANIZATION_TYPES:
+            raise OrganizationError("INVALID_ORGANIZATION_TYPE", "Select a supported organization type.")
         statement = statement.where(Organization.organization_type == organization_type)
     if industry_id is not None:
         statement = statement.where(Organization.industry_id == industry_id)
+    if industry:
+        escaped_industry = industry.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        statement = statement.where(
+            Organization.industry.has(
+                Industry.name.ilike(f"%{escaped_industry}%", escape="\\")
+            )
+        )
     if region_code:
-        statement = statement.where(Organization.region.has(GhanaRegion.code == region_code))
+        statement = statement.where(
+            Organization.region.has(
+                or_(
+                    GhanaRegion.code.ilike(region_code),
+                    GhanaRegion.name.ilike(f"%{region_code}%"),
+                )
+            )
+        )
+    if location:
+        escaped_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped_location}%"
+        statement = statement.where(
+            or_(
+                Organization.country_code.ilike(pattern, escape="\\"),
+                Organization.region.has(GhanaRegion.name.ilike(pattern, escape="\\")),
+                Organization.district.has(District.name.ilike(pattern, escape="\\")),
+                Organization.locality.has(Locality.name.ilike(pattern, escape="\\")),
+            )
+        )
 
+    ordering = [Organization.name, Organization.id]
+    if query:
+        escaped_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        ordering.insert(
+            0,
+            case(
+                (Organization.name.ilike(f"{escaped_query}%", escape="\\"), 0),
+                else_=1,
+            ),
+        )
     return db.paginate(
-        statement.order_by(Organization.name, Organization.id),
+        statement.order_by(*ordering),
         page=max(1, page),
         per_page=min(50, max(1, per_page)),
         max_per_page=50,

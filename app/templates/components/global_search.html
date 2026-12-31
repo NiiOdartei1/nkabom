@@ -1,0 +1,59 @@
+<form
+  class="nk-global-search"
+  action="{{ url_for('search.results') }}"
+  data-suggestions-url="{{ url_for('search.api_suggestions') }}"
+  method="get"
+  role="search"
+  data-global-search-form
+>
+  <label class="visually-hidden" for="nk-global-search-input">Search Nkabom</label>
+  <div class="nk-global-search-control">
+    <svg class="nk-global-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-4-4"></path>
+    </svg>
+    <input
+      id="nk-global-search-input"
+      type="search"
+      name="q"
+      value="{{ request.args.get('q', '') }}"
+      placeholder="Search Nkabom"
+      autocomplete="off"
+      maxlength="120"
+      required
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls="nk-global-search-listbox"
+      data-global-search-input
+    >
+    <span class="nk-global-search-loading" aria-hidden="true" data-global-search-loading hidden></span>
+    <button
+      class="nk-global-search-clear"
+      type="button"
+      aria-label="Clear search"
+      data-global-search-clear
+      hidden
+    >×</button>
+    <button class="nk-global-search-submit" type="submit" aria-label="Submit search">
+      <span class="visually-hidden">Search</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-4-4"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="nk-global-search-popover" data-global-search-popover hidden>
+    <p class="nk-global-search-status" role="status" aria-live="polite" data-global-search-status hidden></p>
+    <div
+      class="nk-global-search-suggestions"
+      id="nk-global-search-listbox"
+      role="listbox"
+      aria-label="Search suggestions"
+      data-global-search-suggestions
+    ></div>
+    <button class="nk-global-search-all" type="submit" data-global-search-all hidden>
+      See all results <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</form>

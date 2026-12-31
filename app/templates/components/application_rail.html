@@ -1,0 +1,14 @@
+<aside class="nk-app-rail" aria-label="Explore Nkabom">
+  <section class="nk-app-rail-card">
+    <p class="nk-app-eyebrow">Your next step</p>
+    <h2>Grow your network</h2>
+    <p>Find professionals and organizations across the Nkabom community.</p>
+    <a href="{{ url_for('search.people') }}">Discover professionals <span aria-hidden="true">→</span></a>
+    <a href="{{ url_for('companies.public_organizations') }}">Explore organizations <span aria-hidden="true">→</span></a>
+  </section>
+  <section class="nk-app-rail-card nk-app-rail-callout">
+    <h2>Explore opportunities</h2>
+    <p>Browse roles and manage your applications in one place.</p>
+    <a href="{{ url_for('jobs.index') }}">Explore jobs <span aria-hidden="true">→</span></a>
+  </section>
+</aside>

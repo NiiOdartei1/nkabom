@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}Search Nkabom{% endblock %}
+
+{% block styles %}
+  <link href="{{ url_for('static', filename='css/search_results.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+  <div class="nk-search-page">
+    <header class="nk-search-page-header">
+      <p class="nk-search-eyebrow">Discover Nkabom</p>
+      <h1>Search results</h1>
+      <p>Find professionals, opportunities, organizations, posts, and skills.</p>
+    </header>
+
+    <form class="nk-search-page-form" action="{{ url_for('search.results') }}" method="get" role="search">
+      <label class="visually-hidden" for="nk-search-results-query">Search Nkabom</label>
+      <input
+        class="form-control"
+        id="nk-search-results-query"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        maxlength="120"
+        placeholder="What are you looking for?"
+      >
+      <input type="hidden" name="category" value="{{ category }}">
+      {% if category in ("all", "people") %}
+        <label>
+          <span>Region</span>
+          <input class="form-control" type="search" name="region" value="{{ filters.region }}" maxlength="120" placeholder="Any region">
+        </label>
+        <label>
+          <span>District</span>
+          <input class="form-control" type="search" name="district" value="{{ filters.district }}" maxlength="120" placeholder="Any district">
+        </label>
+        <label>
+          <span>Industry</span>
+          <input class="form-control" type="search" name="industry" value="{{ filters.industry }}" maxlength="120" placeholder="Any industry">
+        </label>
+        <label>
+          <span>Skill</span>
+          <input class="form-control" type="search" name="skill" value="{{ filters.skill }}" maxlength="120" placeholder="Any skill">
+        </label>
+        {% if category == "all" %}
+          <label>
+            <span>Location</span>
+            <input class="form-control" type="search" name="location" value="{{ filters.location }}" maxlength="120" placeholder="Any location">
+          </label>
+        {% endif %}
+      {% endif %}
+      {% if category in ("all", "people") %}
+        <label>
+          <span>Occupation</span>
+          <input class="form-control" type="search" name="occupation" value="{{ filters.occupation }}" maxlength="120" placeholder="Any occupation">
+        </label>
+        <label>
+          <span>Experience span</span>
+          <select class="form-select" name="experience">
+            <option value="">Any experience</option>
+            <option value="entry" {% if filters.experience == "entry" %}selected{% endif %}>0–2 years</option>
+            <option value="mid" {% if filters.experience == "mid" %}selected{% endif %}>3–5 years</option>
+            <option value="senior" {% if filters.experience == "senior" %}selected{% endif %}>6+ years</option>
+          </select>
+          <small>People are grouped by their earliest recorded role.</small>
+        </label>
+      {% endif %}
+      {% if category in ("all", "jobs") %}
+        {% if category == "jobs" %}
+          <label>
+            <span>Location</span>
+            <input class="form-control" type="search" name="location" value="{{ filters.location }}" maxlength="120" placeholder="Any location">
+          </label>
+          <label>
+            <span>Region</span>
+            <input class="form-control" type="search" name="region" value="{{ filters.region }}" maxlength="120" placeholder="Any region">
+          </label>
+          <label>
+            <span>District</span>
+            <input class="form-control" type="search" name="district" value="{{ filters.district }}" maxlength="120" placeholder="Any district">
+          </label>
+          <label>
+            <span>Industry</span>
+            <input class="form-control" type="search" name="industry" value="{{ filters.industry }}" maxlength="120" placeholder="Any industry">
+          </label>
+          <label>
+            <span>Skill</span>
+            <input class="form-control" type="search" name="skill" value="{{ filters.skill }}" maxlength="120" placeholder="Any skill">
+          </label>
+        {% endif %}
+        <label>
+          <span>Employment type</span>
+          <select class="form-select" name="employment_type">
+            <option value="">Any employment type</option>
+            {% for value, label in [
+              ("full_time", "Full time"),
+              ("part_time", "Part time"),
+              ("contract", "Contract"),
+              ("temporary", "Temporary"),
+              ("internship", "Internship"),
+              ("apprenticeship", "Apprenticeship"),
+              ("graduate_trainee", "Graduate trainee"),
+              ("freelance", "Freelance")
+            ] %}
+              <option value="{{ value }}" {% if filters.employment_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>Work arrangement</span>
+          <select class="form-select" name="work_arrangement">
+            <option value="">Any arrangement</option>
+            <option value="on_site" {% if filters.work_arrangement == "on_site" %}selected{% endif %}>On-site</option>
+            <option value="hybrid" {% if filters.work_arrangement == "hybrid" %}selected{% endif %}>Hybrid</option>
+            <option value="remote" {% if filters.work_arrangement == "remote" %}selected{% endif %}>Remote</option>
+          </select>
+        </label>
+        <label>
+          <span>Experience level</span>
+          <select class="form-select" name="experience_level">
+            <option value="">Any experience</option>
+            <option value="entry" {% if filters.experience_level == "entry" %}selected{% endif %}>Entry (0–2 years)</option>
+            <option value="mid" {% if filters.experience_level == "mid" %}selected{% endif %}>Mid-level (3–5 years)</option>
+            <option value="senior" {% if filters.experience_level == "senior" %}selected{% endif %}>Senior (6+ years)</option>
+          </select>
+        </label>
+      {% endif %}
+      {% if category in ("all", "companies") %}
+        {% if category == "companies" %}
+          <label>
+            <span>Location</span>
+            <input class="form-control" type="search" name="location" value="{{ filters.location }}" maxlength="120" placeholder="Any location">
+          </label>
+          <label>
+            <span>Industry</span>
+            <input class="form-control" type="search" name="industry" value="{{ filters.industry }}" maxlength="120" placeholder="Any industry">
+          </label>
+          <label>
+            <span>Region</span>
+            <input class="form-control" type="search" name="region" value="{{ filters.region }}" maxlength="120" placeholder="Any region">
+          </label>
+        {% endif %}
+        <label>
+          <span>Organization type</span>
+          <select class="form-select" name="organization_type">
+            <option value="">Any organization type</option>
+            {% for value, label in [
+              ("company", "Company"),
+              ("nonprofit", "Nonprofit"),
+              ("government", "Government"),
+              ("education", "Education"),
+              ("cooperative", "Cooperative"),
+              ("sole_proprietorship", "Sole proprietorship"),
+              ("other", "Other")
+            ] %}
+              <option value="{{ value }}" {% if filters.organization_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% endif %}
+      <div class="nk-search-filter-actions">
+        <button class="nk-search-button" type="submit">Search</button>
+        {% if query or filters.values()|select|list %}
+          <a class="nk-search-clear-filters" href="{{ clear_filter_url if clear_filter_url is defined else url_for('search.results', category=category) }}">Clear filters</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <nav class="nk-search-tabs" aria-label="Search result categories">
+      {% for key, label in [("all", "All"), ("people", "People"), ("jobs", "Jobs"), ("companies", "Companies"), ("posts", "Posts")] %}
+        <a
+          class="nk-search-tab{% if category == key %} is-active{% endif %}"
+          href="{{ category_urls[key] if category_urls is defined and key in category_urls else url_for('search.results', q=query, category=key) }}"
+          {% if category == key %}aria-current="page"{% endif %}
+        >{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if error %}
+      <div class="nk-search-message is-error" role="alert">{{ error }}</div>
+    {% elif not query and not (filters.values()|select|list) %}
+      <section class="nk-search-empty" aria-labelledby="search-start-title">
+        <span class="nk-search-empty-icon" aria-hidden="true">⌕</span>
+        <h2 id="search-start-title">Start with a search</h2>
+        <p>Search public professional profiles, current job opportunities, organizations, and visible posts.</p>
+      </section>
+    {% elif results %}
+      {% set has_any_results = results["people"]["items"] or results["jobs"]["items"] or results["companies"]["items"] or results["posts"]["items"] or results["skills"] %}
+      {% if not has_any_results %}
+        <section class="nk-search-empty" role="status">
+          <span class="nk-search-empty-icon" aria-hidden="true">⌕</span>
+          <h2>No matching results</h2>
+          <p>Try another keyword or adjust your filters.</p>
+        </section>
+      {% else %}
+        {% if category in ("all", "people") and results["people"]["pagination"] %}
+          {% if results["people"]["items"] %}
+            <section class="nk-search-section" aria-labelledby="search-people-title">
+              <div class="nk-search-section-heading">
+                <div>
+                  <h2 id="search-people-title">People</h2>
+                  <p>{{ results["people"]["pagination"].total }} public professional{{ '' if results["people"]["pagination"].total == 1 else 's' }}</p>
+                </div>
+                {% if category == "all" %}<a href="{{ category_urls.people }}">View all people <span aria-hidden="true">→</span></a>{% endif %}
+              </div>
+              <div class="nk-search-people-grid">
+                {% for person in results["people"]["items"] %}
+                  <article class="nk-search-person-card">
+                    <a class="nk-search-person-avatar" href="{{ person.profile_url }}" aria-label="View {{ person.full_name }} profile">
+                      {% if person.profile_photo_url %}
+                        <img src="{{ person.profile_photo_url }}" alt="" loading="lazy">
+                      {% else %}
+                        <span aria-hidden="true">{{ (person.full_name or "P")[:1]|upper }}</span>
+                      {% endif %}
+                    </a>
+                    <div class="nk-search-person-copy">
+                      <h3><a href="{{ person.profile_url }}">{{ person.full_name }}</a></h3>
+                      {% if person.headline %}<p class="nk-search-person-headline">{{ person.headline }}</p>{% endif %}
+                      {% if person.location %}<p class="nk-search-location">{{ person.location }}</p>{% endif %}
+                      {% if person.skills %}
+                        <ul class="nk-search-tags" aria-label="Professional skills">
+                          {% for skill in person.skills[:4] %}<li>{{ skill }}</li>{% endfor %}
+                        </ul>
+                      {% endif %}
+                      <div class="nk-search-card-actions">
+                        <a href="{{ person.profile_url }}">View profile</a>
+                        {% if person.can_connect %}
+                          <form method="post" action="{{ url_for('network.html_send_request', user_id=person.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Connect</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% elif category == "people" %}
+            <p class="nk-search-category-empty" role="status">No people match this search.</p>
+          {% endif %}
+        {% endif %}
+
+        {% if category in ("all", "jobs") and results["jobs"]["pagination"] %}
+          {% if results["jobs"]["items"] %}
+            <section class="nk-search-section" aria-labelledby="search-jobs-title">
+              <div class="nk-search-section-heading">
+                <div>
+                  <h2 id="search-jobs-title">Jobs</h2>
+                  <p>{{ results["jobs"]["pagination"].total }} current role{{ '' if results["jobs"]["pagination"].total == 1 else 's' }}</p>
+                </div>
+                {% if category == "all" %}<a href="{{ category_urls.jobs }}">View all jobs <span aria-hidden="true">→</span></a>{% endif %}
+              </div>
+              <div class="nk-search-result-list">
+                {% for job in results["jobs"]["items"] %}
+                  <article class="nk-search-job-card">
+                    <a class="nk-search-org-mark" href="{{ job.organization.url }}" aria-label="View {{ job.organization.name }}">
+                      {% if job.organization.logo_url %}<img src="{{ job.organization.logo_url }}" alt="" loading="lazy">{% else %}<span aria-hidden="true">{{ job.organization.name[:1]|upper }}</span>{% endif %}
+                    </a>
+                    <div class="nk-search-card-main">
+                      <h3><a href="{{ job.url }}">{{ job.title }}</a></h3>
+                      <p><a class="nk-search-org-link" href="{{ job.organization.url }}">{{ job.organization.name }}</a></p>
+                      {% if job.location %}<p class="nk-search-location">{{ job.location }}</p>{% endif %}
+                      <ul class="nk-search-facts">
+                        <li>{{ job.employment_type|replace("_", " ")|title }}</li>
+                        <li>{{ job.work_arrangement|replace("_", " ")|title }}</li>
+                        {% if job.industry %}<li>{{ job.industry }}</li>{% endif %}
+                      </ul>
+                      <p class="nk-search-description">{{ job.description|truncate(220, true, "…") }}</p>
+                      {% if job.skills %}
+                        <ul class="nk-search-tags" aria-label="Required skills">
+                          {% for skill in job.skills[:4] %}<li>{{ skill }}</li>{% endfor %}
+                        </ul>
+                      {% endif %}
+                      <div class="nk-search-card-actions">
+                        <a href="{{ job.url }}">View job</a>
+                        <a href="{{ job.apply_url }}">Apply</a>
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% elif category == "jobs" %}
+            <p class="nk-search-category-empty" role="status">No current jobs match this search.</p>
+          {% endif %}
+        {% endif %}
+
+        {% if category in ("all", "companies") and results["companies"]["pagination"] %}
+          {% if results["companies"]["items"] %}
+            <section class="nk-search-section" aria-labelledby="search-companies-title">
+              <div class="nk-search-section-heading">
+                <div>
+                  <h2 id="search-companies-title">Organizations</h2>
+                  <p>{{ results["companies"]["pagination"].total }} public organization{{ '' if results["companies"]["pagination"].total == 1 else 's' }}</p>
+                </div>
+                {% if category == "all" %}<a href="{{ category_urls.companies }}">View all organizations <span aria-hidden="true">→</span></a>{% endif %}
+              </div>
+              <div class="nk-search-people-grid">
+                {% for company in results["companies"]["items"] %}
+                  <article class="nk-search-company-card">
+                    <a class="nk-search-org-mark nk-search-company-mark" href="{{ company.url }}" aria-label="View {{ company.name }}">
+                      {% if company.logo_url %}<img src="{{ company.logo_url }}" alt="" loading="lazy">{% else %}<span aria-hidden="true">{{ company.name[:1]|upper }}</span>{% endif %}
+                    </a>
+                    <div class="nk-search-card-main">
+                      <h3><a href="{{ company.url }}">{{ company.name }}</a></h3>
+                      <p class="nk-search-company-meta">{{ company.organization_type|replace("_", " ")|title }}{% if company.industry %} · {{ company.industry }}{% endif %}</p>
+                      {% if company.location %}<p class="nk-search-location">{{ company.location }}</p>{% endif %}
+                      {% if company.description %}<p class="nk-search-description">{{ company.description|truncate(220, true, "…") }}</p>{% endif %}
+                      <div class="nk-search-card-actions"><a href="{{ company.url }}">View organization</a></div>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% elif category == "companies" %}
+            <p class="nk-search-category-empty" role="status">No public organizations match this search.</p>
+          {% endif %}
+        {% endif %}
+
+        {% if category in ("all", "posts") and results["posts"]["pagination"] %}
+          {% if results["posts"]["items"] %}
+            <section class="nk-search-section" aria-labelledby="search-posts-title">
+              <div class="nk-search-section-heading">
+                <div>
+                  <h2 id="search-posts-title">Posts</h2>
+                  <p>{{ results["posts"]["pagination"].total }} visible post{{ '' if results["posts"]["pagination"].total == 1 else 's' }}</p>
+                </div>
+                {% if category == "all" %}<a href="{{ category_urls.posts }}">View all posts <span aria-hidden="true">→</span></a>{% endif %}
+              </div>
+              <div class="nk-search-result-list">
+                {% for post in results["posts"]["items"] %}
+                  <article class="nk-search-post-card">
+                    <div class="nk-search-post-author">
+                      <a href="{{ post.author.profile_url }}" aria-label="View {{ post.author.full_name }} profile">
+                        {% if post.author.profile_photo_url %}<img src="{{ post.author.profile_photo_url }}" alt="" loading="lazy">{% else %}<span aria-hidden="true">{{ (post.author.full_name or "P")[:1]|upper }}</span>{% endif %}
+                      </a>
+                      <div>
+                        <h3><a href="{{ post.author.profile_url }}">{{ post.author.full_name }}</a></h3>
+                        {% if post.author.headline %}<p>{{ post.author.headline }}</p>{% endif %}
+                        {% if post.created_at %}<time datetime="{{ post.created_at }}">{{ post.created_at[:10] }}</time>{% endif %}
+                      </div>
+                    </div>
+                    {% if post.content %}<p class="nk-search-post-content">{{ post.content }}</p>{% endif %}
+                    {% if post.media and post.media.type == "image" %}
+                      <img class="nk-search-post-media" src="{{ post.media.url }}" alt="Image attached to post by {{ post.author.full_name }}" loading="lazy">
+                    {% elif post.media and post.media.type == "video" %}
+                      <p class="nk-search-post-attachment">Video attached</p>
+                    {% endif %}
+                    {% set action_key = "search-" ~ post.id ~ "-" ~ loop.index %}
+                    {% include "components/post_actions.html" %}
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% elif category == "posts" %}
+            <p class="nk-search-category-empty" role="status">No visible posts match this search.</p>
+          {% endif %}
+        {% endif %}
+
+        {% if results.skills %}
+          <section class="nk-search-section" aria-labelledby="search-skills-title">
+            <div class="nk-search-section-heading">
+              <div>
+                <h2 id="search-skills-title">Skills</h2>
+                <p>Explore professionals and jobs associated with these skills.</p>
+              </div>
+            </div>
+            <div class="nk-search-skills">
+              {% for skill in results.skills %}
+                <article class="nk-search-skill-card">
+                  <h3>{{ skill.name }}</h3>
+                  <p>{{ skill.professional_count }} professional{{ '' if skill.professional_count == 1 else 's' }} · {{ skill.job_count }} job{{ '' if skill.job_count == 1 else 's' }}</p>
+                  <div class="nk-search-card-actions">
+                    <a href="{{ url_for('search.results', q=query, category='people', skill=skill.name) }}">People</a>
+                    <a href="{{ url_for('search.results', q=query, category='jobs', skill=skill.name) }}">Jobs</a>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+
+        {% if category != "all" and pagination.get(category) and pagination[category].pages > 1 %}
+          <nav class="nk-search-pagination" aria-label="{{ category|title }} search result pages">
+            {% if page_urls.previous %}<a href="{{ page_urls.previous }}">Previous</a>{% endif %}
+            <span>Page {{ pagination[category].page }} of {{ pagination[category].pages }}</span>
+            {% if page_urls.next %}<a href="{{ page_urls.next }}">Next</a>{% endif %}
+          </nav>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

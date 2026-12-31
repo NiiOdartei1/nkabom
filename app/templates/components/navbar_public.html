@@ -46,6 +46,10 @@
           </li>
         </ul>
 
+        <div class="nk-navbar-global-search">
+          {% include "components/global_search.html" %}
+        </div>
+
         <div class="nk-nav-actions">
           <a class="btn nk-btn-outline" href="{{ url_for('auth.login') }}">Sign In</a>
           <a class="btn nk-btn-primary" href="{{ url_for('auth.register') }}">Join Nkabom</a>

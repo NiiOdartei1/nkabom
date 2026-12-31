@@ -85,18 +85,11 @@
               <span>Notifications</span>
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link nk-nav-link nk-auth-nav-link {% if request.endpoint and request.endpoint.startswith('search.') %}active{% endif %}"
-               {% if request.endpoint == 'search.people' %}aria-current="page"{% endif %}
-               href="{{ url_for('search.people') }}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <span>Search</span>
-            </a>
-          </li>
         </ul>
+
+        <div class="nk-navbar-global-search">
+          {% include "components/global_search.html" %}
+        </div>
 
         <div class="nk-nav-actions">
           <div class="dropdown nk-nav-user-menu">

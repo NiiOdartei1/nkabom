@@ -18,6 +18,7 @@ from app.models.professional import (
     District,
     GhanaRegion,
     Industry,
+    Locality,
     OpenToWorkItem,
     OpenToWorkPreference,
     ProfessionalProfile,
@@ -552,6 +553,11 @@ def _visible_job_conditions():
     )
 
 
+def _search_pattern(value):
+    escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 def list_recent_public_job_publications(limit=5):
     limit = max(1, min(50, int(limit)))
     return db.session.execute(
@@ -572,16 +578,47 @@ def search_jobs(filters=None, page=1, per_page=20, *, user=None):
             raise JobError("INVALID_FILTER", f"{key} is not a valid search filter.")
         if isinstance(value, str) and len(value) > 120:
             raise JobError("INVALID_FILTER", f"{key} must be 120 characters or fewer.")
-    query = select(Job).join(Organization).where(*_visible_job_conditions())
+    query = (
+        select(Job)
+        .options(
+            selectinload(Job.organization).selectinload(Organization.industry),
+            selectinload(Job.organization).selectinload(Organization.region),
+            selectinload(Job.organization).selectinload(Organization.district),
+            selectinload(Job.organization).selectinload(Organization.locality),
+            selectinload(Job.industry),
+            selectinload(Job.region),
+            selectinload(Job.district),
+            selectinload(Job.skills).selectinload(JobSkill.skill),
+        )
+        .join(Organization)
+        .where(*_visible_job_conditions())
+    )
     term = (filters.get("q") or "").strip()
     if term:
-        pattern = f"%{term}%"
+        pattern = _search_pattern(term)
         query = query.where(
             or_(
-                Job.title.ilike(pattern),
-                Job.description.ilike(pattern),
-                Job.responsibilities.ilike(pattern),
-                Organization.name.ilike(pattern),
+                Job.title.ilike(pattern, escape="\\"),
+                Job.description.ilike(pattern, escape="\\"),
+                Job.responsibilities.ilike(pattern, escape="\\"),
+                Job.qualifications.ilike(pattern, escape="\\"),
+                Job.experience_description.ilike(pattern, escape="\\"),
+                Organization.name.ilike(pattern, escape="\\"),
+                Job.industry.has(Industry.name.ilike(pattern, escape="\\")),
+                Job.location.ilike(pattern, escape="\\"),
+                Job.region.has(GhanaRegion.name.ilike(pattern, escape="\\")),
+                Job.district.has(District.name.ilike(pattern, escape="\\")),
+                Organization.region.has(GhanaRegion.name.ilike(pattern, escape="\\")),
+                Organization.district.has(District.name.ilike(pattern, escape="\\")),
+                Organization.locality.has(Locality.name.ilike(pattern, escape="\\")),
+                exists(
+                    select(JobSkill.id)
+                    .join(Skill, JobSkill.skill_id == Skill.id)
+                    .where(
+                        JobSkill.job_id == Job.id,
+                        Skill.name.ilike(pattern, escape="\\"),
+                    )
+                ),
             )
         )
     employer = (filters.get("employer") or "").strip()
@@ -634,8 +671,45 @@ def search_jobs(filters=None, page=1, per_page=20, *, user=None):
             exists(
                 select(JobSkill.id)
                 .join(Skill, JobSkill.skill_id == Skill.id)
-                .where(JobSkill.job_id == Job.id, Skill.name.ilike(f"%{skill}%"))
+                .where(JobSkill.job_id == Job.id, Skill.name.ilike(_search_pattern(skill), escape="\\"))
             )
+        )
+    location = (filters.get("location") or "").strip()
+    if location:
+        pattern = _search_pattern(location)
+        query = query.where(
+            or_(
+                Job.location.ilike(pattern, escape="\\"),
+                Job.region.has(GhanaRegion.name.ilike(pattern, escape="\\")),
+                Job.district.has(District.name.ilike(pattern, escape="\\")),
+                Organization.country_code.ilike(pattern, escape="\\"),
+                Organization.region.has(GhanaRegion.name.ilike(pattern, escape="\\")),
+                Organization.district.has(District.name.ilike(pattern, escape="\\")),
+                Organization.locality.has(Locality.name.ilike(pattern, escape="\\")),
+            )
+        )
+    experience_level = filters.get("experience_level")
+    if experience_level:
+        experience_ranges = {
+            "entry": (0, 2),
+            "mid": (3, 5),
+            "senior": (6, None),
+        }
+        if experience_level not in experience_ranges:
+            raise JobError("INVALID_EXPERIENCE_LEVEL", "Select a supported experience level.")
+        minimum, maximum = experience_ranges[experience_level]
+        query = query.where(
+            or_(
+                Job.min_experience_years.is_not(None),
+                Job.max_experience_years.is_not(None),
+            )
+        )
+        if maximum is not None:
+            query = query.where(
+                or_(Job.min_experience_years.is_(None), Job.min_experience_years <= maximum)
+            )
+        query = query.where(
+            or_(Job.max_experience_years.is_(None), Job.max_experience_years >= minimum)
         )
     deadline_before = _date_value(filters.get("deadline_before"), "Deadline")
     if deadline_before:
@@ -649,7 +723,20 @@ def search_jobs(filters=None, page=1, per_page=20, *, user=None):
             Job.application_deadline.is_not(None),
             Job.application_deadline >= deadline_after,
         )
-    order_by = [Job.published_at.desc(), Job.id.desc()]
+    relevance = (
+        case(
+            (Job.title.ilike(_search_pattern(term), escape="\\"), 0),
+            (Organization.name.ilike(_search_pattern(term), escape="\\"), 1),
+            else_=2,
+        )
+        if term
+        else None
+    )
+    order_by = (
+        [relevance, Job.published_at.desc(), Job.id.desc()]
+        if relevance is not None
+        else [Job.published_at.desc(), Job.id.desc()]
+    )
     if isinstance(user, User) and user.is_active:
         open_to_work = db.session.scalar(
             select(OpenToWorkPreference)
@@ -690,7 +777,10 @@ def search_jobs(filters=None, page=1, per_page=20, *, user=None):
                 (or_(*location_matches), 2) if location_matches else (False, 3),
                 else_=3,
             )
-            order_by = [priority, Job.published_at.desc(), Job.id.desc()]
+            order_by = [priority]
+            if relevance is not None:
+                order_by.append(relevance)
+            order_by.extend([Job.published_at.desc(), Job.id.desc()])
     try:
         page = max(1, int(page))
         per_page = max(1, min(50, int(per_page)))

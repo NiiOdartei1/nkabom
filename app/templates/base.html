@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en">
+  {% set is_authenticated_app = current_user.is_authenticated and request.blueprint not in ['admin', 'auth', 'public'] %}
+  {% set is_authenticated_feed = is_authenticated_app and request.endpoint == 'feed.timeline' %}
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,29 +15,59 @@
     <title>{% block title %}Nkabom{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/site.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/global_search.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/post_actions.css') }}" rel="stylesheet">
     {% block styles %}{% endblock %}
+    {% if is_authenticated_app %}
+      <link href="{{ url_for('static', filename='css/application_shell.css') }}" rel="stylesheet">
+    {% endif %}
   </head>
-  <body class="nkabom-site d-flex flex-column min-vh-100 {% block body_class %}{% endblock %}">
+  <body class="nkabom-site d-flex flex-column min-vh-100 {% if is_authenticated_app %}nk-authenticated-app{% endif %} {% if is_authenticated_feed %}nk-authenticated-feed{% endif %} {% block body_class %}{% endblock %}">
     <a class="nk-skip-link" href="#main-content">Skip to main content</a>
     {% include "components/navbar.html" %}
-    <main id="main-content" class="flex-grow-1">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div class="container pt-3" aria-live="polite">
-            {% for category, message in messages %}
-              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-              </div>
-            {% endfor %}
-          </div>
+    <div class="{% if is_authenticated_app and not is_authenticated_feed %}nk-app-shell{% elif is_authenticated_feed %}nk-app-feed-shell{% else %}nk-page-shell{% endif %}">
+      {% if is_authenticated_app and not is_authenticated_feed %}
+        {% include "components/application_sidebar.html" %}
+      {% endif %}
+      <main
+        id="main-content"
+        class="{% if is_authenticated_feed %}nk-app-feed-main{% elif is_authenticated_app %}nk-app-main{% else %}flex-grow-1{% endif %}"
+      >
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="container pt-3 nk-app-flashes" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <div class="{% if is_authenticated_feed %}nk-app-page-content{% elif is_authenticated_app %}nk-app-page-content{% else %}nk-page-content{% endif %}">
+          {% block content %}{% endblock %}
+        </div>
+        {% if is_authenticated_app and not is_authenticated_feed %}
+          {% include "components/footer.html" %}
         {% endif %}
-      {% endwith %}
-      {% block content %}{% endblock %}
-    </main>
-    {% include "components/footer.html" %}
+      </main>
+      {% if is_authenticated_app and not is_authenticated_feed %}
+        {% include "components/application_rail.html" %}
+      {% endif %}
+    </div>
+    {% if is_authenticated_app %}
+      {% include "components/messaging_dock.html" %}
+    {% else %}
+      {% include "components/footer.html" %}
+    {% endif %}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/public.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/global_search.js') }}" defer></script>
+    {% if is_authenticated_app %}
+      <script src="{{ url_for('static', filename='js/post_actions.js') }}" defer></script>
+      <script src="{{ url_for('static', filename='js/messaging_dock.js') }}" defer></script>
+    {% endif %}
     {% block scripts %}{% endblock %}
   </body>
 </html>

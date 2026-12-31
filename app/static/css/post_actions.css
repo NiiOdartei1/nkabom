@@ -1,0 +1,465 @@
+.nk-post-interactions {
+  min-width: 0;
+  margin-top: 0.35rem;
+}
+
+.nk-post-interactions [hidden] {
+  display: none !important;
+}
+
+.nk-post-interactions .nk-post-counts {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.1rem;
+  margin: 0;
+  border-bottom: 1px solid var(--nk-border);
+  color: var(--nk-text-muted);
+  font-size: 0.76rem;
+}
+
+.nk-post-interactions .nk-post-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.2rem;
+  padding: 0.35rem 0 0;
+  border-top: 0;
+}
+
+.nk-post-action-item {
+  position: relative;
+  min-width: 0;
+}
+
+.nk-post-interactions .nk-action-btn {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.35rem 0.2rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nk-post-interactions .nk-action-btn:hover,
+.nk-post-interactions .nk-action-btn:focus-visible {
+  background: var(--nk-surface);
+  color: var(--nk-navy);
+}
+
+.nk-post-interactions .nk-action-btn:focus-visible,
+.nk-post-action-popover button:focus-visible,
+.nk-post-action-panel button:focus-visible,
+.nk-post-share-dialog button:focus-visible,
+.nk-post-share-dialog input:focus-visible,
+.nk-post-share-dialog textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--nk-brand) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.nk-post-interactions .nk-action-btn.is-active {
+  color: var(--nk-brand);
+  background: var(--nk-brand-soft);
+}
+
+.nk-post-interactions .nk-action-btn:disabled {
+  color: var(--nk-text-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.nk-post-interactions .nk-action-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.nk-post-action-popover {
+  position: absolute;
+  z-index: 30;
+  bottom: calc(100% + 0.45rem);
+  left: 0;
+  min-width: 13rem;
+  padding: 0.45rem;
+  border: 1px solid var(--nk-border);
+  border-radius: 0.7rem;
+  background: #fff;
+  box-shadow: 0 0.7rem 1.8rem rgb(22 40 54 / 18%);
+}
+
+.nk-reaction-picker {
+  display: grid;
+  width: min(20rem, calc(100vw - 2rem));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.2rem;
+}
+
+.nk-reaction-option,
+.nk-reaction-remove,
+.nk-repost-menu button {
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--nk-text);
+  cursor: pointer;
+}
+
+.nk-reaction-option {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.5rem 0.2rem;
+  font-size: 0.72rem;
+}
+
+.nk-reaction-option > span:first-child {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.nk-reaction-option:hover,
+.nk-reaction-option.is-selected {
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+}
+
+.nk-reaction-remove {
+  grid-column: 1 / -1;
+  padding: 0.45rem;
+  border-top: 1px solid var(--nk-border);
+  color: #a12b31;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.nk-repost-menu {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.nk-repost-menu button {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.84rem;
+  text-align: left;
+}
+
+.nk-repost-menu button:hover,
+.nk-reaction-remove:hover {
+  background: var(--nk-surface);
+}
+
+.nk-post-action-panel {
+  margin-top: 0.4rem;
+  padding: 0.8rem 0 0.1rem;
+  border-top: 1px solid var(--nk-border);
+}
+
+.nk-post-comments-list {
+  display: grid;
+  gap: 0.65rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.nk-post-comment {
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  background: var(--nk-surface);
+}
+
+.nk-post-comment-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.nk-post-comment-author {
+  color: var(--nk-navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.nk-post-comment-date {
+  flex: 0 0 auto;
+  color: var(--nk-text-muted);
+  font-size: 0.7rem;
+}
+
+.nk-post-comment-content {
+  margin: 0.35rem 0 0;
+  overflow-wrap: anywhere;
+  color: var(--nk-text);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+.nk-post-comment-actions {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.nk-post-comment-actions button,
+.nk-post-discussion-link,
+.nk-post-load-comments {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nk-brand);
+  font-size: 0.76rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nk-post-comment-actions button:hover,
+.nk-post-discussion-link:hover,
+.nk-post-load-comments:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nk-post-comments-empty,
+.nk-post-action-status {
+  margin: 0.5rem 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+}
+
+.nk-post-action-status:empty {
+  display: none;
+}
+
+.nk-post-action-status.is-error {
+  color: #a12b31;
+}
+
+.nk-post-load-comments {
+  display: block;
+  margin: 0.55rem 0;
+}
+
+.nk-post-discussion-link {
+  display: inline-block;
+  margin: 0.2rem 0 0.55rem;
+}
+
+.nk-post-comment-form,
+.nk-repost-composer form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.55rem;
+}
+
+.nk-post-comment-form textarea,
+.nk-repost-composer textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--nk-border);
+  border-radius: 0.55rem;
+  color: var(--nk-text);
+  font: inherit;
+  font-size: 0.84rem;
+  resize: vertical;
+}
+
+.nk-comment-submit,
+.nk-post-secondary-button {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--nk-brand);
+  border-radius: 999px;
+  background: var(--nk-brand);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nk-comment-submit:hover {
+  border-color: var(--nk-navy);
+  background: var(--nk-navy);
+}
+
+.nk-comment-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.nk-repost-composer label {
+  grid-column: 1 / -1;
+  color: var(--nk-navy);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.nk-repost-composer-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.nk-post-secondary-button {
+  border-color: var(--nk-border);
+  background: #fff;
+  color: var(--nk-text-secondary);
+}
+
+.nk-post-share-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(90vh, 42rem);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--nk-border);
+  border-radius: 0.9rem;
+  color: var(--nk-text);
+  box-shadow: 0 1rem 3rem rgb(18 38 52 / 25%);
+}
+
+.nk-post-share-dialog::backdrop {
+  background: rgb(13 31 43 / 48%);
+  backdrop-filter: blur(2px);
+}
+
+.nk-post-share-form {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.15rem;
+}
+
+.nk-post-share-form header,
+.nk-post-share-form footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.nk-post-share-form h2 {
+  margin: 0;
+  color: var(--nk-navy);
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.nk-post-share-form label {
+  margin-top: 0.35rem;
+  color: var(--nk-navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.nk-share-close {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nk-surface);
+  color: var(--nk-text-secondary);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.nk-share-attribution {
+  margin: 0;
+  color: var(--nk-text-secondary);
+  font-size: 0.82rem;
+}
+
+.nk-share-recipient-search,
+.nk-post-share-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--nk-border);
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.nk-share-recipient-results {
+  display: grid;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.nk-share-recipient-results button {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--nk-border);
+  background: #fff;
+  color: var(--nk-text);
+  text-align: left;
+}
+
+.nk-share-recipient-results button:hover,
+.nk-share-recipient-results button[aria-selected="true"] {
+  background: var(--nk-surface);
+}
+
+.nk-share-recipient-results small {
+  color: var(--nk-text-muted);
+}
+
+.nk-share-selected-recipient {
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.45rem;
+  background: var(--nk-brand-soft);
+  color: var(--nk-brand);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.nk-post-share-form footer {
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+  .nk-post-interactions .nk-action-btn {
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 48px;
+    padding-inline: 0.05rem;
+    font-size: 0.68rem;
+  }
+
+  .nk-post-interactions .nk-action-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .nk-post-interactions .nk-post-counts {
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-post-interactions .nk-action-btn {
+    transition: none;
+  }
+}

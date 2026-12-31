@@ -154,9 +154,9 @@ class EngagementIntelligenceTests(unittest.TestCase):
         first = self.make_user("Engager One")
         second = self.make_user("Engager Two")
         post = self.make_post(author, audience="connections")
+        another_post = self.make_post(author, audience="connections")
         self.add_reaction(first, post, "like")
-        self.add_reaction(first, post, "support")
-        self.add_reaction(author, post, "celebrate")
+        self.add_reaction(first, another_post, "support")
         self.add_comment(first, post)
         self.add_comment(second, post)
         self.add_repost(second, post)
@@ -164,7 +164,7 @@ class EngagementIntelligenceTests(unittest.TestCase):
 
         result = get_professional_engagement(author, self.window)
 
-        self.assertEqual(1, result["totals"]["published_posts"])
+        self.assertEqual(2, result["totals"]["published_posts"])
         self.assertEqual(2, result["totals"]["reaction_events"])
         self.assertEqual(2, result["totals"]["comment_events"])
         self.assertEqual(1, result["totals"]["repost_events"])

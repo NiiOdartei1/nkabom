@@ -1,0 +1,56 @@
+<section
+  class="nk-message-dock"
+  data-message-dock
+  data-conversations-url="{{ url_for('messaging.api_conversations') }}"
+  data-inbox-url="{{ url_for('messaging.index') }}"
+  data-csrf-token="{{ csrf_token() }}"
+  aria-label="Messages"
+>
+  <button
+    class="nk-message-dock-toggle"
+    type="button"
+    data-dock-toggle
+    aria-expanded="false"
+    aria-controls="nk-message-dock-panel"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a3 3 0 0 1-3 3H8l-5 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/></svg>
+    <span>Messages</span>
+    <span class="nk-message-unread" data-dock-unread hidden></span>
+  </button>
+  <div class="nk-message-dock-panel" id="nk-message-dock-panel" data-dock-panel hidden>
+    <header class="nk-message-dock-header">
+      <button class="nk-message-back" type="button" data-dock-back hidden aria-label="Back to conversations">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="nk-message-dock-heading">
+        <strong data-dock-title>Messages</strong>
+        <span data-dock-subtitle>Private conversations</span>
+      </div>
+      <button class="nk-message-icon-button" type="button" data-dock-refresh aria-label="Refresh messages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+      </button>
+      <button class="nk-message-icon-button" type="button" data-dock-minimize aria-label="Minimize messages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+    </header>
+    <div class="nk-message-dock-content">
+      <div class="nk-message-list-view" data-dock-list-view>
+        <p class="nk-message-dock-status" data-dock-status role="status" aria-live="polite">Loading conversations…</p>
+        <ul class="nk-message-conversations" data-dock-conversations aria-label="Recent conversations"></ul>
+      </div>
+      <div class="nk-message-chat-view" data-dock-chat-view hidden>
+        <div class="nk-message-history" data-dock-history role="log" aria-label="Conversation messages" aria-live="polite"></div>
+        <p class="nk-message-dock-status" data-dock-chat-status role="status" aria-live="polite"></p>
+        <form class="nk-message-composer" data-dock-form>
+          <label class="visually-hidden" for="nk-message-dock-text">Write a message</label>
+          <textarea id="nk-message-dock-text" name="body" rows="2" maxlength="5000" placeholder="Write a message…" required></textarea>
+          <button class="nk-btn-primary" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+    <footer class="nk-message-dock-footer">
+      <a href="{{ url_for('messaging.index') }}">Open full inbox</a>
+      <span>Refresh to check for new messages</span>
+    </footer>
+  </div>
+</section>

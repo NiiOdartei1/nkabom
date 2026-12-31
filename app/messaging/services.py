@@ -273,7 +273,7 @@ def _conversation_page_query(user, archived):
         )
         .correlate(Conversation, state)
         .scalar_subquery()
-    )
+    ).label("unread_count")
     blocked = exists(
         select(UserBlock.id).where(
             or_(
@@ -340,6 +340,17 @@ def list_conversations(user, page=1, per_page=20, archived=False):
         prev_num=page - 1 if page > 1 else None,
         next_num=page + 1 if page < pages else None,
     )
+
+
+def unread_message_count(user):
+    _require_active_user(user)
+    active_conversations = _conversation_page_query(user, archived=False).subquery(
+        "active_conversations"
+    )
+    unread_total = db.session.scalar(
+        select(func.coalesce(func.sum(active_conversations.c.unread_count), 0))
+    )
+    return int(unread_total or 0)
 
 
 def _validate_message(body, client_message_id):

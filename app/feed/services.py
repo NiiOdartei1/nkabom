@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from flask import current_app, url_for
-from sqlalchemy import and_, exists, func, literal, not_, or_, select, union_all
+from sqlalchemy import and_, case, exists, func, literal, not_, or_, select, union_all
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import aliased, joinedload
 
@@ -18,6 +18,7 @@ from app.models.feed import (
 )
 from app.models.identity import Administrator, User
 from app.models.networking import Connection, UserBlock
+from app.models.professional import ProfessionalProfile
 from app.services.activity_service import (
     RateLimitExceeded,
     consume_rate_limit,
@@ -34,7 +35,7 @@ from app.network.services import are_connected, is_blocked_between
 
 
 AUDIENCES = {"public", "connections"}
-REACTION_TYPES = {"like", "support", "celebrate", "insightful"}
+REACTION_TYPES = {"like", "celebrate", "support", "love", "insightful", "funny"}
 REPORT_REASONS = {
     "spam",
     "harassment",
@@ -174,7 +175,9 @@ def _post_summary(post, viewer_id=None, counts=None):
         current_reposted = counts.get("current_reposted", False)
     else:
         reaction_count = db.session.scalar(
-            select(func.count(PostReaction.id)).where(PostReaction.post_id == post.id)
+            select(func.count(func.distinct(PostReaction.user_id))).where(
+                PostReaction.post_id == post.id
+            )
         ) or 0
         comment_count = db.session.scalar(
             select(func.count(Comment.id)).where(
@@ -192,7 +195,9 @@ def _post_summary(post, viewer_id=None, counts=None):
                 select(PostReaction.reaction_type).where(
                     PostReaction.post_id == post.id,
                     PostReaction.user_id == viewer_id,
-                ).order_by(PostReaction.created_at.desc()).limit(1)
+                )
+                .order_by(PostReaction.created_at.desc(), PostReaction.id.desc())
+                .limit(1)
             )
             current_reposted = db.session.scalar(
                 select(Repost.id).where(
@@ -404,7 +409,7 @@ def _batch_post_counts(post_ids, viewer_id=None):
         for post_id in post_ids
     }
     for post_id, count in db.session.execute(
-        select(PostReaction.post_id, func.count(PostReaction.id))
+        select(PostReaction.post_id, func.count(func.distinct(PostReaction.user_id)))
         .where(PostReaction.post_id.in_(post_ids))
         .group_by(PostReaction.post_id)
     ).all():
@@ -444,6 +449,67 @@ def _batch_post_counts(post_ids, viewer_id=None):
             stats[post_id]["current_reposted"] = True
 
     return stats
+
+
+def search_posts(query, *, viewer_id=None, page=1, per_page=20):
+    term = (query or "").strip()
+    if not term:
+        raise FeedError("EMPTY_QUERY", "Enter a search term.")
+    if len(term) > 120:
+        raise FeedError("INVALID_QUERY", "Search terms must be 120 characters or fewer.")
+    escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = f"%{escaped}%"
+    relevance = case(
+        (Post.content.ilike(pattern, escape="\\"), 0),
+        (User.full_name.ilike(pattern, escape="\\"), 1),
+        else_=2,
+    )
+    statement = (
+        select(Post)
+        .join(User, User.id == Post.author_id)
+        .outerjoin(
+            ProfessionalProfile,
+            ProfessionalProfile.user_id == Post.author_id,
+        )
+        .options(
+            joinedload(Post.author).joinedload(User.professional_profile),
+            joinedload(Post.media),
+        )
+        .where(
+            *_visible_post_conditions(viewer_id),
+            or_(
+                Post.content.ilike(pattern, escape="\\"),
+                User.full_name.ilike(pattern, escape="\\"),
+                and_(
+                    ProfessionalProfile.visibility == "public",
+                    ProfessionalProfile.headline.ilike(pattern, escape="\\"),
+                ),
+            ),
+        )
+        .order_by(relevance, Post.created_at.desc(), Post.id.desc())
+    )
+    try:
+        page = max(1, int(page))
+        per_page = max(1, min(50, int(per_page)))
+    except (TypeError, ValueError) as error:
+        raise FeedError("INVALID_PAGINATION", "Page values must be positive integers.") from error
+    results = db.paginate(
+        statement,
+        page=page,
+        per_page=per_page,
+        max_per_page=50,
+        error_out=False,
+    )
+    counts = _batch_post_counts([post.id for post in results.items], viewer_id)
+    return FeedPage(
+        items=[
+            _post_summary(post, viewer_id, counts=counts.get(post.id))
+            for post in results.items
+        ],
+        page=results.page,
+        per_page=results.per_page,
+        total=results.total,
+    )
 
 
 def list_feed(viewer_id=None, page=1, per_page=20):
@@ -636,39 +702,100 @@ def add_reaction(user, post_id, reaction_type):
         raise FeedError("INVALID_REACTION", "Unsupported reaction type.")
     if is_blocked_between(user.id, post.author_id):
         raise FeedError("USER_BLOCKED", "Interactions are unavailable.", 403)
-    reaction = PostReaction(post_id=post.id, user_id=user.id, reaction_type=reaction_type)
-    db.session.add(reaction)
+    locked_post = db.session.scalar(
+        select(Post)
+        .join(User, User.id == Post.author_id)
+        .where(Post.id == post.id, *_visible_post_conditions(user.id))
+        .with_for_update()
+    )
+    if locked_post is None:
+        raise FeedError("POST_NOT_FOUND", "Post not found.", 404)
+    existing = list(
+        db.session.scalars(
+            select(PostReaction)
+            .where(
+                PostReaction.post_id == post.id,
+                PostReaction.user_id == user.id,
+            )
+            .order_by(PostReaction.created_at.desc(), PostReaction.id.desc())
+            .with_for_update()
+        )
+    )
+    reaction = next(
+        (item for item in existing if item.reaction_type == reaction_type),
+        existing[0] if existing else None,
+    )
+    for previous in existing:
+        if previous is not reaction:
+            db.session.delete(previous)
+
+    created = not existing
+    changed = created or reaction.reaction_type != reaction_type or len(existing) > 1
+    if not changed:
+        return reaction, False
+    if created:
+        reaction = PostReaction(
+            post_id=post.id,
+            user_id=user.id,
+            reaction_type=reaction_type,
+        )
+        db.session.add(reaction)
+    else:
+        reaction.reaction_type = reaction_type
+        reaction.created_at = datetime.now(timezone.utc)
+
     try:
         db.session.flush()
-        notify(
-            post.author_id,
-            user.id,
-            "post_reaction",
-            "post",
-            post.id,
-            f"{user.full_name} reacted to your post.",
-            dedupe_key=f"post-reaction:{reaction.id}:recipient:{post.author_id}",
-        )
-        record_activity(user.id, "post_reacted", "post", post.id, {"reaction": reaction_type})
+        if created:
+            notify(
+                post.author_id,
+                user.id,
+                "post_reaction",
+                "post",
+                post.id,
+                f"{user.full_name} reacted to your post.",
+                dedupe_key=f"post-reaction:{reaction.id}:recipient:{post.author_id}",
+            )
+        if changed:
+            record_activity(
+                user.id,
+                "post_reacted",
+                "post",
+                post.id,
+                {"reaction": reaction_type},
+            )
         db.session.commit()
     except IntegrityError as error:
         db.session.rollback()
         raise FeedError("DUPLICATE_REACTION", "You already added this reaction.", 409) from error
-    return reaction
+    return reaction, created
 
 
 def remove_reaction(user, post_id, reaction_type):
     _require_active(user)
-    reaction = db.session.scalar(
-        select(PostReaction).where(
-            PostReaction.post_id == post_id,
-            PostReaction.user_id == user.id,
-            PostReaction.reaction_type == reaction_type,
+    post = get_viewable_post(post_id, user.id)
+    locked_post = db.session.scalar(
+        select(Post)
+        .join(User, User.id == Post.author_id)
+        .where(Post.id == post.id, *_visible_post_conditions(user.id))
+        .with_for_update()
+    )
+    if locked_post is None:
+        raise FeedError("POST_NOT_FOUND", "Post not found.", 404)
+    reactions = list(
+        db.session.scalars(
+            select(PostReaction)
+            .where(
+                PostReaction.post_id == post_id,
+                PostReaction.user_id == user.id,
+            )
+            .with_for_update()
         )
     )
-    if reaction is None:
+    if not any(reaction.reaction_type == reaction_type for reaction in reactions):
         raise FeedError("REACTION_NOT_FOUND", "Reaction not found.", 404)
-    db.session.delete(reaction)
+    for reaction in reactions:
+        db.session.delete(reaction)
     record_activity(user.id, "post_reaction_removed", "post", post_id)
     db.session.commit()
 
@@ -786,8 +913,10 @@ def delete_comment(user, comment_id):
         raise FeedError("COMMENT_NOT_FOUND", "Comment not found.", 404)
     comment.content = ""
     comment.deleted_at = datetime.now(timezone.utc)
+    post_id = comment.post_id
     record_activity(user.id, "comment_deleted", "comment", comment.id)
     db.session.commit()
+    return post_id
 
 
 def repost_post(user, post_id, comment=None):
