@@ -8,8 +8,13 @@
     <div class="row g-4 justify-content-between">
       <div class="col-12 col-lg-4">
         <a class="nk-brand mb-3" href="{{ url_for('feed.timeline') if current_user.is_authenticated else url_for('public.index') }}">
-          {% include "components/brand_mark.html" %}
-          <span>Nkabom</span>
+          <img
+            class="nk-footer-brand-image"
+            src="{{ url_for('static', filename='images/Nkabom_ Connect, Network, Grow.png') }}"
+            alt="Nkabom — Connect, Network, Grow"
+            width="1536"
+            height="1024"
+          >
         </a>
         <p class="nk-footer-description mb-0">
           Connecting professionals, skilled workers, students, businesses, and institutions across Ghana.

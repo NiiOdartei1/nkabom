@@ -8,8 +8,8 @@ from app.public import public_bp
 def favicon():
     return send_from_directory(
         current_app.static_folder,
-        "favicon.svg",
-        mimetype="image/svg+xml",
+        "images/Nkabom Connection Icon.png",
+        mimetype="image/png",
     )
 
 

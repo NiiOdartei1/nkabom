@@ -180,9 +180,21 @@
 .nk-hero-image {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
   display: block;
+}
+
+.nk-image-credit {
+  margin: 0.6rem 0 0;
+  color: var(--nk-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.nk-image-credit a {
+  color: inherit;
+  text-underline-offset: 2px;
 }
 
 /* ==========================================================================
@@ -337,7 +349,7 @@
   border: 1px solid var(--nk-border);
   box-shadow: var(--nk-shadow-sm);
   background-color: var(--nk-surface);
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 2;
   max-width: 34rem;
   margin-inline: auto;
 }
@@ -345,7 +357,7 @@
 .nk-ecosystem-image {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
   display: block;
 }
@@ -469,6 +481,10 @@
 @media (max-width: 1199.98px) {
   .nk-audience-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nk-landing-container > .row.align-items-center {
+    --bs-gutter-x: 1.5rem;
   }
 }
 
