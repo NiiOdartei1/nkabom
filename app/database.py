@@ -181,7 +181,7 @@ def initialize_database(app):
                     raise RuntimeError(
                         f"Database initialization verification failed: {details}"
                     )
-                _bootstrap_development_administrator(app)
+                _bootstrap_configured_administrator(app)
                 return report
         except SQLAlchemyError as error:
             sqlstate = getattr(getattr(error, "orig", None), "sqlstate", None)
@@ -194,18 +194,19 @@ def initialize_database(app):
             ) from None
 
 
-def _bootstrap_development_administrator(app):
-    if app.config.get("ENV") != "development":
+def _bootstrap_configured_administrator(app):
+    if app.config.get("ENV") not in {"development", "production"}:
         return
 
     email = app.config.get("ADMIN_BOOTSTRAP_EMAIL")
     full_name = app.config.get("ADMIN_BOOTSTRAP_FULL_NAME")
     password = app.config.get("ADMIN_BOOTSTRAP_PASSWORD")
     if not any((email, full_name, password)):
+        click.echo("SuperAdmin bootstrap is not configured; skipping.")
         return
     if not all((email, full_name, password)):
         raise RuntimeError(
-            "Development SuperAdmin bootstrap requires all three "
+            "SuperAdmin bootstrap requires all three "
             "ADMIN_BOOTSTRAP_* settings."
         )
 
@@ -225,20 +226,18 @@ def _bootstrap_development_administrator(app):
             )
         except AuthError as error:
             raise RuntimeError(
-                f"Could not create the development SuperAdmin: {error}"
+                f"Could not create the configured SuperAdmin: {error}"
             ) from error
-        click.echo(
-            f"Created development SuperAdmin account for {normalized_email}."
-        )
+        click.echo("Created configured SuperAdmin account.")
         return
 
-    if administrator.role != "superadmin":
+    if administrator.role != "superadmin" or not administrator.is_active:
         raise RuntimeError(
-            "The configured development bootstrap email already belongs to an "
-            "account without SuperAdmin status. No account or password was changed; "
-            "review the account and promote it explicitly."
+            "The configured bootstrap email belongs to an inactive account or "
+            "an account without SuperAdmin status. No account or password was "
+            "changed; review the account and promote it explicitly."
         )
-    click.echo(f"Development SuperAdmin account is ready for {normalized_email}.")
+    click.echo("Configured SuperAdmin account is ready.")
 
 
 def register_database_cli(app):

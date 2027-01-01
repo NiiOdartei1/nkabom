@@ -1,11 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
 import unittest
 
-from sqlalchemy import inspect
+from sqlalchemy import inspect, select
 
 from app.database import initialize_database
 from app.extensions import db
-from app.models.identity import User
+from app.models.identity import Administrator, User
 from tests.postgres_test_support import create_test_app, drop_test_schema
 
 
@@ -71,6 +71,55 @@ class ProductionDatabaseInitializationTests(unittest.TestCase):
 
         self.assertTrue(all(report["initialized"] for report in results))
         self.assertEqual(1, len({report["current_revision"] for report in results}))
+
+    def test_production_init_bootstraps_configured_superadmin_idempotently(self):
+        email = "railway-bootstrap@example.test"
+        password = "test-only-bootstrap-password"
+        self.app.config.update(
+            ADMIN_BOOTSTRAP_EMAIL=email,
+            ADMIN_BOOTSTRAP_FULL_NAME="Railway Bootstrap",
+            ADMIN_BOOTSTRAP_PASSWORD=password,
+        )
+
+        first_run = self.runner.invoke(args=["db-init"])
+
+        self.assertEqual(0, first_run.exit_code, first_run.output)
+        self.assertIn("Created configured SuperAdmin account.", first_run.output)
+        self.assertNotIn(password, first_run.output)
+        with self.app.app_context():
+            administrator = db.session.scalar(
+                select(Administrator).where(Administrator.email == email)
+            )
+            self.assertIsNotNone(administrator)
+            self.assertTrue(administrator.is_active)
+            self.assertEqual("superadmin", administrator.role)
+            administrator_id = administrator.id
+
+        second_run = self.runner.invoke(args=["db-init"])
+
+        self.assertEqual(0, second_run.exit_code, second_run.output)
+        self.assertIn("Configured SuperAdmin account is ready.", second_run.output)
+        with self.app.app_context():
+            administrators = db.session.scalars(
+                select(Administrator).where(Administrator.email == email)
+            ).all()
+            self.assertEqual([administrator_id], [item.id for item in administrators])
+
+    def test_partial_production_bootstrap_configuration_fails_closed(self):
+        self.app.config["ADMIN_BOOTSTRAP_EMAIL"] = "incomplete@example.test"
+
+        result = self.runner.invoke(args=["db-init"])
+
+        self.assertNotEqual(0, result.exit_code)
+        self.assertIn("requires all three ADMIN_BOOTSTRAP_* settings", result.output)
+        with self.app.app_context():
+            self.assertIsNone(
+                db.session.scalar(
+                    select(Administrator).where(
+                        Administrator.email == "incomplete@example.test"
+                    )
+                )
+            )
 
 
 if __name__ == "__main__":

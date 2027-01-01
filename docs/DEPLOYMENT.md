@@ -30,6 +30,24 @@ All environments require a PostgreSQL `DATABASE_URL`; local development uses
 the same configuration rule. Never use a SQLite URL or copy production
 credentials into a local `.env`.
 
+To create the initial SuperAdmin without a manual shell command, set all three
+of these optional variables in the Railway service's Variables settings before
+its first deployment:
+
+- `ADMIN_BOOTSTRAP_EMAIL`
+- `ADMIN_BOOTSTRAP_FULL_NAME`
+- `ADMIN_BOOTSTRAP_PASSWORD`
+
+Railway's existing `db-init` initialization creates an active SuperAdmin when
+the configured email has no administrator account. The bootstrap is repeatable:
+an existing active SuperAdmin is left unchanged, and its password is never
+reset from the environment. A partial configuration, an inactive account, or
+an account without SuperAdmin status fails initialization. After the account
+has been created successfully, remove all three bootstrap variables from
+Railway. If none are set, initialization logs that the bootstrap is skipped
+and continues without creating an administrator. Sign in at `/admin/login`
+with the configured email and password.
+
 Railway does not provision PostgreSQL for the app automatically. Add a
 PostgreSQL service in the same project and reference its `DATABASE_URL`
 variable from the app service. Railway generates the app's private hostname
