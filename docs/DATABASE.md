@@ -25,9 +25,11 @@ flask --app app:create_app db-init
 `db-init` applies the existing Alembic history to its current head, creates any
 registered model tables not yet represented in that history, and verifies the
 schema. Repeated runs preserve existing tables and records.
-It creates no application records by default. Development-only SuperAdmin
-bootstrap runs only when all three `ADMIN_BOOTSTRAP_*` values are explicitly
-configured; otherwise create an administrator interactively when needed.
+It creates no sample application data. If configured, SuperAdmin bootstrap
+uses `NKABOM_BOOTSTRAP_ADMIN_NAME`, `NKABOM_BOOTSTRAP_ADMIN_EMAIL`, and
+`NKABOM_BOOTSTRAP_ADMIN_PASSWORD`. Production initialization fails if no active
+SuperAdmin exists and these values are missing. Existing administrators are
+never promoted, overwritten, or deleted by bootstrap.
 
 ## URLs and credentials
 

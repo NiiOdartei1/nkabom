@@ -13,9 +13,10 @@ SQLAlchemy and Flask-Migrate/Alembic.
    flask --app app:create_app db-init
    ```
 
-   This does not create sample application data. A local SuperAdmin is created
-   only if all three `ADMIN_BOOTSTRAP_*` settings are intentionally configured;
-   otherwise use `flask --app app:create_app admin create` after initialization.
+   This does not create sample application data. Configure all three
+   `NKABOM_BOOTSTRAP_ADMIN_*` settings to create a local SuperAdmin; in
+   production, initialization fails if there is no active SuperAdmin and the
+   required settings are missing.
 
 4. Start the development server:
 

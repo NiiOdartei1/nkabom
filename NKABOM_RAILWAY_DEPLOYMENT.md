@@ -78,16 +78,20 @@ Do not use `db-init-fresh` for normal deployments or against a database that
 already contains tables. For other hosts, run `flask --app wsgi:app db-init`
 as a release step before starting Gunicorn.
 
-## 5. Create the first administrator
+## 5. Create the first SuperAdmin
 
-Run the interactive administrator command through Railway:
+Before the first deployment, set these variables in the Railway app service:
 
-```powershell
-railway run flask --app wsgi:app admin create
-```
+- `NKABOM_BOOTSTRAP_ADMIN_NAME`
+- `NKABOM_BOOTSTRAP_ADMIN_EMAIL`
+- `NKABOM_BOOTSTRAP_ADMIN_PASSWORD` (use a strong, unique secret)
 
-Production does not automatically bootstrap an administrator. The
-`ADMIN_BOOTSTRAP_*` development settings must not be used in production.
+The pre-deploy `db-init` command creates and verifies the initial active
+SuperAdmin after migrations. If no active SuperAdmin exists in production and
+these values are missing or incomplete, initialization fails and Gunicorn does
+not start. Existing administrator records are never promoted or overwritten.
+After successful creation, remove the three bootstrap variables. Sign in at
+`/admin/login`.
 
 ## 6. Configure a public domain
 

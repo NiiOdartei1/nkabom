@@ -69,9 +69,9 @@ def create_test_app(overrides=None):
         "SQLALCHEMY_DATABASE_URI": test_database_uri(),
         "SECRET_KEY": "isolated-postgresql-test-secret",
         "TESTING": True,
-        "ADMIN_BOOTSTRAP_EMAIL": None,
-        "ADMIN_BOOTSTRAP_FULL_NAME": None,
-        "ADMIN_BOOTSTRAP_PASSWORD": None,
+        "NKABOM_BOOTSTRAP_ADMIN_EMAIL": None,
+        "NKABOM_BOOTSTRAP_ADMIN_NAME": None,
+        "NKABOM_BOOTSTRAP_ADMIN_PASSWORD": None,
     }
     if overrides:
         config.update(overrides)

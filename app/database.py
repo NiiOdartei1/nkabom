@@ -198,19 +198,54 @@ def _bootstrap_configured_administrator(app):
     if app.config.get("ENV") not in {"development", "production"}:
         return
 
-    email = app.config.get("ADMIN_BOOTSTRAP_EMAIL")
-    full_name = app.config.get("ADMIN_BOOTSTRAP_FULL_NAME")
-    password = app.config.get("ADMIN_BOOTSTRAP_PASSWORD")
+    active_superadmin = db.session.scalar(
+        select(Administrator.id)
+        .where(
+            Administrator.role == "superadmin",
+            Administrator.account_active.is_(True),
+            Administrator.suspended_at.is_(None),
+        )
+        .limit(1)
+    )
+    if active_superadmin is not None:
+        click.echo("An active SuperAdmin already exists; bootstrap is unchanged.")
+        return
+
+    existing_administrator = db.session.scalar(
+        select(Administrator.id).limit(1)
+    )
+    if existing_administrator is not None:
+        message = (
+            "Administrator accounts exist, but no active SuperAdmin is available. "
+            "No existing account was promoted or modified; grant SuperAdmin "
+            "privileges explicitly."
+        )
+        if app.config.get("ENV") == "production":
+            raise RuntimeError(message)
+        click.echo(message)
+        return
+
+    email = app.config.get("NKABOM_BOOTSTRAP_ADMIN_EMAIL")
+    full_name = app.config.get("NKABOM_BOOTSTRAP_ADMIN_NAME")
+    password = app.config.get("NKABOM_BOOTSTRAP_ADMIN_PASSWORD")
     if not any((email, full_name, password)):
+        if app.config.get("ENV") == "production":
+            raise RuntimeError(
+                "No active SuperAdmin exists. Configure "
+                "NKABOM_BOOTSTRAP_ADMIN_NAME, NKABOM_BOOTSTRAP_ADMIN_EMAIL, "
+                "and NKABOM_BOOTSTRAP_ADMIN_PASSWORD."
+            )
         click.echo("SuperAdmin bootstrap is not configured; skipping.")
         return
     if not all((email, full_name, password)):
         raise RuntimeError(
-            "SuperAdmin bootstrap requires all three "
-            "ADMIN_BOOTSTRAP_* settings."
+            "SuperAdmin bootstrap requires all three NKABOM_BOOTSTRAP_ADMIN_* "
+            "settings."
         )
 
-    normalized_email = email.strip().casefold()
+    from app.auth.services import normalize_email
+
+    normalized_email = normalize_email(email)
     administrator = db.session.scalar(
         select(Administrator).where(Administrator.email == normalized_email)
     )
@@ -228,16 +263,25 @@ def _bootstrap_configured_administrator(app):
             raise RuntimeError(
                 f"Could not create the configured SuperAdmin: {error}"
             ) from error
-        click.echo("Created configured SuperAdmin account.")
+        administrator = db.session.scalar(
+            select(Administrator).where(Administrator.email == normalized_email)
+        )
+        if (
+            administrator is None
+            or administrator.role != "superadmin"
+            or not administrator.is_active
+        ):
+            raise RuntimeError(
+                "The configured SuperAdmin account failed post-creation verification."
+            )
+        click.echo("Created and verified the configured SuperAdmin account.")
         return
 
-    if administrator.role != "superadmin" or not administrator.is_active:
-        raise RuntimeError(
-            "The configured bootstrap email belongs to an inactive account or "
-            "an account without SuperAdmin status. No account or password was "
-            "changed; review the account and promote it explicitly."
-        )
-    click.echo("Configured SuperAdmin account is ready.")
+    raise RuntimeError(
+        "The configured bootstrap email already belongs to an administrator, "
+        "but no active SuperAdmin exists. No account or password was changed; "
+        "review the account and grant SuperAdmin privileges explicitly."
+    )
 
 
 def register_database_cli(app):
